@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Controller Test - Ecolitio Theme</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .field-group {
+            margin: 15px 0;
+        }
+        .field-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .field-group input,
+        .field-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .field-group input.error {
+            border-color: #ff0000;
+        }
+        .error-message {
+            color: #ff0000;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .form-feedback {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .form-feedback.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .form-feedback.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .form-feedback.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            background: #333;
+            color: white;
+            border-radius: 4px;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        button {
+            background: #007cba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #005a87;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: #f0f0f0;
+            margin: 0 2px;
+            border-radius: 4px;
+        }
+        .progress-step.active {
+            background: #007cba;
+            color: white;
+        }
+        .progress-step.completed {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Ecolitio Form Controller - Refactored System Test</h1>
+    
+    <div class="form-section">
+        <h2>Form System Status</h2>
+        <div id="form-status">
+            <p>Loading form system...</p>
+        </div>
+        <div id="form-controls">
+            <button id="init-form">Initialize Form</button>
+            <button id="destroy-form">Destroy Form</button>
+            <button id="get-status">Get Status</button>
+        </div>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="progress-indicator" id="progress-indicator">
+        <div class="progress-step active" data-step="1">Step 1</div>
+        <div class="progress-step" data-step="2">Step 2</div>
+        <div class="progress-step" data-step="3">Step 3</div>
+        <div class="progress-step" data-step="4">Step 4</div>
+        <div class="progress-step" data-step="5">Confirmation</div>
+    </div>
+
+    <!-- Form Container -->
+    <form class="sabway-form" id="test-form">
+        <!-- Step 1: Basic Information -->
+        <div class="step active" id="sab-step-1">
+            <h3>Step 1: Basic Information</h3>
+            
+            <div class="field-group">
+                <label for="sab-distance-range">Distance Range (km):</label>
+                <input type="range" id="sab-distance-range" name="distance-range" min="10" max="100" value="50">
+                <span id="distance-display">50 km</span>
+            </div>
+            
+            <div class="field-group">
+                <label>Voltage:</label>
+                <label><input type="radio" name="voltage" value="24V"> 24V</label>
+                <label><input type="radio" name="voltage" value="36V"> 36V</label>
+                <label><input type="radio" name="voltage" value="48V"> 48V</label>
+                <label><input type="radio" name="voltage" value="60V"> 60V</label>
+            </div>
+            
+            <div class="field-group">
+                <label>Amperage:</label>
+                <label><input type="radio" name="amperage" value="10Ah"> 10Ah</label>
+                <label><input type="radio" name="amperage" value="12Ah"> 12Ah</label>
+                <label><input type="radio" name="amperage" value="15Ah"> 15Ah</label>
+                <label><input type="radio" name="amperage" value="20Ah"> 20Ah</label>
+            </div>
+            
+            <button type="button" onclick="nextStep(1)">Next</button>
+        </div>
+
+        <!-- Step 2: Physical Dimensions -->
+        <div class="step" id="sab-step-2">
+            <h3>Step 2: Physical Dimensions</h3>
+            
+            <div class="field-group">
+                <label for="alto-bateria">Height (cm):</label>
+                <input type="number" id="alto-bateria" name="height" min="1" max="100" step="0.1" placeholder="Enter height in cm">
+            </div>
+            
+            <div class="field-group">
+                <label for="ancho-bateria">Width (cm):</label>
+                <input type="number" id="ancho-bateria" name="width" min="1" max="100" step="0.1" placeholder="Enter width in cm">
+            </div>
+            
+            <div class="field-group">
+                <label for="largo-bateria">Length (cm):</label>
+                <input type="number" id="largo-bateria" name="length" min="1" max="100" step="0.1" placeholder="Enter length in cm">
+            </div>
+            
+            <button type="button" onclick="prevStep(2)">Previous</button>
+            <button type="button" onclick="nextStep(2)">Next</button>
+        </div>
+
+        <!-- Step 3: Scooter Information -->
+        <div class="step" id="sab-step-3">
+            <h3>Step 3: Scooter Information</h3>
+            
+            <div class="field-group">
+                <label for="modelo-patinete">Scooter Model:</label>
+                <input type="text" id="modelo-patinete" name="scooter-model" placeholder="Enter your scooter model">
+            </div>
+            
+            <div class="field-group">
+                <label>Battery Location:</label>
+                <label><input type="radio" name="ubicacion-de-bateria" value="Deck"> Deck</label>
+                <label><input type="radio" name="ubicacion-de-bateria" value="Stem"> Stem</label>
+                <label><input type="radio" name="ubicacion-de-bateria" value="Rear"> Rear</label>
+            </div>
+            
+            <button type="button" onclick="prevStep(3)">Previous</button>
+            <button type="button" onclick="nextStep(3)">Next</button>
+        </div>
+
+        <!-- Step 4: Technical Details -->
+        <div class="step" id="sab-step-4">
+            <h3>Step 4: Technical Details</h3>
+            
+            <div class="field-group">
+                <label>Connector Type:</label>
+                <label><input type="radio" name="tipo-de-conector" value="XT60"> XT60</label>
+                <label><input type="radio" name="tipo-de-conector" value="Anderson"> Anderson</label>
+                <label><input type="radio" name="tipo-de-conector" value="JST"> JST</label>
+                <label><input type="radio" name="tipo-de-conector" value="Bullet"> Bullet</label>
+            </div>
+            
+            <button type="button" onclick="prevStep(4)">Previous</button>
+            <button type="submit" id="sab-submit-button">Submit Order</button>
+        </div>
+
+        <!-- Step 5: Confirmation -->
+        <div class="step" id="sab-step-5">
+            <h3>Order Confirmation</h3>
+            <div id="confirmation-content">
+                <ul>
+                    <li id="final-check-voltios"><strong>Voltage:</strong><p>-</p></li>
+                    <li id="final-check-amperios"><strong>Amperage:</strong><p>-</p></li>
+                    <li id="final-check-autonomía"><strong>Range:</strong><p>-</p></li>
+                    <li id="final-check-alto"><strong>Height:</strong><p>-</p></li>
+                    <li id="final-check-ancho"><strong>Width:</strong><p>-</p></li>
+                    <li id="final-check-largo"><strong>Length:</strong><p>-</p></li>
+                    <li id="final-check-modelo"><strong>Model:</strong><p>-</p></li>
+                    <li id="final-check-ubicación"><strong>Location:</strong><p>-</p></li>
+                    <li id="final-check-conector"><strong>Connector:</strong><p>-</p></li>
+                </ul>
+            </div>
+            <button type="button" onclick="resetForm()">New Order</button>
+        </div>
+    </form>
+
+    <!-- Test Results -->
+    <div class="form-section">
+        <h2>Test Results</h2>
+        <div id="test-results">
+            <p>Run tests to see results here...</p>
+        </div>
+        <button onclick="runTests()">Run All Tests</button>
+    </div>
+
+    <!-- Product ID for testing (simulated) -->
+    <div id="product-123" style="display: none;"></div>
+
+    <script type="module">
+        // Import the refactored form system
+        import { 
+            autoInitialize, 
+            getFormController, 
+            uiManager, 
+            validator, 
+            stateManager 
+        } from './index.js';
+        
+        // Mock AJAX configuration for testing
+        window.taller_sabway_ajax = {
+            ajax_url: '/wp-admin/admin-ajax.php',
+            sabway_form_nonce: 'test-nonce-123'
+        };
+        
+        // Global variables for testing
+        let formController = null;
+        let testResults = [];
+        
+        // Test functions
+        function logTest(name, passed, details = '') {
+            testResults.push({ name, passed, details });
+            console.log(`Test: ${name} - ${passed ? 'PASSED' : 'FAILED'} ${details}`);
+        }
+        
+        async function testModuleImport() {
+            try {
+                // Test basic imports
+                if (typeof autoInitialize === 'function') {
+                    logTest('Module Import - autoInitialize', true);
+                } else {
+                    logTest('Module Import - autoInitialize', false, 'Function not found');
+                }
+                
+                if (typeof uiManager !== 'undefined') {
+                    logTest('Module Import - UI Manager', true);
+                } else {
+                    logTest('Module Import - UI Manager', false);
+                }
+                
+                if (typeof validator !== 'undefined') {
+                    logTest('Module Import - Validator', true);
+                } else {
+                    logTest('Module Import - Validator', false);
+                }
+                
+                if (typeof stateManager !== 'undefined') {
+                    logTest('Module Import - State Manager', true);
+                } else {
+                    logTest('Module Import - State Manager', false);
+                }
+                
+            } catch (error) {
+                logTest('Module Import', false, error.message);
+            }
+        }
+        
+        async function testFormInitialization() {
+            try {
+                formController = await getFormController();
+                if (formController && formController.isInitialized) {
+                    logTest('Form Initialization', true);
+                } else {
+                    logTest('Form Initialization', false, 'Controller not initialized');
+                }
+            } catch (error) {
+                logTest('Form Initialization', false, error.message);
+            }
+        }
+        
+        async function testValidation() {
+            try {
+                const validation = validator.validate();
+                if (typeof validation.isValid === 'boolean' && Array.isArray(validation.errors)) {
+                    logTest('Validation Module', true);
+                } else {
+                    logTest('Validation Module', false, 'Invalid validation result');
+                }
+            } catch (error) {
+                logTest('Validation Module', false, error.message);
+            }
+        }
+        
+        async function testUIFeedback() {
+            try {
+                // Test feedback display
+                const feedback = uiManager.showFeedback('Test feedback message', 'info', { timeout: 1000 });
+                if (feedback) {
+                    logTest('UI Feedback', true);
+                    // Clean up after test
+                    setTimeout(() => uiManager.removeFeedback(), 1100);
+                } else {
+                    logTest('UI Feedback', false, 'No feedback element created');
+                }
+            } catch (error) {
+                logTest('UI Feedback', false, error.message);
+            }
+        }
+        
+        async function testFormSubmission() {
+            try {
+                // Simulate form submission
+                const submitButton = document.getElementById('sab-submit-button');
+                if (submitButton) {
+                    uiManager.setLoadingState(submitButton, true);
+                    setTimeout(() => {
+                        uiManager.setLoadingState(submitButton, false);
+                        logTest('Form Submission Flow', true);
+                    }, 500);
+                } else {
+                    logTest('Form Submission Flow', false, 'Submit button not found');
+                }
+            } catch (error) {
+                logTest('Form Submission Flow', false, error.message);
+            }
+        }
+        
+        // Run all tests
+        async function runTests() {
+            console.log('Starting Form System Tests...');
+            testResults = [];
+            
+            await testModuleImport();
+            await testFormInitialization();
+            await testValidation();
+            await testUIFeedback();
+            await testFormSubmission();
+            
+            // Display results
+            const resultsDiv = document.getElementById('test-results');
+            const passed = testResults.filter(t => t.passed).length;
+            const total = testResults.length;
+            
+            let html = `<h3>Test Results: ${passed}/${total} Passed</h3>`;
+            testResults.forEach(test => {
+                const status = test.passed ? '✅' : '❌';
+                html += `<p>${status} ${test.name} ${test.details ? '- ' + test.details : ''}</p>`;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        // Event listeners for test controls
+        document.getElementById('init-form').addEventListener('click', async () => {
+            try {
+                formController = await autoInitialize();
+                document.getElementById('form-status').innerHTML = 
+                    '<p class="success-message">Form controller initialized successfully!</p>';
+            } catch (error) {
+                document.getElementById('form-status').innerHTML = 
+                    `<p class="error-message">Failed to initialize: ${error.message}</p>`;
+            }
+        });
+        
+        document.getElementById('destroy-form').addEventListener('click', () => {
+            if (formController) {
+                formController.destroy();
+                formController = null;
+                document.getElementById('form-status').innerHTML = 
+                    '<p>Form controller destroyed.</p>';
+            }
+        });
+        
+        document.getElementById('get-status').addEventListener('click', () => {
+            if (formController) {
+                const status = formController.getStatus();
+                document.getElementById('form-status').innerHTML = 
+                    `<pre>${JSON.stringify(status, null, 2)}</pre>`;
+            } else {
+                document.getElementById('form-status').innerHTML = 
+                    '<p>No form controller instance available.</p>';
+            }
+        });
+        
+        // Auto-initialize on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', async () => {
+                try {
+                    formController = await autoInitialize();
+                    document.getElementById('form-status').innerHTML = 
+                        '<p class="success-message">Form system auto-initialized!</p>';
+                } catch (error) {
+                    document.getElementById('form-status').innerHTML = 
+                        `<p class="error-message">Auto-initialization failed: ${error.message}</p>`;
+                }
+            });
+        }
+        
+        // Form step navigation functions
+        window.nextStep = function(currentStep) {
+            document.querySelector(`#sab-step-${currentStep}`).classList.remove('active');
+            document.querySelector(`#sab-step-${currentStep + 1}`).classList.add('active');
+            
+            // Update progress
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index < currentStep) {
+                    step.classList.add('completed');
+                } else if (index === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+        };
+        
+        window.prevStep = function(currentStep) {
+            document.querySelector(`#sab-step-${currentStep}`).classList.remove('active');
+            document.querySelector(`#sab-step-${currentStep - 1}`).classList.add('active');
+            
+            // Update progress
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index < currentStep - 1) {
+                    step.classList.add('completed');
+                } else if (index === currentStep - 1) {
+                    step.classList.add('active');
+                }
+            });
+        };
+        
+        window.resetForm = function() {
+            // Reset to first step
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.querySelector('#sab-step-1').classList.add('active');
+            
+            // Reset progress
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === 0) {
+                    step.classList.add('active');
+                }
+            });
+            
+            // Clear form
+            document.getElementById('test-form').reset();
+            
+            // Reset confirmation
+            if (formController) {
+                formController.resetForm();
+            }
+        };
+        
+        // Distance range display update
+        document.addEventListener('input', (e) => {
+            if (e.target.id === 'sab-distance-range') {
+                document.getElementById('distance-display').textContent = e.target.value + ' km';
+            }
+        });
+        
+        console.log('Form system test page loaded');
+    </script>
+</body>
+</html>

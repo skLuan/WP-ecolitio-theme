@@ -2,7 +2,7 @@ import "../styles/tailwind.css";
 import "iconify-icon";
 import { startNavigation } from "./navigation";
 import { formController } from "./formController";
-import reactivity from './reactivity.js';
+import reactivity from './form/reactivity.js';
 import Swiper from "swiper";
 import { Navigation, Pagination } from 'swiper/modules';
 // import Swiper styles
@@ -16,6 +16,7 @@ if (document.querySelector(".swiper-sab-batery")) {
     slidesPerView: 1,
     spaceBetween: 8,
     autoHeight: true,
+    allowTouchMove: false,
     navigation: {
       nextEl: ".swiper-button-next",
       prevEl: ".swiper-button-prev",
