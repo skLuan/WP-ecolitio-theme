@@ -144,7 +144,7 @@ add_action('ecolitio_single_product_prices', 'woocommerce_template_single_add_to
 									</p>
 									<div class="mb-8 voltage">
 										<h5 class="!text-white-eco !font-bold !mb-2"><?php esc_html_e($getAttributes['voltios']['name'], 'text-domain'); ?>:</h5>
-										<div class="label-container flex flex-row gap-4 justify-evenly">
+										<div class="label-container flex flex-row gap-4 justify-start flex-wrap">
 											<?php
 
 											$values = $getAttributes['voltios']['options'];
@@ -158,7 +158,7 @@ add_action('ecolitio_single_product_prices', 'woocommerce_template_single_add_to
 									</div>
 									<div class="mb-8 amperage">
 										<h5 class="!text-white-eco !font-bold !mb-2"><?php esc_html_e($getAttributes['amperios']['name'], 'text-domain'); ?>:</h5>
-										<div class="label-container flex flex-row gap-4 justify-evenly">
+										<div class="label-container flex flex-row gap-4 justify-start flex-wrap">
 											<?php
 											$values = $getAttributes['amperios']['options'];
 											foreach ($values as $option) : ?>
@@ -185,7 +185,7 @@ add_action('ecolitio_single_product_prices', 'woocommerce_template_single_add_to
 								$ubication_values = isset($getAttributes['ubicacion-de-bateria']['options']) ? $getAttributes['ubicacion-de-bateria']['options'] : $values;
 								?>
 								<figure class="relative z-0">
-									<div class="w-2/3 lg:w-1/2 flex flex-row justify-evenly absolute right-0 top-1/4">
+									<div class="w-2/3 flex flex-row justify-evenly absolute right-0 top-1/4">
 										<?php foreach ($ubication_values as $option) : ?>
 											<label for="input-ubication-<?= esc_attr($option); ?>" class="!px-9 !py-2 !bg-blue-eco !text-white-eco !font-bold !rounded-full">
 												<input type="radio" name="ubicacion-de-bateria" id="input-ubication-<?= esc_attr($option); ?>" value="<?= esc_attr($option); ?>">
@@ -255,14 +255,14 @@ add_action('ecolitio_single_product_prices', 'woocommerce_template_single_add_to
 									?>
 										<li id="final-check-<?= esc_html($value) ?>" class="block">
 											<strong><?= esc_html($value); ?></strong>
-											<p>
+											<p class="ec-form-value">
 												<!-- this will be fullfiled with js as is reactive for the user input before send  -->
 											</p>
 										</li>
 									<?php endforeach; ?>
 								</ul>
 								<div id="sab-form-controls" class="!flex !flex-row !justify-end !w-full">
-									<<div id="" class="swiper-button-prev sab-back-button cursor-pointer !w-fit border !border-white-eco opacity-70 !text-white-eco !bg-transparent !rounded-full !px-14 !py-3">
+									<div id="" class="swiper-button-prev sab-back-button cursor-pointer !w-fit border !border-white-eco opacity-70 !text-white-eco !bg-transparent !rounded-full !px-14 !py-3">
 										<iconify-icon icon="material-symbols:arrow-back-ios-new" class="!align-middle !mr-2" width="16" height="16"></iconify-icon>
 										Atrás
 								</div>

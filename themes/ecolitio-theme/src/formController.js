@@ -204,18 +204,18 @@ const orderConstructor = {
     // Construct order note with form resume for internal staff
     const orderNote = `SABWAY BATTERY CUSTOMIZATION ORDER RESUME\n\n` +
       `ELECTRICAL SPECIFICATIONS:\n` +
-      `- Voltage: ${formData.electrical_specifications.voltage}\n` +
-      `- Amperage: ${formData.electrical_specifications.amperage}\n` +
-      `- Distance Range: ${formData.electrical_specifications.distance_range_km}km\n\n` +
-      `PHYSICAL DIMENSIONS:\n` +
-      `- Height: ${formData.physical_dimensions.height_cm}cm\n` +
-      `- Width: ${formData.physical_dimensions.width_cm}cm\n` +
-      `- Length: ${formData.physical_dimensions.length_cm}cm\n\n` +
-      `SCOOTER SPECIFICATIONS:\n` +
-      `- Model: ${formData.scooter_model}\n` +
-      `- Battery Location: ${formData.battery_location}\n` +
-      `- Connector Type: ${formData.connector_type}\n\n` +
-      `ORDER SOURCE: Sabway Space (sabway-space)`;
+      `- Voltaje: ${formData.electrical_specifications.voltage}\n` +
+      `- Amperaje: ${formData.electrical_specifications.amperage}\n` +
+      `- Rango y distancia: ${formData.electrical_specifications.distance_range_km}km\n\n` +
+      `DIMENCIONES FÍSICAS:\n` +
+      `- Alto: ${formData.physical_dimensions.height_cm}cm\n` +
+      `- Largo: ${formData.physical_dimensions.width_cm}cm\n` +
+      `- Ancho: ${formData.physical_dimensions.length_cm}cm\n\n` +
+      `ESPECIFICACIONES DEL PATINETE:\n` +
+      `- Modelo: ${formData.scooter_model}\n` +
+      `- Ubicacion de batería: ${formData.battery_location}\n` +
+      `- Tipo de conector: ${formData.connector_type}\n\n` +
+      `Origen: Sabway Space (sabway-space)`;
 
     // Construct the order object
     const orderObject = {
@@ -248,7 +248,7 @@ const orderConstructor = {
         },
         {
           key: '_wc_order_origin',
-          value: 'sabway-space'
+          value: 'direct'
         }
       ],
       billing: {

@@ -2,6 +2,7 @@ import "../styles/tailwind.css";
 import "iconify-icon";
 import { startNavigation } from "./navigation";
 import { formController } from "./formController";
+import reactivity from './reactivity.js';
 import Swiper from "swiper";
 import { Navigation, Pagination } from 'swiper/modules';
 // import Swiper styles
@@ -55,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   if (this.documentURI.includes("bateria-sabway")) {
-    console.log("si es");
     formController();
+    reactivity();
   }
 });
