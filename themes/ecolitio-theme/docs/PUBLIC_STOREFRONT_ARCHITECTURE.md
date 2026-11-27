@@ -1,0 +1,41 @@
+# Public Storefront Architecture (`ecolitio-theme`)
+
+This document describes the modular public storefront layer added on top of `ecolitio-theme` while keeping private B2B taller portals (`taller_sabway`, `taller_del_patinete`, `taller_ecolife`) 100% isolated.
+
+## Module Map
+
+### PHP (`inc/`)
+Loaded from `functions.php` alongside the existing role and AJAX modules:
+
+| File | Responsibility |
+| :--- | :--- |
+| `inc/public-storefront-core.php` | `ecolitio_is_public_shopper()` B2B guard, conditional CSS/JS enqueuing at priority `1010` with `filemtime()` cache busting, eager catalog image loading, Stripe Express 0 EUR service product guard, and SEO title/meta filters. |
+| `inc/public-product-cards-cart.php` | Elementor Loop Item `2484` shortcodes (`[ecolitio_card_sale_badge]`, `[ecolitio_card_cta]`) and Spanish WooCommerce / Product Add-Ons label translations. |
+| `inc/public-standard-batteries.php` | Standard batteries registry (`24V`–`60V`, IDs `2317, 2329, 2340, 2351, 2362`), ascending sort on `/categoria-producto/baterias/`, scoped body classes, and localized JS data (`ecoBatteriesConfig`). |
+
+### Stylesheets (`css/`)
+All public storefront CSS is enqueued externally at `wp_enqueue_scripts` priority `1010` (after `ecolitio_ensure_css_priority()` at `1000`) to avoid inline `<style>` bloat and allow full browser caching:
+
+| File | Scope |
+| :--- | :--- |
+| `css/public-base.css` | Global tokens, single-bar header (`2540`) + search drawer, shared buttons, inner clearance, `Sobre nosotros` (`1070`), public `Batería a medida` (`4616`), compact WhatsApp button, footer (`2533`), and Storefront focus-visible fix. |
+| `css/public-shop-cart.css` | Global dark `<select>`/`<option>`/Select2 contrast fix, product cards (`2484`), category cards (`2500`), single product (`2553`), unclipped `100dvh` mini-cart drawer (`eco9cart`), Cart (`2115`/`3101`), and Checkout polish. |
+| `css/public-home.css` | **Front page only (`is_front_page()`, public shoppers).** Architectural minimalist Home (`2197`) alternating light/dark rhythm, studio Hero, dark Soluciones + interactive voltage selector, light minimalist `16:9.4` product cards, dark 6-card Categories carousel, PowerCycle/Lab split, and 2-column sticky FAQ. |
+| `css/public-batteries.css` | **Battery archive & standard battery PDPs only (public shoppers).** `/categoria-producto/baterias/` header/filter/badges and 4-step visual configurator + dark specs table. |
+
+### JavaScript (`js/`)
+Loaded in footer with `filemtime()` versioning:
+
+| File | Scope |
+| :--- | :--- |
+| `js/public-ui.js` | Header search drawer toggle, Spanish label fallbacks (`Sin seleccionar`, `Código de cupón`, `Envío`), and Mini-Cart `Tu carrito` header row. |
+| `js/public-home.js` | **Front page only.** Scroll header elevation (`.eco-scrolled`), progressive 2-column sticky FAQ wrapper (preserving accordion listeners), and `IntersectionObserver` scroll reveal respecting `prefers-reduced-motion`. |
+| `js/batteries-configurator.js` | **Battery archive & standard battery PDPs only.** Interactive voltage archive filter, 4-step visual configurator synced 2-way with WooCommerce variations & Product Add-Ons, live total summary bar, and live top price sync. |
+
+### Static Assets (`assets/images/`)
+- `assets/images/ecolitio-baterias-litio-estudio-minimal.jpg` — Optimized (`1200×896`, 66 KB) minimalist studio photograph used in the flagship Home Batteries section.
+
+## Core Fixes Applied Directly in `functions.php`
+1. Updated public `medida` battery config color from `#0066cc` (`blue-eco`) to `#B6E925` (`green-eco-taller`).
+2. Closed the missing CSS brace `}` on the `taller_sabway` focus outline rule.
+3. Fixed `ecolitio_variation_short_description_swap()` so switching variations without custom descriptions restores `originalHtml` cleanly via `restoreOriginal()` instead of nesting/duplicating the specs table inside `<p>`.
