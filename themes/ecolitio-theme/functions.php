@@ -46,6 +46,13 @@ require_once get_stylesheet_directory() . '/inc/class-taller-del-patinete-role.p
  */
 require_once get_stylesheet_directory() . '/inc/class-taller-ecolife-role.php';
 
+/**
+ * Include modular Public Storefront enhancements (isolated from B2B taller roles)
+ */
+require_once get_stylesheet_directory() . '/inc/public-storefront-core.php';
+require_once get_stylesheet_directory() . '/inc/public-product-cards-cart.php';
+require_once get_stylesheet_directory() . '/inc/public-standard-batteries.php';
+
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING
 // =============================================================================
@@ -419,10 +426,10 @@ function ecolitio_get_battery_types_config() {
         ),
         'medida' => array(
             'tag' => 'bateria-a-medida',
-            'color_class' => 'blue-eco',
-            'color_hex' => '#0066cc',
+            'color_class' => 'green-eco-taller',
+            'color_hex' => '#B6E925',
             'title' => 'Batería a medida',
-            'icon_color' => 'blue-eco-dark'
+            'icon_color' => 'green-eco'
         ),
         'patinete' => array(
             'tag' => 'taller-del-patinete',
@@ -1014,7 +1021,7 @@ add_action('wp_head', function () {
             echo '<style> .e-coupon-box { display: none !important; } li[data-selected="true"] {
                 background: var(--e-global-color-c1140c0) !important;
             } button#place_order { background: var(--e-global-color-c1140c0) !important} button#place_order:hover { background: black !important; color: var(--e-global-color-c1140c0)}
-            a[href]:focus, area[href]:focus, button:focus, input:not([type="hidden"]):focus, select:focus, textarea:focus, [tabindex]:not([tabindex="-1"]):focus, [contenteditable="true"]:focus { outline-color: var(--color-red-sabway) !important; 
+            a[href]:focus, area[href]:focus, button:focus, input:not([type="hidden"]):focus, select:focus, textarea:focus, [tabindex]:not([tabindex="-1"]):focus, [contenteditable="true"]:focus { outline-color: var(--color-red-sabway) !important; }
             </style>';
         } else {
             echo '<style>
@@ -1037,12 +1044,15 @@ function ecolitio_variation_short_description_swap() {
 		const originalHtml = shortDesc.html();
 
 		function setContent(html) {
-			let p = shortDesc.find('p').first();
-			if (p.length) {
-				p.html(html);
-			} else {
-				shortDesc.html('<p>' + html + '</p>');
+			if (!/^\s*</.test(html)) {
+				html = '<p>' + html + '</p>';
 			}
+			shortDesc.html(html);
+			shortDesc.show();
+		}
+
+		function restoreOriginal() {
+			shortDesc.html(originalHtml);
 			shortDesc.show();
 		}
 
@@ -1051,11 +1061,11 @@ function ecolitio_variation_short_description_swap() {
 				if (variation && variation.variation_description && variation.variation_description.trim() !== '') {
 					setContent(variation.variation_description);
 				} else {
-					setContent(originalHtml);
+					restoreOriginal();
 				}
 			})
 			.on('reset_data hide_variation', function(){
-				setContent(originalHtml);
+				restoreOriginal();
 			});
 	});
 	</script>
