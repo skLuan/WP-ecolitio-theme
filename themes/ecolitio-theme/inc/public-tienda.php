@@ -47,8 +47,8 @@ function ecolitio_add_public_tienda_body_class($classes)
 
 /**
  * Shortcode [ecolitio_tienda_hero]:
- * Clean, understated gallery-white editorial shop header with quiet breadcrumb,
- * crisp typography, and minimalist inline product search.
+ * Minimalist dark editorial studio hero featuring real lithium hardware photography
+ * blended seamlessly into matte obsidian (#05090B) with restrained typography.
  */
 add_shortcode('ecolitio_tienda_hero', 'ecolitio_render_tienda_hero_shortcode');
 function ecolitio_render_tienda_hero_shortcode()
@@ -57,43 +57,43 @@ function ecolitio_render_tienda_hero_shortcode()
         return '';
     }
 
-    $home_url   = esc_url(home_url('/'));
-    $search_val = isset($_GET['s']) ? esc_attr(wp_unslash($_GET['s'])) : '';
+    $home_url  = esc_url(home_url('/'));
+    $hero_img  = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-tienda-studio-hero.jpg'));
 
     ob_start();
     ?>
-    <header class="eco-shop-masthead" aria-label="Cabecera de tienda">
-        <div class="eco-tienda-wrap">
-            <div class="eco-shop-masthead__row">
-                <div class="eco-shop-masthead__copy">
+    <header class="eco-shop-hero" aria-label="Tienda EcoLitio">
+        <div class="eco-shop-hero__stage">
+            <div class="eco-shop-hero__media" aria-hidden="true">
+                <img
+                    src="<?php echo $hero_img; ?>"
+                    alt=""
+                    width="1376"
+                    height="768"
+                    fetchpriority="high"
+                    decoding="async"
+                >
+            </div>
+
+            <div class="eco-tienda-wrap eco-shop-hero__content">
+                <div class="eco-shop-hero__copy">
                     <nav class="eco-shop-crumb" aria-label="Ruta de navegación">
                         <a href="<?php echo $home_url; ?>">Inicio</a>
                         <span aria-hidden="true">/</span>
                         <span aria-current="page">Tienda</span>
                     </nav>
-                    <h1 class="eco-shop-masthead__title">Tienda</h1>
-                    <p class="eco-shop-masthead__lead">Baterías de litio ensambladas en España, celdas verificadas y componentes para taller.</p>
+                    <h1 class="eco-shop-hero__title">Tienda</h1>
+                    <p class="eco-shop-hero__lead">Baterías de litio ensambladas en España, celdas verificadas y componentes técnicos de precisión.</p>
+                    <div class="eco-shop-hero__actions">
+                        <a href="#eco-tienda-catalogo" class="eco-min-btn eco-min-btn--primary">
+                            <span>Explorar catálogo</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        </a>
+                        <a href="<?php echo esc_url(home_url('/producto/bateria-medida/')); ?>" class="eco-min-btn eco-min-btn--outline">
+                            <span>Batería a medida</span>
+                        </a>
+                    </div>
                 </div>
-
-                <form class="eco-shop-search" role="search" method="get" action="<?php echo $home_url; ?>">
-                    <input type="hidden" name="post_type" value="product">
-                    <label class="screen-reader-text" for="eco-tienda-search-input">Buscar en la tienda</label>
-                    <span class="eco-shop-search__icon" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    </span>
-                    <input
-                        id="eco-tienda-search-input"
-                        class="eco-shop-search__input"
-                        type="search"
-                        name="s"
-                        value="<?php echo $search_val; ?>"
-                        placeholder="Buscar baterías, celdas, BMS..."
-                        autocomplete="off"
-                    >
-                    <button type="submit" class="eco-shop-search__submit" aria-label="Buscar productos">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </button>
-                </form>
             </div>
         </div>
     </header>

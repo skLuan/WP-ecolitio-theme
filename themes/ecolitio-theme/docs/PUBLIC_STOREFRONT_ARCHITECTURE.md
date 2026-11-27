@@ -22,7 +22,7 @@ All public storefront CSS is enqueued externally at `wp_enqueue_scripts` priorit
 | `css/public-base.css` | Global tokens, single-bar header (`2540`) + search drawer, shared buttons, inner clearance, `Sobre nosotros` (`1070`), public `Batería a medida` (`4616`), compact WhatsApp button, footer (`2533`), and Storefront focus-visible fix. |
 | `css/public-shop-cart.css` | Global dark `<select>`/`<option>`/Select2 contrast fix, product cards (`2484`), category cards (`2500`), single product (`2553`), unclipped `100dvh` mini-cart drawer (`eco9cart`), Cart (`2115`/`3101`), and Checkout polish. |
 | `css/public-home.css` | **Front page only (`is_front_page()`, public shoppers).** Architectural minimalist Home (`2197`) alternating light/dark rhythm, studio Hero, dark Soluciones + interactive voltage selector, light minimalist `16:9.4` product cards, dark 6-card Categories carousel, PowerCycle/Lab split, and 2-column sticky FAQ. |
-| `css/public-tienda.css` | **Shop archive only (`is_shop()`, public shoppers, scoped under `body.eco-public-tienda`).** Editorial gallery-white masthead (`#FFFFFF`) with quiet inline search, seamless `5×2` soft-stone Categories plinths (`mix-blend-mode: multiply`, horizontal swipe strip on mobile), Light Platinum `#F4F5F7` 4-column white product catalog with light-mode sort toolbar, minimalist pagination, and matte obsidian custom-pack footer bridge. |
+| `css/public-tienda.css` | **Shop archive only (`is_shop()`, public shoppers, scoped under `body.eco-public-tienda`).** Dark minimalist studio Hero (`#05090B`) featuring seamless studio hardware photography (`assets/images/ecolitio-tienda-studio-hero.jpg`), seamless `5×2` white-gallery Categories plinths (`mix-blend-mode: multiply`, horizontal swipe strip on mobile), Light Platinum `#F4F5F7` 4-column white product catalog with light-mode sort toolbar, minimalist pagination, and matte obsidian custom-pack footer bridge. |
 | `css/public-batteries.css` | **Battery archive & standard battery PDPs only (public shoppers).** `/categoria-producto/baterias/` header/filter/badges and 4-step visual configurator + dark specs table. |
 
 ### JavaScript (`js/`)
@@ -37,6 +37,7 @@ Loaded in footer with `filemtime()` versioning:
 
 ### Static Assets (`assets/images/`)
 - `assets/images/ecolitio-baterias-litio-estudio-minimal.jpg` — Optimized (`1200×896`, 66 KB) minimalist studio photograph used in the flagship Home Batteries section.
+- `assets/images/ecolitio-tienda-studio-hero.jpg` — Optimized (`1376×768`, 52 KB) dark studio hardware photograph used in the `/tienda/` editorial Hero.
 
 ## Core Fixes Applied Directly in `functions.php`
 1. Updated public `medida` battery config color from `#0066cc` (`blue-eco`) to `#B6E925` (`green-eco-taller`).
