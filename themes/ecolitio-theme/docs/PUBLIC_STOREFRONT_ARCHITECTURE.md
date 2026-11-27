@@ -12,6 +12,7 @@ Loaded from `functions.php` alongside the existing role and AJAX modules:
 | `inc/public-storefront-core.php` | `ecolitio_is_public_shopper()` B2B guard, conditional CSS/JS enqueuing at priority `1010` with `filemtime()` cache busting, eager catalog image loading, Stripe Express 0 EUR service product guard, and SEO title/meta filters. |
 | `inc/public-product-cards-cart.php` | Elementor Loop Item `2484` shortcodes (`[ecolitio_card_sale_badge]`, `[ecolitio_card_cta]`) and Spanish WooCommerce / Product Add-Ons label translations. |
 | `inc/public-standard-batteries.php` | Standard batteries registry (`24V`–`60V`, IDs `2317, 2329, 2340, 2351, 2362`), ascending sort on `/categoria-producto/baterias/`, scoped body classes, and localized JS data (`ecoBatteriesConfig`). |
+| `inc/public-tienda.php` | Public `/tienda/` (Template `2681`) body class (`eco-public-tienda`) and 4 modular shortcodes (`[ecolitio_tienda_hero]`, `[ecolitio_tienda_cats_head]`, `[ecolitio_tienda_products_toolbar]`, `[ecolitio_tienda_bottom_cta]`) returning empty string for B2B roles. |
 
 ### Stylesheets (`css/`)
 All public storefront CSS is enqueued externally at `wp_enqueue_scripts` priority `1010` (after `ecolitio_ensure_css_priority()` at `1000`) to avoid inline `<style>` bloat and allow full browser caching:
@@ -21,6 +22,7 @@ All public storefront CSS is enqueued externally at `wp_enqueue_scripts` priorit
 | `css/public-base.css` | Global tokens, single-bar header (`2540`) + search drawer, shared buttons, inner clearance, `Sobre nosotros` (`1070`), public `Batería a medida` (`4616`), compact WhatsApp button, footer (`2533`), and Storefront focus-visible fix. |
 | `css/public-shop-cart.css` | Global dark `<select>`/`<option>`/Select2 contrast fix, product cards (`2484`), category cards (`2500`), single product (`2553`), unclipped `100dvh` mini-cart drawer (`eco9cart`), Cart (`2115`/`3101`), and Checkout polish. |
 | `css/public-home.css` | **Front page only (`is_front_page()`, public shoppers).** Architectural minimalist Home (`2197`) alternating light/dark rhythm, studio Hero, dark Soluciones + interactive voltage selector, light minimalist `16:9.4` product cards, dark 6-card Categories carousel, PowerCycle/Lab split, and 2-column sticky FAQ. |
+| `css/public-tienda.css` | **Shop archive only (`is_shop()`, public shoppers, scoped under `body.eco-public-tienda`).** Compact Carbon Studio Hero with live product search & quick pills, dark unified 5×2 Categories grid (horizontal snap-scroll strip on mobile), Light Platinum `#F4F5F7` 4-column product catalog with light-mode sort toolbar, architectural pagination, and bottom obsidian custom-pack/lab conversion bridge. |
 | `css/public-batteries.css` | **Battery archive & standard battery PDPs only (public shoppers).** `/categoria-producto/baterias/` header/filter/badges and 4-step visual configurator + dark specs table. |
 
 ### JavaScript (`js/`)
@@ -30,6 +32,7 @@ Loaded in footer with `filemtime()` versioning:
 | :--- | :--- |
 | `js/public-ui.js` | Header search drawer toggle, Spanish label fallbacks (`Sin seleccionar`, `Código de cupón`, `Envío`), and Mini-Cart `Tu carrito` header row. |
 | `js/public-home.js` | **Front page only.** Scroll header elevation (`.eco-scrolled`), progressive 2-column sticky FAQ wrapper (preserving accordion listeners), and `IntersectionObserver` scroll reveal respecting `prefers-reduced-motion`. |
+| `js/public-tienda.js` | **Shop archive only (`is_shop()`, public shoppers).** Frosted sticky header elevation on scroll, instant native `?orderby=` sort navigation preserving catalog anchor, and Spanish accessibility labels on Elementor pagination. |
 | `js/batteries-configurator.js` | **Battery archive & standard battery PDPs only.** Interactive voltage archive filter, 4-step visual configurator synced 2-way with WooCommerce variations & Product Add-Ons, live total summary bar, and live top price sync. |
 
 ### Static Assets (`assets/images/`)

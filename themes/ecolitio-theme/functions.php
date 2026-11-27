@@ -52,6 +52,7 @@ require_once get_stylesheet_directory() . '/inc/class-taller-ecolife-role.php';
 require_once get_stylesheet_directory() . '/inc/public-storefront-core.php';
 require_once get_stylesheet_directory() . '/inc/public-product-cards-cart.php';
 require_once get_stylesheet_directory() . '/inc/public-standard-batteries.php';
+require_once get_stylesheet_directory() . '/inc/public-tienda.php';
 
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING

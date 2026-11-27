@@ -148,7 +148,25 @@ function ecolitio_enqueue_public_storefront_assets()
         );
     }
 
-    // 4. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
+    // 4. Public Tienda (/tienda/, Template 2681) Architectural UI/UX (loaded ONLY on shop archive)
+    if (function_exists('ecolitio_is_public_tienda_view') && ecolitio_is_public_tienda_view()) {
+        wp_enqueue_style(
+            'ecolitio-public-tienda',
+            $theme_uri . '/css/public-tienda.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-tienda.css')
+        );
+
+        wp_enqueue_script(
+            'ecolitio-public-tienda',
+            $theme_uri . '/js/public-tienda.js',
+            array(),
+            ecolitio_asset_version('js/public-tienda.js'),
+            true
+        );
+    }
+
+    // 5. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
     if (function_exists('ecolitio_is_standard_batteries_context') && ecolitio_is_standard_batteries_context()) {
         wp_enqueue_style(
             'ecolitio-public-batteries',
