@@ -47,8 +47,9 @@ function ecolitio_add_public_tienda_body_class($classes)
 
 /**
  * Shortcode [ecolitio_tienda_hero]:
- * Minimalist dark editorial studio hero featuring real lithium hardware photography
- * blended seamlessly into matte obsidian (#05090B) with restrained typography.
+ * Balanced 2-column dark minimalist editorial hero matching EcoLitio's Home visual system:
+ *   - Left: Brand kicker, lime-accented headline, concise lead, primary/secondary CTAs & quiet search.
+ *   - Right: Seamless radial-feathered matte-black/brushed-steel/lime studio stage + 2 glass callouts.
  */
 add_shortcode('ecolitio_tienda_hero', 'ecolitio_render_tienda_hero_shortcode');
 function ecolitio_render_tienda_hero_shortcode()
@@ -57,41 +58,78 @@ function ecolitio_render_tienda_hero_shortcode()
         return '';
     }
 
-    $home_url  = esc_url(home_url('/'));
-    $hero_img  = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-tienda-studio-hero.jpg'));
+    global $wp_query;
+    $total      = isset($wp_query->found_posts) ? (int) $wp_query->found_posts : 0;
+    $ref_label  = $total > 0 ? sprintf('%d referencias · 10 familias', $total) : 'Catálogo técnico completo';
+    $home_url   = esc_url(home_url('/'));
+    $search_val = isset($_GET['s']) ? esc_attr(wp_unslash($_GET['s'])) : '';
+    $hero_img   = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-tienda-catalogo-estudio.jpg'));
 
     ob_start();
     ?>
-    <header class="eco-shop-hero" aria-label="Tienda EcoLitio">
-        <div class="eco-shop-hero__stage">
-            <div class="eco-shop-hero__media" aria-hidden="true">
-                <img
-                    src="<?php echo $hero_img; ?>"
-                    alt=""
-                    width="1376"
-                    height="768"
-                    fetchpriority="high"
-                    decoding="async"
-                >
+    <header class="eco-shop-hero" aria-label="Tienda oficial EcoLitio">
+        <div class="eco-tienda-wrap eco-shop-hero__grid">
+            <div class="eco-shop-hero__copy">
+                <p class="eco-shop-kicker">
+                    <span class="eco-shop-kicker__bar" aria-hidden="true"></span>
+                    TIENDA OFICIAL · STOCK EN ESPAÑA
+                </p>
+                <h1 class="eco-shop-hero__title">
+                    Catálogo oficial de <span class="eco-lime-text">energía en litio.</span>
+                </h1>
+                <p class="eco-shop-hero__lead">
+                    Baterías estándar y a medida, celdas PowerCycle verificadas una a una, electrónica BMS Daly y componentes técnicos de taller.
+                </p>
+                <div class="eco-shop-hero__actions">
+                    <a href="#eco-tienda-catalogo" class="eco-min-btn eco-min-btn--primary">
+                        <span>Explorar catálogo</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                    </a>
+                    <a href="<?php echo esc_url(home_url('/producto/bateria-medida/')); ?>" class="eco-min-btn eco-min-btn--outline">
+                        <span>Batería a medida</span>
+                    </a>
+                </div>
+
+                <form class="eco-shop-search-inline" role="search" method="get" action="<?php echo $home_url; ?>">
+                    <input type="hidden" name="post_type" value="product">
+                    <label class="screen-reader-text" for="eco-tienda-search-input">Buscar productos en la tienda</label>
+                    <span class="eco-shop-search-inline__icon" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </span>
+                    <input
+                        id="eco-tienda-search-input"
+                        class="eco-shop-search-inline__input"
+                        type="search"
+                        name="s"
+                        value="<?php echo $search_val; ?>"
+                        placeholder="Buscar baterías, celdas 21700, BMS Daly, níquel..."
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="eco-shop-search-inline__btn" aria-label="Buscar">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                </form>
             </div>
 
-            <div class="eco-tienda-wrap eco-shop-hero__content">
-                <div class="eco-shop-hero__copy">
-                    <nav class="eco-shop-crumb" aria-label="Ruta de navegación">
-                        <a href="<?php echo $home_url; ?>">Inicio</a>
-                        <span aria-hidden="true">/</span>
-                        <span aria-current="page">Tienda</span>
-                    </nav>
-                    <h1 class="eco-shop-hero__title">Tienda</h1>
-                    <p class="eco-shop-hero__lead">Baterías de litio ensambladas en España, celdas verificadas y componentes técnicos de precisión.</p>
-                    <div class="eco-shop-hero__actions">
-                        <a href="#eco-tienda-catalogo" class="eco-min-btn eco-min-btn--primary">
-                            <span>Explorar catálogo</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                        </a>
-                        <a href="<?php echo esc_url(home_url('/producto/bateria-medida/')); ?>" class="eco-min-btn eco-min-btn--outline">
-                            <span>Batería a medida</span>
-                        </a>
+            <div class="eco-shop-hero__visual">
+                <div class="eco-shop-stage">
+                    <div class="eco-shop-stage__photo">
+                        <img
+                            src="<?php echo $hero_img; ?>"
+                            alt="Pack de litio negro mate con acento verde EcoLitio, celdas 21700 en acero cepillado, níquel y BMS"
+                            width="1200"
+                            height="896"
+                            fetchpriority="high"
+                            decoding="async"
+                        >
+                    </div>
+                    <div class="eco-shop-tag eco-shop-tag--tl">
+                        <span>CATÁLOGO ACTIVO</span>
+                        <strong><?php echo esc_html($ref_label); ?></strong>
+                    </div>
+                    <div class="eco-shop-tag eco-shop-tag--br">
+                        <span>CONTROL Y ENVÍO</span>
+                        <strong>Stock real · 24/48h</strong>
                     </div>
                 </div>
             </div>

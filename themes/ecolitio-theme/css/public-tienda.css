@@ -120,115 +120,73 @@ body.eco-public-tienda .eco-tienda-wrap {
 }
 
 /* ============================================================================
-   2. MINIMALIST DARK STUDIO HERO (#05090B + SEAMLESS HARDWARE PHOTOGRAPHY)
+   2. BALANCED 2-COLUMN DARK STUDIO HERO (MATCHING HOME VISUAL SYSTEM)
    ============================================================================ */
 body.eco-public-tienda .eco-shop-hero {
     position: relative;
     width: 100%;
-    background-color: #05090B;
-    padding-top: 72px;
-    border-bottom: 1px solid #151A20;
+    padding: 98px 0 38px;
     font-family: "Poppins", sans-serif;
+    background-color: #0A0C10;
+    background-image:
+        radial-gradient(ellipse 46% 68% at 73% 50%, rgba(182, 233, 37, 0.085) 0%, rgba(182, 233, 37, 0.02) 44%, transparent 72%),
+        radial-gradient(ellipse 44% 52% at 14% 18%, rgba(255, 255, 255, 0.04) 0%, transparent 62%),
+        linear-gradient(180deg, #0E1117 0%, #090B0E 100%);
+    border-bottom: 1px solid #1B2028;
     overflow: hidden;
     box-sizing: border-box;
 }
 
-body.eco-public-tienda .eco-shop-hero__stage {
+body.eco-public-tienda .eco-shop-hero__grid {
     position: relative;
-    width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
-    min-height: 390px;
-    display: flex;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 44px;
     align-items: center;
-}
-
-body.eco-public-tienda .eco-shop-hero__media {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 62%;
-    z-index: 0;
-    overflow: hidden;
-    background-color: #05090B;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-body.eco-public-tienda .eco-shop-hero__media img {
-    width: auto;
-    height: 100%;
-    max-width: none;
-    object-fit: contain;
-    object-position: right center;
-    display: block;
-}
-
-/* Seamless matte #05090B edge feathering (zero visible seam on any monitor width) */
-body.eco-public-tienda .eco-shop-hero__media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-        linear-gradient(90deg, #05090B 0%, rgba(5, 9, 11, 0.85) 14%, rgba(5, 9, 11, 0) 36%),
-        linear-gradient(270deg, #05090B 0%, rgba(5, 9, 11, 0) 10%),
-        linear-gradient(180deg, rgba(5, 9, 11, 0.35) 0%, transparent 14%, transparent 88%, rgba(5, 9, 11, 0.42) 100%);
-}
-
-body.eco-public-tienda .eco-shop-hero__content {
-    position: relative;
-    z-index: 2;
-    padding-top: 52px;
-    padding-bottom: 56px;
 }
 
 body.eco-public-tienda .eco-shop-hero__copy {
-    max-width: 490px;
+    max-width: 560px;
 }
 
-body.eco-public-tienda .eco-shop-crumb {
-    display: flex;
+body.eco-public-tienda .eco-shop-kicker {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.46);
-    margin-bottom: 14px;
+    gap: 11px;
+    color: #9CA3AF;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 14px;
 }
 
-body.eco-public-tienda .eco-shop-crumb a {
-    color: rgba(255, 255, 255, 0.56) !important;
-    text-decoration: none !important;
-    transition: color 0.18s ease;
-}
-
-body.eco-public-tienda .eco-shop-crumb a:hover {
-    color: #FFFFFF !important;
-}
-
-body.eco-public-tienda .eco-shop-crumb span[aria-current="page"] {
-    color: rgba(255, 255, 255, 0.9);
+body.eco-public-tienda .eco-shop-kicker__bar {
+    display: inline-block;
+    width: 22px;
+    height: 2px;
+    background: #B6E925;
+    border-radius: 2px;
+    flex-shrink: 0;
 }
 
 body.eco-public-tienda .eco-shop-hero__title {
     color: #FFFFFF;
-    font-size: clamp(2.45rem, 3.7vw, 3.4rem);
+    font-size: clamp(2.15rem, 3.35vw, 3.1rem);
     font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1.03;
+    letter-spacing: -0.035em;
+    line-height: 1.07;
     margin: 0 0 14px;
 }
 
 body.eco-public-tienda .eco-shop-hero__lead {
     color: #B4BCC8;
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 400;
     line-height: 1.62;
-    max-width: 440px;
-    margin: 0 0 28px;
+    max-width: 500px;
+    margin: 0 0 24px;
 }
 
 body.eco-public-tienda .eco-shop-hero__actions {
@@ -249,6 +207,161 @@ body.eco-public-tienda .eco-shop-hero__actions .eco-min-btn {
 
 body.eco-public-tienda .eco-shop-hero__actions .eco-min-btn:hover svg {
     transform: translateY(2px);
+}
+
+/* Understated Inline Store Search */
+body.eco-public-tienda .eco-shop-search-inline {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 455px;
+    height: 44px;
+    margin-top: 22px;
+    padding: 0 5px 0 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 10px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.eco-public-tienda .eco-shop-search-inline:focus-within {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(182, 233, 37, 0.72);
+    box-shadow: 0 0 0 3px rgba(182, 233, 37, 0.12);
+}
+
+body.eco-public-tienda .eco-shop-search-inline__icon {
+    color: #848B98;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 9px;
+}
+
+body.eco-public-tienda .eco-shop-search-inline__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent !important;
+    border: 0 !important;
+    color: #FFFFFF !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    height: 38px !important;
+    padding: 0 6px 0 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+body.eco-public-tienda .eco-shop-search-inline__input::placeholder {
+    color: #747B89 !important;
+}
+
+body.eco-public-tienda .eco-shop-search-inline__btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.09) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+    padding: 0 !important;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+body.eco-public-tienda .eco-shop-search-inline__btn:hover {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #000000 !important;
+}
+
+/* Right Studio Hardware Stage (Seamless Radial Feather + Signature Glass Tags) */
+body.eco-public-tienda .eco-shop-hero__visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.eco-public-tienda .eco-shop-stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.eco-public-tienda .eco-shop-stage__photo {
+    width: 100%;
+    aspect-ratio: 4 / 2.85;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-mask-image: radial-gradient(ellipse 73% 72% at 50% 52%, #000 46%, rgba(0, 0, 0, 0.58) 70%, transparent 92%);
+    mask-image: radial-gradient(ellipse 73% 72% at 50% 52%, #000 46%, rgba(0, 0, 0, 0.58) 70%, transparent 92%);
+}
+
+body.eco-public-tienda .eco-shop-stage__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 56%;
+    display: block;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.eco-public-tienda .eco-shop-stage:hover .eco-shop-stage__photo img {
+    transform: scale(1.03);
+}
+
+body.eco-public-tienda .eco-shop-tag {
+    position: absolute;
+    z-index: 3;
+    background: rgba(13, 16, 22, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 9px 13px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
+    font-family: "Poppins", sans-serif;
+}
+
+body.eco-public-tienda .eco-shop-tag span {
+    display: block;
+    color: #9CA3AF;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+body.eco-public-tienda .eco-shop-tag strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.eco-public-tienda .eco-shop-tag--tl {
+    top: 4%;
+    left: -1%;
+    border-left: 2px solid #B6E925;
+}
+
+body.eco-public-tienda .eco-shop-tag--br {
+    bottom: 4%;
+    right: -1%;
+    border-left: 2px solid rgba(255, 255, 255, 0.35);
 }
 
 /* ============================================================================
@@ -844,21 +957,25 @@ body.eco-public-tienda .eco-shop-custom-card__actions .eco-min-btn {
 
 @media (max-width: 1024px) {
     body.eco-public-tienda .eco-shop-hero {
-        padding-top: 64px;
+        padding: 86px 0 32px;
     }
 
-    body.eco-public-tienda .eco-shop-hero__stage {
-        min-height: 330px;
+    body.eco-public-tienda .eco-shop-hero__grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
     }
 
-    body.eco-public-tienda .eco-shop-hero__media {
-        width: 58%;
+    body.eco-public-tienda .eco-shop-hero__copy {
+        max-width: 100%;
     }
 
-    body.eco-public-tienda .eco-shop-hero__media::after {
-        background:
-            linear-gradient(90deg, #05090B 0%, rgba(5, 9, 11, 0.88) 20%, rgba(5, 9, 11, 0) 48%),
-            linear-gradient(180deg, rgba(5, 9, 11, 0.35) 0%, transparent 16%, transparent 88%, rgba(5, 9, 11, 0.42) 100%);
+    body.eco-public-tienda .eco-shop-search-inline {
+        max-width: 100%;
+    }
+
+    body.eco-public-tienda .eco-shop-stage {
+        max-width: 480px;
+        margin: 0 auto;
     }
 
     body.eco-public-tienda .elementor-2681 .elementor-element.elementor-element-ffcb656 .elementor-loop-container.elementor-grid {
@@ -885,46 +1002,55 @@ body.eco-public-tienda .eco-shop-custom-card__actions .eco-min-btn {
     }
 
     body.eco-public-tienda .eco-shop-hero {
-        padding-top: 64px;
+        padding: 78px 0 26px;
     }
 
-    body.eco-public-tienda .eco-shop-hero__stage {
-        min-height: 0;
-        flex-direction: column;
-        align-items: stretch;
+    body.eco-public-tienda .eco-shop-hero__grid {
+        gap: 20px;
     }
 
-    body.eco-public-tienda .eco-shop-hero__media {
-        position: relative;
-        width: 100%;
-        height: 215px;
-        display: block;
+    body.eco-public-tienda .eco-shop-hero__visual {
+        order: -1;
     }
 
-    body.eco-public-tienda .eco-shop-hero__media img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: 78% 55%;
+    body.eco-public-tienda .eco-shop-stage {
+        max-width: 340px;
     }
 
-    body.eco-public-tienda .eco-shop-hero__media::after {
-        background: linear-gradient(180deg, rgba(5, 9, 11, 0.25) 0%, transparent 22%, transparent 62%, #05090B 100%);
+    body.eco-public-tienda .eco-shop-stage__photo {
+        aspect-ratio: 4 / 2.6;
     }
 
-    body.eco-public-tienda .eco-shop-hero__content {
-        padding-top: 8px;
-        padding-bottom: 28px;
+    body.eco-public-tienda .eco-shop-tag {
+        padding: 6px 10px;
+    }
+
+    body.eco-public-tienda .eco-shop-tag span {
+        font-size: 8.5px;
+    }
+
+    body.eco-public-tienda .eco-shop-tag strong {
+        font-size: 10.5px;
+    }
+
+    body.eco-public-tienda .eco-shop-tag--tl {
+        top: 0;
+        left: 0;
+    }
+
+    body.eco-public-tienda .eco-shop-tag--br {
+        bottom: -6px;
+        right: 0;
     }
 
     body.eco-public-tienda .eco-shop-hero__title {
-        font-size: 2rem;
+        font-size: 1.9rem;
         margin-bottom: 10px;
     }
 
     body.eco-public-tienda .eco-shop-hero__lead {
-        font-size: 0.89rem;
-        margin-bottom: 20px;
+        font-size: 0.88rem;
+        margin-bottom: 18px;
     }
 
     body.eco-public-tienda .eco-shop-hero__actions {
@@ -935,6 +1061,10 @@ body.eco-public-tienda .eco-shop-custom-card__actions .eco-min-btn {
         padding: 11px 16px !important;
         font-size: 13px !important;
         flex: 1 1 auto;
+    }
+
+    body.eco-public-tienda .eco-shop-search-inline {
+        margin-top: 16px;
     }
 
     body.eco-public-tienda .elementor-2681 .elementor-element.elementor-element-8f629a8 {

@@ -37,7 +37,7 @@ Loaded in footer with `filemtime()` versioning:
 
 ### Static Assets (`assets/images/`)
 - `assets/images/ecolitio-baterias-litio-estudio-minimal.jpg` — Optimized (`1200×896`, 66 KB) minimalist studio photograph used in the flagship Home Batteries section.
-- `assets/images/ecolitio-tienda-studio-hero.jpg` — Optimized (`1376×768`, 52 KB) dark studio hardware photograph used in the `/tienda/` editorial Hero.
+- `assets/images/ecolitio-tienda-studio-hero.jpg` — Optimized (`1200×896`, 90 KB) matte-black, brushed-steel and lime-accent studio hardware photograph used in the `/tienda/` 2-column dark Hero.
 
 ## Core Fixes Applied Directly in `functions.php`
 1. Updated public `medida` battery config color from `#0066cc` (`blue-eco`) to `#B6E925` (`green-eco-taller`).
