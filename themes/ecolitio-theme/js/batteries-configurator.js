@@ -43,7 +43,6 @@
         hdr.innerHTML =
             '<div class="eco-bat-arch-header__top">' +
                 '<div>' +
-                    '<p class="eco-bat-arch-kicker">CATÁLOGO DE BATERÍAS</p>' +
                     '<h1 class="eco-bat-arch-title">Baterías de litio</h1>' +
                     '<p class="eco-bat-arch-lead">Packs ensamblados en España con celdas originales LG 21700 y BMS Daly inteligente. Selecciona tu voltaje o diseña una batería a medida.</p>' +
                 '</div>' +

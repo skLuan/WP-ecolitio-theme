@@ -78,7 +78,10 @@ function ecolitio_get_medida_min_price_label()
 
 /**
  * Shortcode [ecolitio_medida_hero]:
- * Balanced 2-column dark studio engineering hero matching EcoLitio's Home & Tienda aesthetic.
+ * Distinct Centered Studio Configurator Masthead + 4-Metric Horizontal Spec Bar
+ * (intentionally distinct from the 2-column split heroes on Inicio and Tienda,
+ * with zero eyebrows/breadcrumbs above the title, placing the interactive split
+ * studio configurator immediately above the fold).
  */
 add_shortcode('ecolitio_medida_hero', 'ecolitio_render_medida_hero_shortcode');
 function ecolitio_render_medida_hero_shortcode()
@@ -87,72 +90,37 @@ function ecolitio_render_medida_hero_shortcode()
         return '';
     }
 
-    $home_url   = esc_url(home_url('/'));
-    $shop_url   = esc_url(home_url('/tienda/'));
-    $studio_img = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-bateria-medida-estudio.jpg'));
-    $min_price  = ecolitio_get_medida_min_price_label();
+    $min_price = ecolitio_get_medida_min_price_label();
 
     ob_start();
     ?>
-    <header class="eco-medida-hero" aria-label="Configurador de batería de litio a medida EcoLitio">
-        <div class="eco-medida-wrap eco-medida-hero__grid">
-            <div class="eco-medida-hero__copy">
-                <nav class="eco-medida-breadcrumb" aria-label="Ruta de navegación">
-                    <a href="<?php echo $home_url; ?>">Inicio</a>
-                    <span aria-hidden="true">/</span>
-                    <a href="<?php echo $shop_url; ?>">Tienda</a>
-                    <span aria-hidden="true">/</span>
-                    <span aria-current="page">Batería a medida</span>
-                </nav>
-
-                <p class="eco-medida-kicker">
-                    <span class="eco-medida-kicker__bar" aria-hidden="true"></span>
-                    INGENIERÍA A MEDIDA · TALLER EN ESPAÑA
-                </p>
-
-                <h1 class="eco-medida-hero__title">
-                    Tu batería de litio, <span class="eco-lime-text">hecha a medida.</span>
+    <header class="eco-medida-masthead" aria-label="Configurador de batería de litio a medida EcoLitio">
+        <div class="eco-medida-wrap">
+            <div class="eco-medida-masthead__head">
+                <h1 class="eco-medida-masthead__title">
+                    Batería de litio <span class="eco-lime-text">a medida.</span>
                 </h1>
-
-                <p class="eco-medida-hero__lead">
-                    Configura voltaje, capacidad, formato y conectores en 4 pasos. Ensamblamos cada pack en España con celdas LG 21700 verificadas, níquel puro y BMS inteligente.
-                </p>
-
-                <div class="eco-medida-hero__actions">
-                    <a href="#eco-medida-configurador" class="eco-min-btn eco-min-btn--primary">
-                        <span>Configurar batería</span>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                    </a>
-                    <a href="#eco-medida-specs" class="eco-min-btn eco-min-btn--outline">
-                        <span>Especificaciones LG 21700</span>
-                    </a>
-                </div>
-
-                <p class="eco-medida-hero__meta">
-                    Desde <strong><?php echo esc_html($min_price); ?></strong> · 12V a 60V · Hasta 40 Ah · Test de carga individual
+                <p class="eco-medida-masthead__lead">
+                    Selecciona voltaje, capacidad, dimensiones y conectores en tiempo real. Fabricada bajo pedido en España con celdas LG 21700 verificadas y níquel puro.
                 </p>
             </div>
 
-            <div class="eco-medida-hero__visual">
-                <div class="eco-medida-stage">
-                    <div class="eco-medida-stage__photo">
-                        <img
-                            src="<?php echo $studio_img; ?>"
-                            alt="Pack de batería de litio a medida en acabado negro mate con celdas 21700 soldadas en níquel puro y BMS"
-                            width="1200"
-                            height="896"
-                            fetchpriority="high"
-                            decoding="async"
-                        >
-                    </div>
-                    <div class="eco-medida-tag eco-medida-tag--tl">
-                        <span>RANGO ELÉCTRICO</span>
-                        <strong>12V – 60V · Hasta 40 Ah</strong>
-                    </div>
-                    <div class="eco-medida-tag eco-medida-tag--br">
-                        <span>CELDA BASE</span>
-                        <strong>LG 21700 · Níquel puro</strong>
-                    </div>
+            <div class="eco-medida-metrics" role="list" aria-label="Parámetros técnicos base">
+                <div class="eco-medida-metrics__item" role="listitem">
+                    <strong>12V – 60V</strong>
+                    <span>Voltajes disponibles</span>
+                </div>
+                <div class="eco-medida-metrics__item" role="listitem">
+                    <strong>5 Ah – 40 Ah</strong>
+                    <span>Capacidad a elección</span>
+                </div>
+                <div class="eco-medida-metrics__item" role="listitem">
+                    <strong>LG 21700</strong>
+                    <span>Celda base certificada</span>
+                </div>
+                <div class="eco-medida-metrics__item" role="listitem">
+                    <strong>Desde <?php echo esc_html($min_price); ?></strong>
+                    <span>Cálculo instantáneo</span>
                 </div>
             </div>
         </div>
@@ -163,7 +131,7 @@ function ecolitio_render_medida_hero_shortcode()
 
 /**
  * Shortcode [ecolitio_medida_live_panel]:
- * Sticky right-column studio preview & live configuration summary synced with form inputs.
+ * Left-column Sticky Studio Showcase & Live Configuration Ledger synced with form inputs.
  */
 add_shortcode('ecolitio_medida_live_panel', 'ecolitio_render_medida_live_panel_shortcode');
 function ecolitio_render_medida_live_panel_shortcode()
@@ -181,19 +149,18 @@ function ecolitio_render_medida_live_panel_shortcode()
         <div class="eco-medida-summary__visual">
             <img
                 src="<?php echo $studio_img; ?>"
-                alt="Pack personalizado EcoLitio con celdas LG 21700"
+                alt="Pack personalizado EcoLitio en negro mate con celdas 21700 en acero cepillado, cinta de níquel puro y BMS"
                 width="1200"
                 height="896"
-                loading="lazy"
+                fetchpriority="high"
                 decoding="async"
             >
-            <span class="eco-medida-summary__badge">PACK A MEDIDA · 21700</span>
         </div>
 
         <div class="eco-medida-summary__body">
             <div class="eco-medida-summary__price-head">
                 <div>
-                    <span class="eco-medida-summary__eyebrow">PRECIO ESTIMADO</span>
+                    <span class="eco-medida-summary__label">Precio estimado</span>
                     <div
                         id="eco-medida-live-price"
                         class="eco-medida-summary__price is-placeholder"
@@ -202,7 +169,7 @@ function ecolitio_render_medida_live_panel_shortcode()
                         Desde <?php echo esc_html($min_price); ?>
                     </div>
                 </div>
-                <span id="eco-medida-live-step-pill" class="eco-medida-summary__step">Inicio</span>
+                <span id="eco-medida-live-step-pill" class="eco-medida-summary__step">Paso 1 de 4</span>
             </div>
             <p id="eco-medida-live-price-note" class="eco-medida-summary__price-note">
                 Selecciona voltaje y amperaje para calcular el importe exacto · IVA incl.
@@ -284,7 +251,6 @@ function ecolitio_render_medida_specs_section_shortcode()
         <div class="eco-medida-wrap">
             <div class="eco-medida-light-grid">
                 <article class="eco-medida-card">
-                    <p class="eco-medida-card__kicker">INGENIERÍA DE CELDA</p>
                     <h2 class="eco-medida-card__title">Especificaciones de celda base LG 21700</h2>
                     <p class="eco-medida-card__lead">
                         Cada pack personalizado se construye con celdas <strong>LG 21700</strong> originales emparejadas por resistencia interna, cinta de níquel puro y BMS calibrado para el consumo real de tu vehículo.
@@ -323,7 +289,6 @@ function ecolitio_render_medida_specs_section_shortcode()
                 </article>
 
                 <article class="eco-medida-card">
-                    <p class="eco-medida-card__kicker">LABORATORIO EN ESPAÑA</p>
                     <h2 class="eco-medida-card__title">Cómo fabricamos tu batería</h2>
                     <p class="eco-medida-card__lead">
                         Sin intermediarios ni packs genéricos. Cada batería se verifica individualmente antes de salir de nuestro taller técnico.

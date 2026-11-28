@@ -402,19 +402,12 @@ body.ecolitio-theme select option:hover {
     box-shadow: none !important;
 }
 
-.elementor-2553 .woocommerce-breadcrumb {
-    color: #71717A !important;
-    font-size: 12.5px !important;
-    margin-bottom: 10px !important;
-}
-
-.elementor-2553 .woocommerce-breadcrumb a {
-    color: #A1A1AA !important;
-    text-decoration: none !important;
-}
-
-.elementor-2553 .woocommerce-breadcrumb a:hover {
-    color: #B6E925 !important;
+/* Hide raw WooCommerce zoom emoji (🔍) & breadcrumbs above main titles across all public product pages */
+body.ecolitio-theme .woocommerce-product-gallery__trigger,
+.elementor-2553 .woocommerce-breadcrumb,
+.elementor-2553 .storefront-breadcrumb,
+.elementor-2553 .elementor-widget-woocommerce-breadcrumb {
+    display: none !important;
 }
 
 .elementor-2553 .eco-pdp-price .price,

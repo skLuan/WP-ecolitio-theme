@@ -39,10 +39,6 @@
                 var aside = document.createElement('div');
                 aside.className = 'eco-faq-aside';
 
-                var eyebrow = document.createElement('p');
-                eyebrow.className = 'eco-faq-aside__eyebrow';
-                eyebrow.textContent = '06 / SOPORTE TÉCNICO';
-
                 var lead = document.createElement('p');
                 lead.className = 'eco-faq-aside__lead';
                 lead.textContent = 'Resolvemos las dudas técnicas más frecuentes sobre formatos 18650 y 21700, celdas PowerCycle, packs estándar y servicio de laboratorio.';
@@ -57,7 +53,6 @@
                     '<a href="/producto/reparaciones/" class="eco-min-btn eco-min-btn--outline">Consultar con laboratorio</a>' +
                     '</div>';
 
-                aside.appendChild(eyebrow);
                 aside.appendChild(h2);
                 aside.appendChild(lead);
                 aside.appendChild(card);

@@ -5,13 +5,14 @@
  * ecolitio_is_public_shopper() is true), preserving B2B workshop portals
  * (taller_sabway, taller_del_patinete, taller_ecolife) 100% untouched.
  *
- * Visual Architecture (Coherent with Home 2197 & Tienda 2681):
+ * Visual Architecture (Purpose-built Studio Configurator — distinct from Inicio & Tienda):
  *   0. Frosted Obsidian Sticky Header (#05090B via ::before, preserves unclipped mini-cart)
- *   1. Compact 2-Col Dark Studio Engineering Hero (#0A0C10 / #0E1117 + seamless radial photo)
- *   2. Dark Studio 2-Col Configurator Workspace (#0A0C10)
- *        - Left: Matte Obsidian Configurator Console (#11141C) with unified 4-step rail,
- *                #B6E925 lime active accents (zero blue/red leakage), clean high-contrast pills
- *        - Right: Sticky Live Configuration Summary Card (#11141C) synced with every selection
+ *   1. Centered Architectural Masthead + 4-Metric Horizontal Spec Strip (#0A0C10)
+ *        (Zero eyebrows/breadcrumbs above main titles, zero split-hero repetition)
+ *   2. Immediate Split Studio Configurator Workspace (#0A0C10, above the fold)
+ *        - Left (Desktop): Sticky Studio Hardware Stage + Live Price & Spec Ledger (#11141C)
+ *        - Right (Desktop): Direct Step-1 Interactive Configurator Console (#11141C),
+ *          pure typographic headings (zero emojis / decorative step icons)
  *   3. Light Platinum Engineering Specs & Workshop Process Band (#F4F5F7 -> #FFFFFF cards)
  *        + Matte Obsidian Bridge Strip (#111318) -> Obsidian Footer (#070709)
  *
@@ -87,7 +88,7 @@ body.eco-public-medida .elementor-3913 .elementor-element-7760b791 {
     display: none !important;
 }
 
-/* Full-bleed wrapper containers for new Hero and Specs shortcodes */
+/* Full-bleed wrapper containers for Masthead and Specs shortcodes */
 body.eco-public-medida .elementor-3913 > .e-con:first-of-type,
 body.eco-public-medida .elementor-3913 > .elementor-element-eco9mh0c,
 body.eco-public-medida .elementor-3913 > .elementor-element-eco9ms0c {
@@ -128,7 +129,7 @@ body.eco-public-medida .eco-lime-text {
     color: #B6E925;
 }
 
-/* Shared architectural button primitives matching Home & Tienda */
+/* Shared architectural button primitives */
 body.eco-public-medida .eco-min-btn {
     display: inline-flex !important;
     align-items: center !important;
@@ -172,213 +173,90 @@ body.eco-public-medida .eco-min-btn--outline:hover {
 }
 
 /* ============================================================================
-   2. COMPACT 2-COLUMN DARK STUDIO ENGINEERING HERO
+   2. DISTINCT CENTERED STUDIO CONFIGURATOR MASTHEAD + 4-METRIC BAR
    ============================================================================ */
-body.eco-public-medida .eco-medida-hero {
+body.eco-public-medida .eco-medida-masthead {
     position: relative;
     width: 100%;
-    padding: 96px 0 38px;
+    padding: 104px 0 28px;
     font-family: "Poppins", sans-serif;
-    background-color: #0A0C10;
-    background-image:
-        radial-gradient(ellipse 46% 68% at 74% 52%, rgba(182, 233, 37, 0.075) 0%, rgba(182, 233, 37, 0.015) 45%, transparent 72%),
-        radial-gradient(ellipse 42% 48% at 12% 16%, rgba(255, 255, 255, 0.035) 0%, transparent 62%),
-        linear-gradient(180deg, #0E1117 0%, #090B0F 100%);
-    border-bottom: 1px solid #1B2028;
-    overflow: hidden;
+    background:
+        radial-gradient(ellipse 62% 55% at 50% 0%, rgba(182, 233, 37, 0.06) 0%, transparent 68%),
+        linear-gradient(180deg, #0E1117 0%, #0A0C10 100%);
     box-sizing: border-box;
 }
 
-body.eco-public-medida .eco-medida-hero__grid {
-    display: grid;
-    grid-template-columns: 1.06fr 0.94fr;
-    gap: 44px;
-    align-items: center;
+body.eco-public-medida .eco-medida-masthead__head {
+    max-width: 720px;
+    margin: 0 auto 26px;
+    text-align: center;
 }
 
-body.eco-public-medida .eco-medida-hero__copy {
-    max-width: 580px;
-}
-
-body.eco-public-medida .eco-medida-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 14px;
-    font-size: 12px;
-    font-weight: 500;
-    color: #7D8593;
-}
-
-body.eco-public-medida .eco-medida-breadcrumb a {
-    color: #9CA3AF !important;
-    text-decoration: none !important;
-    transition: color 0.16s ease;
-}
-
-body.eco-public-medida .eco-medida-breadcrumb a:hover {
-    color: #FFFFFF !important;
-}
-
-body.eco-public-medida .eco-medida-breadcrumb span[aria-current="page"] {
-    color: #E4E4E7;
-}
-
-body.eco-public-medida .eco-medida-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-    color: #9CA3AF;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin: 0 0 12px;
-}
-
-body.eco-public-medida .eco-medida-kicker__bar {
-    display: inline-block;
-    width: 22px;
-    height: 2px;
-    background: #B6E925;
-    border-radius: 2px;
-    flex-shrink: 0;
-}
-
-body.eco-public-medida .eco-medida-hero__title {
+body.eco-public-medida .eco-medida-masthead__title {
     color: #FFFFFF !important;
     font-family: "Poppins", sans-serif !important;
-    font-size: clamp(2.05rem, 3.2vw, 3.02rem) !important;
+    font-size: clamp(2.1rem, 3.3vw, 2.95rem) !important;
     font-weight: 700 !important;
     letter-spacing: -0.035em !important;
     line-height: 1.08 !important;
-    margin: 0 0 14px !important;
+    margin: 0 0 12px !important;
 }
 
-body.eco-public-medida .eco-medida-hero__lead {
-    color: #B4BCC8;
-    font-size: 0.95rem;
+body.eco-public-medida .eco-medida-masthead__lead {
+    color: #A7B0BF;
+    font-size: 0.96rem;
     font-weight: 400;
-    line-height: 1.62;
-    max-width: 520px;
-    margin: 0 0 22px;
+    line-height: 1.6;
+    max-width: 620px;
+    margin: 0 auto;
 }
 
-body.eco-public-medida .eco-medida-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-}
-
-body.eco-public-medida .eco-medida-hero__meta {
-    margin: 16px 0 0;
-    color: #848C9A;
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-}
-
-body.eco-public-medida .eco-medida-hero__meta strong {
-    color: #E4E4E7;
-    font-weight: 600;
-}
-
-/* Right Studio Hardware Stage (Seamless Radial Feather + Signature Glass Tags) */
-body.eco-public-medida .eco-medida-hero__visual {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-body.eco-public-medida .eco-medida-stage {
-    position: relative;
-    width: 100%;
-    max-width: 540px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-body.eco-public-medida .eco-medida-stage__photo {
-    width: 100%;
-    aspect-ratio: 4 / 2.7;
+body.eco-public-medida .eco-medida-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #11141C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    -webkit-mask-image: radial-gradient(ellipse 75% 74% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.56) 72%, transparent 94%);
-    mask-image: radial-gradient(ellipse 75% 74% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.56) 72%, transparent 94%);
 }
 
-body.eco-public-medida .eco-medida-stage__photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 52%;
-    display: block;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+body.eco-public-medida .eco-medida-metrics__item {
+    padding: 16px 20px;
+    text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-body.eco-public-medida .eco-medida-stage:hover .eco-medida-stage__photo img {
-    transform: scale(1.03);
+body.eco-public-medida .eco-medida-metrics__item:last-child {
+    border-right: 0;
 }
 
-body.eco-public-medida .eco-medida-tag {
-    position: absolute;
-    z-index: 3;
-    background: rgba(13, 16, 22, 0.86);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    padding: 9px 13px;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
-    font-family: "Poppins", sans-serif;
-}
-
-body.eco-public-medida .eco-medida-tag span {
-    display: block;
-    color: #9CA3AF;
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 2px;
-}
-
-body.eco-public-medida .eco-medida-tag strong {
+body.eco-public-medida .eco-medida-metrics__item strong {
     display: block;
     color: #FFFFFF;
-    font-size: 12px;
+    font-size: 14.5px;
     font-weight: 600;
-    white-space: nowrap;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+    font-variant-numeric: tabular-nums;
 }
 
-body.eco-public-medida .eco-medida-tag--tl {
-    top: 3%;
-    left: -1%;
-    border-left: 2px solid #B6E925;
-}
-
-body.eco-public-medida .eco-medida-tag--br {
-    bottom: 3%;
-    right: -1%;
-    border-left: 2px solid rgba(255, 255, 255, 0.35);
+body.eco-public-medida .eco-medida-metrics__item span {
+    display: block;
+    color: #848C9A;
+    font-size: 12px;
+    font-weight: 400;
 }
 
 /* ============================================================================
-   3. DARK STUDIO 2-COLUMN CONFIGURATOR WORKSPACE (2c716415)
+   3. SPLIT STUDIO CONFIGURATOR WORKSPACE (LEFT VISUAL + LIVE LEDGER | RIGHT CONSOLE)
    ============================================================================ */
 body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 {
     width: 100% !important;
     max-width: 100% !important;
     --content-width: 100% !important;
     margin: 0 !important;
-    padding: 46px 0 74px !important;
-    --padding-top: 46px !important;
+    padding: 8px 0 74px !important;
+    --padding-top: 8px !important;
     --padding-right: 0px !important;
     --padding-bottom: 74px !important;
     --padding-left: 0px !important;
@@ -391,8 +269,8 @@ body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 {
 
 body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 > .e-con-inner {
     display: grid !important;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr) !important;
-    gap: 32px !important;
+    grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr) !important;
+    gap: 28px !important;
     align-items: start !important;
     max-width: 1340px !important;
     width: 100% !important;
@@ -402,8 +280,24 @@ body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 > .e-con-in
     box-sizing: border-box !important;
 }
 
-/* Left Column (1a1aaeda) — Matte Obsidian Configurator Console */
+/* Left Studio Showcase & Sticky Live Ledger (77807aaf placed in column 1 on desktop) */
+body.eco-public-medida .elementor-3913 .elementor-element-77807aaf {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: sticky !important;
+    top: 90px !important;
+    align-self: start !important;
+}
+
+/* Right Interactive Configurator Console (1a1aaeda placed in column 2 on desktop) */
 body.eco-public-medida .elementor-3913 .elementor-element-1a1aaeda {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -424,20 +318,8 @@ body.eco-public-medida .elementor-3913 .elementor-element-222257a8 {
     margin: 0 !important;
 }
 
-/* Right Column (77807aaf) — Sticky Live Configuration Summary Panel */
-body.eco-public-medida .elementor-3913 .elementor-element-77807aaf {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    position: sticky !important;
-    top: 94px !important;
-    align-self: start !important;
-}
-
 /* ============================================================================
-   4. BATTERY CONFIGURATOR FORM OVERRIDES (100% LIME ACCENT, ZERO BLUE/RED)
+   4. BATTERY CONFIGURATOR FORM OVERRIDES (ZERO EMOJIS/ICONS, 100% LIME ACCENT)
    ============================================================================ */
 body.eco-public-medida form.sabway-form[data-battery-type="medida"],
 body.eco-public-medida form.sabway-form {
@@ -448,7 +330,7 @@ body.eco-public-medida form.sabway-form {
     --color-blue-eco-clarisimo: rgba(182, 233, 37, 0.38) !important;
     background: transparent !important;
     border-radius: 0 !important;
-    padding: 28px 32px 32px !important;
+    padding: 26px 32px 30px !important;
     margin: 0 !important;
     font-family: "Poppins", sans-serif !important;
     color: #E4E4E7 !important;
@@ -456,13 +338,19 @@ body.eco-public-medida form.sabway-form {
     width: 100% !important;
 }
 
-/* Unified Minimalist Stepper Bar (injected by public-bateria-medida.js) */
+/* Completely eliminate ALL decorative step icons / iconify badges inside configurator */
+body.eco-public-medida form.sabway-form iconify-icon,
+body.eco-public-medida form.sabway-form .ec-icon {
+    display: none !important;
+}
+
+/* Unified Minimalist Stepper Bar */
 body.eco-public-medida .eco-medida-stepper {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-    margin: 0 0 26px;
-    padding-bottom: 20px;
+    margin: 0 0 24px;
+    padding-bottom: 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -530,14 +418,14 @@ body.eco-public-medida .eco-medida-stepper__btn.is-done .eco-medida-stepper__num
     color: #B6E925;
 }
 
-/* Hide legacy duplicate progress bars inside slides once unified stepper is active */
+/* Hide legacy duplicate progress bars inside slides */
 body.eco-public-medida form.sabway-form .sab-progress-bar,
 body.eco-public-medida form.sabway-form .progress-bar,
 body.eco-public-medida form.sabway-form .eco-progress-bar {
     display: none !important;
 }
 
-/* Keep Swiper clean and strictly unclipped horizontally (prevents scrollLeft drift on mobile) */
+/* Keep Swiper clean and strictly unclipped horizontally */
 body.eco-public-medida form.sabway-form .swiper-sab-batery {
     width: 100% !important;
     max-width: 100% !important;
@@ -551,23 +439,22 @@ body.eco-public-medida form.sabway-form .swiper-slide {
     min-width: 0 !important;
 }
 
-/* Hide disabled Back button on Step 0 intro slide */
-body.eco-public-medida form.sabway-form .swiper-slide:first-child .sab-back-button {
+/* Hide Back button on Step 0 and Step 1 (since Step 1 is now the immediate initial step) */
+body.eco-public-medida form.sabway-form .swiper-slide:first-child .sab-back-button,
+body.eco-public-medida form.sabway-form .swiper-slide:nth-child(2) .sab-back-button {
     display: none !important;
 }
 
-/* Step Headings & Icon Badges */
+/* Pure Typographic Step Headings (No left-side icon/emoji badge) */
 body.eco-public-medida form.sabway-form .step {
     display: flex !important;
     flex-direction: column !important;
-    gap: 22px !important;
+    gap: 20px !important;
     min-width: 0 !important;
 }
 
 body.eco-public-medida form.sabway-form .step > div:first-child {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    display: block;
 }
 
 body.eco-public-medida form.sabway-form #sab-step-0 h3,
@@ -575,99 +462,40 @@ body.eco-public-medida form.sabway-form .step h2,
 body.eco-public-medida form.sabway-form .step h3 {
     color: #FFFFFF !important;
     font-family: "Poppins", sans-serif !important;
-    font-size: clamp(1.32rem, 1.9vw, 1.65rem) !important;
+    font-size: clamp(1.3rem, 1.8vw, 1.58rem) !important;
     font-weight: 700 !important;
     letter-spacing: -0.025em !important;
     line-height: 1.2 !important;
     margin: 0 !important;
 }
 
-body.eco-public-medida form.sabway-form .step iconify-icon {
-    background: rgba(182, 233, 37, 0.14) !important;
-    border: 1px solid rgba(182, 233, 37, 0.35) !important;
-    color: #B6E925 !important;
-    border-radius: 12px !important;
-    padding: 8px !important;
-    width: 42px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-}
-
-/* Step 0 — Intro Overview Grid (Fixes mobile text collision & overflow completely) */
-body.eco-public-medida form.sabway-form #sab-step-0 > p {
-    color: #B4BCC8 !important;
-    font-size: 14.5px !important;
-    line-height: 1.6 !important;
-    margin: 0 !important;
-}
-
-body.eco-public-medida form.sabway-form #sab-step-0 .ec-icons {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    width: 100% !important;
-    margin: 4px 0 6px !important;
-}
-
-body.eco-public-medida form.sabway-form #sab-step-0 .ec-icon-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #171B25 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 14px !important;
-    padding: 18px 12px !important;
-    gap: 12px !important;
-    text-align: center !important;
-    min-width: 0 !important;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-body.eco-public-medida form.sabway-form #sab-step-0 .ec-icon-container:hover {
-    border-color: rgba(182, 233, 37, 0.38) !important;
-    transform: translateY(-2px);
-}
-
-body.eco-public-medida form.sabway-form #sab-step-0 .ec-icon-container h4 {
-    color: #F4F4F5 !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    line-height: 1.3 !important;
-    margin: 0 !important;
-}
-
-/* Step 1 — Price Banner (Architectural Obsidian + Lime Left Rule) */
+/* Step 1 — Price Banner */
 body.eco-public-medida form.sabway-form .price-display-section {
     background: #161A24 !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-left: 3px solid #B6E925 !important;
     border-radius: 12px !important;
-    padding: 16px 20px !important;
+    padding: 15px 18px !important;
     margin: 0 !important;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 6px 16px;
+    gap: 4px 16px;
 }
 
 body.eco-public-medida form.sabway-form .price-display-section h5 {
-    color: #9CA3AF !important;
-    font-size: 11px !important;
+    color: #D4D8E1 !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    letter-spacing: 0.14em !important;
-    text-transform: uppercase !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
     margin: 0 !important;
     grid-column: 1;
 }
 
 body.eco-public-medida form.sabway-form .price-display-section #dynamic-price-display {
     color: #B6E925 !important;
-    font-size: 1.75rem !important;
+    font-size: 1.7rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.025em !important;
     font-variant-numeric: tabular-nums;
@@ -679,7 +507,7 @@ body.eco-public-medida form.sabway-form .price-display-section #dynamic-price-di
 
 body.eco-public-medida form.sabway-form .price-display-section #dynamic-price-display.is-placeholder {
     color: #FFFFFF !important;
-    font-size: 1.15rem !important;
+    font-size: 1.2rem !important;
     font-weight: 600 !important;
 }
 
@@ -696,7 +524,7 @@ body.eco-public-medida form.sabway-form #sab-form-energy-advanced > p {
     color: #A1A9B8 !important;
     font-size: 13.5px !important;
     line-height: 1.55 !important;
-    margin: 0 0 22px !important;
+    margin: 0 0 20px !important;
 }
 
 body.eco-public-medida form.sabway-form .eco-medida-inline-link {
@@ -713,10 +541,10 @@ body.eco-public-medida form.sabway-form .eco-medida-inline-link:hover {
     opacity: 0.9;
 }
 
-/* Field Section Headings (Voltios, Amperios, Motores, Conectores) */
+/* Field Section Headings */
 body.eco-public-medida form.sabway-form .voltage,
 body.eco-public-medida form.sabway-form .amperage {
-    margin-bottom: 22px !important;
+    margin-bottom: 20px !important;
 }
 
 body.eco-public-medida form.sabway-form .voltage h5,
@@ -729,12 +557,12 @@ body.eco-public-medida form.sabway-form #sab-step-2 span.\!font-semibold {
     font-size: 13.5px !important;
     font-weight: 600 !important;
     letter-spacing: 0.01em !important;
-    margin: 0 0 11px !important;
+    margin: 0 0 10px !important;
     padding: 0 !important;
     display: block !important;
 }
 
-/* Radio Pill Controls (Voltios, Amperios, Interna/Externa, Single/Dual Motor, Sin conector) */
+/* Radio Pill Controls */
 body.eco-public-medida form.sabway-form .label-container,
 body.eco-public-medida form.sabway-form #sab-step-2 .flex.flex-row.gap-4 {
     display: flex !important;
@@ -803,7 +631,7 @@ body.eco-public-medida form.sabway-form label > input[type="radio"]:focus-visibl
     outline-offset: 2px !important;
 }
 
-/* Range Slider (Overrides hardcoded red-sabway track & thumb from Tailwind CSS) */
+/* Range Slider */
 body.eco-public-medida form.sabway-form .eco-slider-pack {
     background: #161A24;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1050,18 +878,6 @@ body.eco-public-medida form.sabway-form .tipo-de-conector label[for="input-conne
     min-height: 152px;
 }
 
-body.eco-public-medida form.sabway-form .eco-otros-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px dashed rgba(255, 255, 255, 0.22);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #B6E925;
-}
-
 body.eco-public-medida form.sabway-form .eco-otros-sub {
     font-size: 11.5px;
     font-weight: 400;
@@ -1077,7 +893,7 @@ body.eco-public-medida form.sabway-form #custom-connector-container {
     border-radius: 12px;
 }
 
-/* Charging Connectors — Soft Stone Plinths so black connectors (2.png, 3.png) have crisp contrast */
+/* Charging Connectors — Soft Stone Plinths */
 body.eco-public-medida form.sabway-form .conector-de-carga {
     margin-top: 10px;
 }
@@ -1148,7 +964,6 @@ body.eco-public-medida form.sabway-form .conector-de-carga label:has(input:check
     color: #B6E925;
 }
 
-/* "Sin conector de carga" pill spans cleanly across row */
 body.eco-public-medida form.sabway-form .conector-de-carga label:not(:has(figure)) {
     grid-column: 1 / -1;
 }
@@ -1200,15 +1015,15 @@ body.eco-public-medida form.sabway-form #sab-step-5 ul li p {
     margin: 0 !important;
 }
 
-/* Navigation Controls Bar (Atrás / Siguiente / Finalizar Pedido) */
+/* Navigation Controls Bar */
 body.eco-public-medida form.sabway-form #sab-form-controls {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 12px !important;
-    margin-top: 26px !important;
-    padding-top: 20px !important;
+    margin-top: 24px !important;
+    padding-top: 18px !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     width: 100% !important;
     box-sizing: border-box !important;
@@ -1241,11 +1056,6 @@ body.eco-public-medida form.sabway-form #reset-form-button:hover {
     background: rgba(255, 255, 255, 0.09) !important;
     border-color: rgba(255, 255, 255, 0.32) !important;
     color: #FFFFFF !important;
-}
-
-body.eco-public-medida form.sabway-form .sab-back-button.swiper-button-disabled {
-    opacity: 0.35 !important;
-    cursor: not-allowed !important;
 }
 
 body.eco-public-medida form.sabway-form .sab-next-button,
@@ -1284,7 +1094,6 @@ body.eco-public-medida form.sabway-form .sab-next-button::after {
     display: none !important;
 }
 
-/* Feedback Banner */
 body.eco-public-medida form.sabway-form .sabway-form-feedback {
     margin-top: 18px !important;
     border-radius: 12px !important;
@@ -1294,7 +1103,7 @@ body.eco-public-medida form.sabway-form .sabway-form-feedback {
 }
 
 /* ============================================================================
-   5. RIGHT COLUMN — STICKY LIVE CONFIGURATION SUMMARY PANEL
+   5. LEFT STUDIO SHOWCASE & STICKY LIVE CONFIGURATION LEDGER
    ============================================================================ */
 body.eco-public-medida .eco-medida-summary {
     background: #11141C;
@@ -1308,7 +1117,7 @@ body.eco-public-medida .eco-medida-summary {
 body.eco-public-medida .eco-medida-summary__visual {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 2.85;
     background: #0A0C10;
     overflow: hidden;
 }
@@ -1317,7 +1126,7 @@ body.eco-public-medida .eco-medida-summary__visual img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 54%;
+    object-position: 50% 52%;
     display: block;
 }
 
@@ -1325,30 +1134,12 @@ body.eco-public-medida .eco-medida-summary__visual::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(17, 20, 28, 0.05) 35%, #11141C 100%);
+    background: linear-gradient(180deg, rgba(17, 20, 28, 0) 52%, #11141C 100%);
     pointer-events: none;
 }
 
-body.eco-public-medida .eco-medida-summary__badge {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 2;
-    padding: 5px 10px;
-    border-radius: 7px;
-    background: rgba(10, 12, 16, 0.82);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-left: 2px solid #B6E925;
-    color: #E4E4E7;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
 body.eco-public-medida .eco-medida-summary__body {
-    padding: 6px 24px 24px;
+    padding: 4px 24px 24px;
 }
 
 body.eco-public-medida .eco-medida-summary__price-head {
@@ -1358,19 +1149,17 @@ body.eco-public-medida .eco-medida-summary__price-head {
     gap: 12px;
 }
 
-body.eco-public-medida .eco-medida-summary__eyebrow {
+body.eco-public-medida .eco-medida-summary__label {
     display: block;
-    color: #848C9A;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
+    color: #9CA3AF;
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 3px;
 }
 
 body.eco-public-medida .eco-medida-summary__price {
     color: #B6E925;
-    font-size: 1.7rem;
+    font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.1;
@@ -1379,7 +1168,7 @@ body.eco-public-medida .eco-medida-summary__price {
 
 body.eco-public-medida .eco-medida-summary__price.is-placeholder {
     color: #FFFFFF;
-    font-size: 1.38rem;
+    font-size: 1.42rem;
 }
 
 body.eco-public-medida .eco-medida-summary__step {
@@ -1397,7 +1186,7 @@ body.eco-public-medida .eco-medida-summary__price-note {
     color: #848C9A;
     font-size: 12px;
     line-height: 1.45;
-    margin: 8px 0 18px;
+    margin: 8px 0 16px;
 }
 
 body.eco-public-medida .eco-medida-summary__list {
@@ -1411,7 +1200,7 @@ body.eco-public-medida .eco-medida-summary__row {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 0;
+    padding: 9px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     font-size: 13px;
 }
@@ -1439,14 +1228,14 @@ body.eco-public-medida .eco-medida-summary__row.is-filled dd {
 }
 
 body.eco-public-medida .eco-medida-summary__foot {
-    margin-top: 18px;
+    margin-top: 16px;
 }
 
 body.eco-public-medida .eco-medida-summary__assurance {
     color: #848C9A;
     font-size: 11.5px;
     line-height: 1.5;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
 }
 
 body.eco-public-medida .eco-medida-summary__help {
@@ -1494,15 +1283,6 @@ body.eco-public-medida .eco-medida-card {
     box-sizing: border-box;
 }
 
-body.eco-public-medida .eco-medida-card__kicker {
-    color: #64748B;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    margin: 0 0 10px;
-}
-
 body.eco-public-medida .eco-medida-card__title {
     color: #0B0D11 !important;
     font-family: "Poppins", sans-serif !important;
@@ -1524,7 +1304,6 @@ body.eco-public-medida .eco-medida-card__lead strong {
     color: #0B0D11;
 }
 
-/* Spec Table (Light Editorial) */
 body.eco-public-medida .eco-medida-spec-table {
     margin: 0;
     padding: 0;
@@ -1610,7 +1389,7 @@ body.eco-public-medida .eco-medida-process__item p {
     margin: 0;
 }
 
-/* Bottom Matte Obsidian Bridge Strip (Exact match with Tienda bottom CTA) */
+/* Bottom Matte Obsidian Bridge Strip */
 body.eco-public-medida .eco-medida-bridge {
     margin-top: 32px;
     background: #111318;
@@ -1653,14 +1432,9 @@ body.eco-public-medida .eco-medida-bridge__actions {
    7. RESPONSIVE BREAKPOINTS (LAPTOP, TABLET & MOBILE 390px)
    ============================================================================ */
 @media (max-width: 1120px) {
-    body.eco-public-medida .eco-medida-hero__grid {
-        grid-template-columns: 1fr 0.92fr;
-        gap: 28px;
-    }
-
     body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 > .e-con-inner {
-        grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr) !important;
-        gap: 24px !important;
+        grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr) !important;
+        gap: 22px !important;
     }
 
     body.eco-public-medida form.sabway-form {
@@ -1669,11 +1443,23 @@ body.eco-public-medida .eco-medida-bridge__actions {
 }
 
 @media (max-width: 960px) {
-    body.eco-public-medida .eco-medida-hero {
-        padding: 86px 0 32px;
+    body.eco-public-medida .eco-medida-masthead {
+        padding: 90px 0 22px;
     }
 
-    body.eco-public-medida .eco-medida-hero__grid,
+    body.eco-public-medida .eco-medida-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.eco-public-medida .eco-medida-metrics__item:nth-child(2) {
+        border-right: 0;
+    }
+
+    body.eco-public-medida .eco-medida-metrics__item:nth-child(1),
+    body.eco-public-medida .eco-medida-metrics__item:nth-child(2) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
     body.eco-public-medida .eco-medida-light-grid {
         grid-template-columns: 1fr;
         gap: 24px;
@@ -1684,7 +1470,15 @@ body.eco-public-medida .eco-medida-bridge__actions {
         gap: 22px !important;
     }
 
+    /* On mobile/tablet, put interactive configurator first, live summary right below */
+    body.eco-public-medida .elementor-3913 .elementor-element-1a1aaeda {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
     body.eco-public-medida .elementor-3913 .elementor-element-77807aaf {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
         position: static !important;
     }
 
@@ -1702,42 +1496,32 @@ body.eco-public-medida .eco-medida-bridge__actions {
         padding-right: 16px !important;
     }
 
-    body.eco-public-medida .eco-medida-hero {
-        padding: 78px 0 28px;
+    body.eco-public-medida .eco-medida-masthead {
+        padding: 82px 0 18px;
     }
 
-    body.eco-public-medida .eco-medida-hero__title {
-        font-size: 1.92rem !important;
+    body.eco-public-medida .eco-medida-masthead__head {
+        margin-bottom: 18px;
     }
 
-    body.eco-public-medida .eco-medida-hero__actions .eco-min-btn {
-        width: 100%;
+    body.eco-public-medida .eco-medida-masthead__title {
+        font-size: 1.88rem !important;
     }
 
-    body.eco-public-medida .eco-medida-tag {
-        padding: 6px 9px;
+    body.eco-public-medida .eco-medida-metrics__item {
+        padding: 12px 12px;
     }
 
-    body.eco-public-medida .eco-medida-tag span {
-        font-size: 8.5px;
+    body.eco-public-medida .eco-medida-metrics__item strong {
+        font-size: 13.5px;
     }
 
-    body.eco-public-medida .eco-medida-tag strong {
+    body.eco-public-medida .eco-medida-metrics__item span {
         font-size: 11px;
     }
 
-    body.eco-public-medida .eco-medida-tag--tl {
-        left: 2%;
-        top: 2%;
-    }
-
-    body.eco-public-medida .eco-medida-tag--br {
-        right: 2%;
-        bottom: 4%;
-    }
-
     body.eco-public-medida .elementor-3913 > .elementor-element-2c716415 {
-        padding: 32px 0 48px !important;
+        padding: 6px 0 48px !important;
     }
 
     body.eco-public-medida form.sabway-form {
@@ -1749,15 +1533,6 @@ body.eco-public-medida .eco-medida-bridge__actions {
         gap: 7px;
         margin-bottom: 18px;
         padding-bottom: 14px;
-    }
-
-    body.eco-public-medida form.sabway-form #sab-step-0 .ec-icons {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
-    }
-
-    body.eco-public-medida form.sabway-form #sab-step-0 .ec-icon-container {
-        padding: 14px 10px !important;
     }
 
     body.eco-public-medida form.sabway-form .price-display-section {
@@ -1796,10 +1571,6 @@ body.eco-public-medida .eco-medida-bridge__actions {
         padding: 11px 14px !important;
         font-size: 13px !important;
         white-space: nowrap !important;
-    }
-
-    body.eco-public-medida form.sabway-form .swiper-slide:first-child .sab-next-button {
-        width: 100% !important;
     }
 
     body.eco-public-medida .eco-medida-light-band {

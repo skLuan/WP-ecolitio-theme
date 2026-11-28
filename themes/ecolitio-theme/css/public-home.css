@@ -93,24 +93,12 @@ body.home .eco-min-hero__grid {
     padding-bottom: 52px;
 }
 
-body.home .eco-min-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    color: #A1A7B3;
-    font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    margin: 0 0 18px;
-}
-
-body.home .eco-min-kicker__bar {
-    display: inline-block;
-    width: 24px;
-    height: 2px;
-    background: #B6E925;
-    border-radius: 2px;
+body.home .eco-min-kicker,
+body.home .eco-band-head__eyebrow,
+body.home .eco-fc-eyebrow,
+body.home section#preguntas-frecuentes .eco-faq-aside__eyebrow,
+body.home .eco-spec-icon {
+    display: none !important;
 }
 
 body.home .eco-min-hero__title {

@@ -70,10 +70,6 @@ function ecolitio_render_tienda_hero_shortcode()
     <header class="eco-shop-hero" aria-label="Tienda oficial EcoLitio">
         <div class="eco-tienda-wrap eco-shop-hero__grid">
             <div class="eco-shop-hero__copy">
-                <p class="eco-shop-kicker">
-                    <span class="eco-shop-kicker__bar" aria-hidden="true"></span>
-                    TIENDA OFICIAL · STOCK EN ESPAÑA
-                </p>
                 <h1 class="eco-shop-hero__title">
                     Catálogo oficial de <span class="eco-lime-text">energía en litio.</span>
                 </h1>

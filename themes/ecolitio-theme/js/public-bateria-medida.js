@@ -3,11 +3,13 @@
  *
  * Non-destructive UX layer layered over the existing Vite formController & Swiper:
  *   - Adds sticky header scroll state (`eco-scrolled`).
- *   - Neutralizes legacy inline onmouseover/onmouseout styles on radio pills so pure CSS handles hover/checked contrast.
+ *   - Strips conflicting Tailwind v4 `@layer utilities` !important classes, legacy inline hover handlers,
+ *     and decorative iconify badges (pure typographic headings without step icons/emojis).
+ *   - Starts directly on Paso 1 (Especificaciones Eléctricas) so users configure immediately without
+ *     an extra intro screen click.
  *   - Injects a unified interactive 4-step rail synced with Swiper active slide.
  *   - Fixes initial `$0` placeholder, dead `nuestra guía` link, Spanish accents, and charging connector captions.
- *   - Keeps the right-column Sticky Live Configuration Summary synced in real time on every input/price change.
- *   - Smooth-scrolls cleanly to #eco-medida-configurador on step transitions instead of jumping to the page top.
+ *   - Keeps the Sticky Studio Showcase & Live Configuration Ledger synced in real time on every input/price change.
  *
  * Strictly scoped to `body.eco-public-medida` (zero effect on B2B taller forms).
  */
@@ -25,7 +27,6 @@
     syncHeaderScroll();
     window.addEventListener('scroll', syncHeaderScroll, { passive: true });
 
-    // Tag configurator section container cleanly for smooth anchors
     var configSection = document.querySelector('.elementor-3913 > .elementor-element-2c716415');
     if (configSection && !configSection.id) {
         configSection.id = 'eco-medida-configurador';
@@ -49,8 +50,7 @@
         return raw.replace(/^conector-de-carga-/, 'Conector ');
     }
 
-    // 2. Strip conflicting Tailwind v4 `@layer utilities` !important classes & legacy inline handlers
-    //    (CSS Cascade Layers give layered !important priority over unlayered !important)
+    // 2. Strip conflicting Tailwind v4 `@layer utilities` !important classes, decorative icons & inline handlers
     function sanitizeLegacyTailwindAndPills() {
         var stripClasses = [
             '!bg-black', '!bg-black-eco', '!bg-transparent', '!rounded-lg', '!rounded-full',
@@ -72,6 +72,11 @@
             });
         });
 
+        // Remove decorative iconify elements inside step headers and controls
+        form.querySelectorAll('iconify-icon').forEach(function (ic) {
+            ic.remove();
+        });
+
         var spans = form.querySelectorAll('label > input[type="radio"] + span');
         spans.forEach(function (span) {
             span.removeAttribute('onmouseover');
@@ -82,7 +87,6 @@
             span.style.removeProperty('font-weight');
         });
 
-        // Strip inline border/background styles on step buttons and price section
         form.querySelectorAll('.sab-next-button, #sab-submit-button, .price-display-section, #sab-step-4 li').forEach(function (el) {
             el.style.removeProperty('background-color');
             el.style.removeProperty('border-color');
@@ -93,20 +97,6 @@
 
     // 3. Polish Spanish copy, fix dead `#` link, add charging connector captions & clean initial `$0`
     function polishFormCopyAndCaptions() {
-        // Step 0 intro sentence & CTA label
-        var step0Desc = form.querySelector('#sab-step-0 > p');
-        if (step0Desc && step0Desc.textContent.indexOf('consiste de 4 pasos') !== -1) {
-            step0Desc.textContent = 'Configura voltaje, capacidad, formato y conectores en 4 pasos sencillos (menos de 2 minutos).';
-        }
-        var step0Slide = form.querySelector('#sab-step-0') ? form.querySelector('#sab-step-0').closest('.swiper-slide') : null;
-        if (step0Slide) {
-            var startBtn = step0Slide.querySelector('.sab-next-button');
-            if (startBtn) {
-                startBtn.textContent = 'Comenzar configuración';
-            }
-        }
-
-        // Step 1 initial $0 placeholder
         var priceEl = document.getElementById('dynamic-price-display');
         var livePriceEl = document.getElementById('eco-medida-live-price');
         var basePrice = livePriceEl && livePriceEl.dataset.basePrice ? livePriceEl.dataset.basePrice : '50,20 €';
@@ -115,15 +105,13 @@
             priceEl.classList.add('is-placeholder');
         }
 
-        // Step 1 dead "#" link -> smooth anchor to LG 21700 specs section
         var energyIntro = form.querySelector('#sab-form-energy-advanced > p');
         if (energyIntro) {
             energyIntro.innerHTML =
                 'El voltaje y el amperaje determinan la potencia y la autonomía real del pack. ' +
-                '<a href="#eco-medida-specs" class="eco-medida-inline-link">Ver especificaciones de celda LG 21700 ↓</a>';
+                '<a href="#eco-medida-specs" class="eco-medida-inline-link">Ver especificaciones LG 21700</a>';
         }
 
-        // Step 1 slider copy accents
         var sliderPrompt = form.querySelector('.eco-slider-pack > p:first-child');
         if (sliderPrompt) {
             sliderPrompt.textContent = '¿Cuántos kilómetros de autonomía estimada buscas?';
@@ -133,14 +121,12 @@
             autonomyLabel.textContent = 'Autonomía estimada: ';
         }
 
-        // Step 2 Spanish accent
         form.querySelectorAll('#sab-step-2 span').forEach(function (el) {
             if (el.textContent && el.textContent.indexOf('Cuantos motores') !== -1) {
                 el.textContent = '¿Cuántos motores lleva tu patinete eléctrico?';
             }
         });
 
-        // Step 3 charging connector captions + OTROS clean label
         form.querySelectorAll('.conector-de-carga label').forEach(function (label) {
             var input = label.querySelector('input[type="radio"]');
             var fig = label.querySelector('figure');
@@ -154,23 +140,17 @@
 
         var otrosLabel = form.querySelector('label[for="input-connector-OTROS"]');
         var otrosSpan = otrosLabel ? otrosLabel.querySelector(':scope > span') : null;
-        if (otrosLabel && otrosSpan && !otrosLabel.querySelector('.eco-otros-icon')) {
+        if (otrosLabel && otrosSpan && !otrosLabel.querySelector('.eco-otros-sub')) {
             otrosSpan.textContent = 'Otro conector';
-            var iconBadge = document.createElement('div');
-            iconBadge.className = 'eco-otros-icon';
-            iconBadge.setAttribute('aria-hidden', 'true');
-            iconBadge.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
             var sub = document.createElement('small');
             sub.className = 'eco-otros-sub';
             sub.textContent = 'Especificar modelo';
-            otrosLabel.insertBefore(iconBadge, otrosSpan);
             otrosLabel.appendChild(sub);
         }
 
-        // Step 5 success headline
         var step5Title = form.querySelector('#sab-step-5 h2, #sab-step-5 h3');
         if (step5Title && step5Title.textContent.indexOf('Gracias!') !== -1) {
-            step5Title.textContent = '¡Configuración añadida al carrito!';
+            step5Title.textContent = 'Configuración añadida al carrito';
         }
     }
 
@@ -233,7 +213,7 @@
         var idx = slides.findIndex(function (s) {
             return s.classList.contains('swiper-slide-active');
         });
-        return idx >= 0 ? idx : 0;
+        return idx >= 0 ? idx : 1;
     }
 
     function syncStepperState() {
@@ -249,12 +229,12 @@
         }
 
         if (stepPill) {
-            if (activeIdx === 0) {
-                stepPill.textContent = 'Inicio';
-            } else if (activeIdx >= 1 && activeIdx <= 4) {
+            if (activeIdx >= 1 && activeIdx <= 4) {
                 stepPill.textContent = 'Paso ' + activeIdx + ' de 4';
-            } else {
+            } else if (activeIdx > 4) {
                 stepPill.textContent = 'Completado';
+            } else {
+                stepPill.textContent = 'Paso 1 de 4';
             }
         }
     }
@@ -321,13 +301,11 @@
         var chargeText = charge ? formatChargeLabel(charge.value) : 'Pendiente';
         setSummaryField('charge', chargeText, !!charge);
 
-        // Polish Step 4 charge connector display text cleanly (without modifying form input values)
         var step4Charge = form.querySelector('#sab-step-4 .final-check-conector-de-carga p');
         if (step4Charge && charge && step4Charge.textContent.indexOf('conector-de-carga-') === 0) {
             step4Charge.textContent = formatChargeLabel(charge.value);
         }
 
-        // Mirror live EUR price into sticky panel
         var dynPrice = document.getElementById('dynamic-price-display');
         var livePrice = document.getElementById('eco-medida-live-price');
         var liveNote = document.getElementById('eco-medida-live-price-note');
@@ -357,7 +335,8 @@
         }
     }
 
-    // 7. Smooth scroll lock to configurator top on step changes (overrides harsh scrollTo(0) in Vite bundle)
+    // 7. Smooth scroll lock to configurator top on user step transitions (ignores initial jump to slide 1)
+    var initialJumpDone = false;
     function scrollToConfiguratorSmooth() {
         var target = document.getElementById('eco-medida-configurador');
         if (!target) return;
@@ -374,14 +353,33 @@
             if (!sw || sw._ecoMedidaBound) return;
             sw._ecoMedidaBound = true;
             swiperEl.scrollLeft = 0;
+
+            // Open directly on Paso 1 (slide index 1) without page scroll jump
+            if (sw.activeIndex === 0 && typeof sw.slideTo === 'function') {
+                sw.slideTo(1, 0, false);
+                window.scrollTo(0, 0);
+            }
             if (typeof sw.update === 'function') {
                 sw.update();
             }
+            if (typeof sw.updateAutoHeight === 'function') {
+                sw.updateAutoHeight(0);
+            }
+            initialJumpDone = true;
+            syncStepperState();
+
             sw.on('slideChange', function () {
                 swiperEl.scrollLeft = 0;
+                // Prevent going back to redundant slide 0
+                if (sw.activeIndex === 0 && initialJumpDone) {
+                    sw.slideTo(1, 0, false);
+                    return;
+                }
                 syncStepperState();
                 syncLiveSummary();
-                setTimeout(scrollToConfiguratorSmooth, 45);
+                if (initialJumpDone) {
+                    setTimeout(scrollToConfiguratorSmooth, 45);
+                }
             });
             sw.on('slideChangeTransitionEnd', function () {
                 swiperEl.scrollLeft = 0;
@@ -391,26 +389,34 @@
                     sw.updateAutoHeight(200);
                 }
             });
+
+            var resetBtn = document.getElementById('reset-form-button');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    setTimeout(function () {
+                        sw.slideTo(1, 0, false);
+                        syncStepperState();
+                        syncLiveSummary();
+                    }, 30);
+                });
+            }
         };
 
         if (swiperEl.swiper) {
             attachToInstance(swiperEl.swiper);
         } else {
-            // Retry briefly in case Vite module finishes init slightly after DOMContentLoaded
             var tries = 0;
             var timer = setInterval(function () {
                 tries++;
                 if (swiperEl.swiper) {
                     attachToInstance(swiperEl.swiper);
-                    syncStepperState();
                     clearInterval(timer);
                 } else if (tries > 25) {
                     clearInterval(timer);
                 }
-            }, 120);
+            }, 100);
         }
 
-        // Also observe active slide class changes as rock-solid fallback
         var wrapper = swiperEl.querySelector('.swiper-wrapper');
         if (wrapper && window.MutationObserver) {
             new MutationObserver(function () {
@@ -420,7 +426,6 @@
         }
     }
 
-    // Observe dynamic price mutations from Vite's displayDynamicPrice()
     var priceNode = document.getElementById('dynamic-price-display');
     if (priceNode && window.MutationObserver) {
         new MutationObserver(function () {
@@ -428,7 +433,6 @@
         }).observe(priceNode, { childList: true, characterData: true, subtree: true });
     }
 
-    // Observe form interactions
     form.addEventListener('change', function () {
         syncRangeTrack();
         setTimeout(syncLiveSummary, 30);
@@ -438,7 +442,16 @@
         syncLiveSummary();
     });
 
-    // Run initialization cleanly
+    // Also hide any icons added dynamically by setLoadingState on submitButton
+    var submitBtn = document.getElementById('sab-submit-button');
+    if (submitBtn && window.MutationObserver) {
+        new MutationObserver(function () {
+            submitBtn.querySelectorAll('iconify-icon').forEach(function (ic) {
+                ic.remove();
+            });
+        }).observe(submitBtn, { childList: true });
+    }
+
     sanitizeLegacyTailwindAndPills();
     polishFormCopyAndCaptions();
     buildUnifiedStepper();
