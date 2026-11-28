@@ -5,11 +5,11 @@
  *   - Adds sticky header scroll state (`eco-scrolled`).
  *   - Strips conflicting Tailwind v4 `@layer utilities` !important classes, legacy inline hover handlers,
  *     and decorative iconify badges (pure typographic headings without step icons/emojis).
- *   - Starts directly on Paso 1 (Especificaciones Eléctricas) so users configure immediately without
- *     an extra intro screen click.
+ *   - Starts directly on Paso 1 (Especificaciones Eléctricas) so users configure immediately.
  *   - Injects a unified interactive 4-step rail synced with Swiper active slide.
- *   - Fixes initial `$0` placeholder, dead `nuestra guía` link, Spanish accents, and charging connector captions.
- *   - Keeps the Sticky Studio Showcase & Live Configuration Ledger synced in real time on every input/price change.
+ *   - Drives the Dynamic Studio Stage (dual-layer crossfade between Compact, Medium, High-Capacity,
+ *     Internal Deck, and External Hard-Shell studio photographs + real-time Connector Preview Dock).
+ *   - Keeps the Sticky Live Configuration Ledger synced in real time on every input/price change.
  *
  * Strictly scoped to `body.eco-public-medida` (zero effect on B2B taller forms).
  */
@@ -37,6 +37,40 @@
         return;
     }
 
+    var summaryAside = document.querySelector('.eco-medida-summary');
+    var STUDIO_MEDIA = summaryAside ? {
+        compact: summaryAside.dataset.mediaCompact || '',
+        medium: summaryAside.dataset.mediaMedium || '',
+        highcap: summaryAside.dataset.mediaHighcap || '',
+        internal: summaryAside.dataset.mediaInternal || '',
+        external: summaryAside.dataset.mediaExternal || ''
+    } : {};
+    var ASSETS_BASE = summaryAside ? (summaryAside.dataset.assetsBase || '') : '';
+
+    // Preload studio photographs on idle for zero-latency crossfades
+    function preloadStudioMedia() {
+        Object.keys(STUDIO_MEDIA).forEach(function (k) {
+            if (STUDIO_MEDIA[k]) {
+                var img = new Image();
+                img.src = STUDIO_MEDIA[k];
+            }
+        });
+    }
+    if (window.requestIdleCallback) {
+        window.requestIdleCallback(preloadStudioMedia);
+    } else {
+        setTimeout(preloadStudioMedia, 600);
+    }
+
+    var SERIES_MAP = {
+        '12V': 3,
+        '24V': 7,
+        '36V': 10,
+        '48V': 13,
+        '52V': 14,
+        '60V': 16
+    };
+
     var CHARGE_LABELS = {
         'conector-de-carga-1': 'GX16 · 3 pines',
         'conector-de-carga-2': 'Puerto RCA / Xiaomi',
@@ -44,10 +78,201 @@
         'conector-de-carga-Sin conector de carga': 'Sin conector de carga'
     };
 
+    var CHARGE_IMG_MAP = {
+        'conector-de-carga-1': '1.png',
+        'conector-de-carga-2': '2.png',
+        'conector-de-carga-3': '3.png'
+    };
+
     function formatChargeLabel(raw) {
         if (!raw) return '';
         if (CHARGE_LABELS[raw]) return CHARGE_LABELS[raw];
         return raw.replace(/^conector-de-carga-/, 'Conector ');
+    }
+
+    // Track whether the user has explicitly interacted with location or stepped into Paso 2+
+    var userTouchedLocation = false;
+    var lastVisualIntent = 'electrical'; // 'electrical' | 'location'
+
+    // Dual-layer zero-flicker crossfade controller
+    var currentStageUrl = STUDIO_MEDIA.medium || '';
+    var activeLayer = 'a';
+
+    function crossfadeStudioImage(nextUrl, altText) {
+        if (!nextUrl || nextUrl === currentStageUrl) return;
+        var imgA = document.getElementById('eco-stage-img-a');
+        var imgB = document.getElementById('eco-stage-img-b');
+        if (!imgA || !imgB) return;
+
+        currentStageUrl = nextUrl;
+        var incoming = activeLayer === 'a' ? imgB : imgA;
+        var outgoing = activeLayer === 'a' ? imgA : imgB;
+        activeLayer = activeLayer === 'a' ? 'b' : 'a';
+
+        var applySwap = function () {
+            if (altText) incoming.alt = altText;
+            incoming.classList.add('is-visible');
+            outgoing.classList.remove('is-visible');
+        };
+
+        incoming.src = nextUrl;
+        if (incoming.complete) {
+            applySwap();
+        } else {
+            incoming.onload = applySwap;
+        }
+    }
+
+    // Compute pack size tier & cell matrix label from selected Voltage and Amperage
+    function computeElectricalProfile(voltStr, ampStr) {
+        var vNum = voltStr ? parseFloat(voltStr) : 0;
+        var aNum = ampStr ? parseFloat(ampStr.replace(',', '.')) : 0;
+
+        if (!vNum && !aNum) {
+            return {
+                tier: 'medium',
+                caption: 'Pack a medida · Celdas LG 21700'
+            };
+        }
+
+        if (vNum && !aNum) {
+            var vTier = vNum <= 24 ? 'compact' : (vNum <= 48 ? 'medium' : 'highcap');
+            var vLabel = vTier === 'compact' ? 'Formato compacto' : (vTier === 'medium' ? 'Formato estándar' : 'Alta capacidad');
+            return {
+                tier: vTier,
+                caption: vLabel + ' · ' + voltStr
+            };
+        }
+
+        if (!vNum && aNum) {
+            var aTier = aNum <= 10 ? 'compact' : (aNum <= 20 ? 'medium' : 'highcap');
+            var aLabel = aTier === 'compact' ? 'Formato compacto' : (aTier === 'medium' ? 'Formato estándar' : 'Alta capacidad');
+            return {
+                tier: aTier,
+                caption: aLabel + ' · ' + ampStr
+            };
+        }
+
+        var sCount = SERIES_MAP[voltStr] || Math.max(3, Math.round(vNum / 3.6));
+        var pCount = Math.max(1, Math.round(aNum / 5));
+        var totalCells = sCount * pCount;
+        var wh = Math.round(vNum * aNum);
+
+        var tier = 'medium';
+        var tierName = 'Pack estándar';
+        if (totalCells <= 20) {
+            tier = 'compact';
+            tierName = 'Pack compacto';
+        } else if (totalCells > 52) {
+            tier = 'highcap';
+            tierName = 'Alta capacidad';
+        }
+
+        return {
+            tier: tier,
+            caption: tierName + ' · ' + sCount + 'S' + pCount + 'P (' + totalCells + ' celdas · ' + wh + ' Wh)'
+        };
+    }
+
+    // Update dynamic studio stage photo, caption & real-time connector preview dock
+    function syncDynamicStudioStage() {
+        var activeSlide = getActiveSlideIndex();
+        var voltage = form.querySelector('input[name="voltage"]:checked');
+        var amperage = form.querySelector('input[name="amperage"]:checked');
+        var location = form.querySelector('input[name="ubicacion-de-bateria"]:checked');
+        var connector = form.querySelector('input[name="tipo-de-conector"]:checked');
+        var charge = form.querySelector('input[name="conector-de-carga"]:checked');
+
+        var voltVal = voltage ? voltage.value : '';
+        var ampVal = amperage ? amperage.value : '';
+        var locVal = location ? location.value : 'Externa';
+        var elec = computeElectricalProfile(voltVal, ampVal);
+
+        var targetKey = elec.tier;
+        var captionText = elec.caption;
+
+        // Show physical mounting visual when on Paso 2, OR when user explicitly toggled Interna/Externa
+        var showLocationVisual = (activeSlide === 2) || (activeSlide >= 3 && userTouchedLocation) || (lastVisualIntent === 'location' && activeSlide !== 1);
+
+        if (showLocationVisual) {
+            if (locVal === 'Interna') {
+                targetKey = 'internal';
+                var h = ((document.getElementById('alto-bateria') || {}).value || '').trim();
+                var w = ((document.getElementById('ancho-bateria') || {}).value || '').trim();
+                var l = ((document.getElementById('largo-bateria') || {}).value || '').trim();
+                if (h && w && l) {
+                    captionText = 'Batería interna · ' + h + ' × ' + w + ' × ' + l + ' cm';
+                } else {
+                    captionText = 'Batería interna · Alojamiento en cajón';
+                }
+            } else {
+                targetKey = 'external';
+                captionText = 'Batería externa · Bolsa rígida de anclaje';
+            }
+        }
+
+        var nextImgUrl = STUDIO_MEDIA[targetKey] || STUDIO_MEDIA.medium;
+        crossfadeStudioImage(nextImgUrl, captionText);
+
+        var captionEl = document.getElementById('eco-medida-stage-caption');
+        if (captionEl) {
+            captionEl.textContent = captionText;
+        }
+
+        // Real-time Connector Preview Dock (shows miniature connector photos once chosen)
+        var dock = document.getElementById('eco-medida-connector-dock');
+        var disChip = document.getElementById('eco-dock-discharge');
+        var disImg = document.getElementById('eco-dock-discharge-img');
+        var disTxt = document.getElementById('eco-dock-discharge-txt');
+        var chgChip = document.getElementById('eco-dock-charge');
+        var chgImg = document.getElementById('eco-dock-charge-img');
+        var chgTxt = document.getElementById('eco-dock-charge-txt');
+
+        var hasDis = false;
+        if (connector && disChip && disTxt) {
+            hasDis = true;
+            var cVal = connector.value;
+            var thumbWrapD = disImg ? disImg.parentElement : null;
+            if (cVal === 'OTROS') {
+                var customName = ((document.getElementById('text-input-conector') || {}).value || '').trim();
+                disTxt.textContent = customName || 'Otro conector';
+                if (thumbWrapD) thumbWrapD.style.display = 'none';
+            } else {
+                disTxt.textContent = cVal.replace('Conector ', '');
+                if (disImg && ASSETS_BASE) {
+                    disImg.src = ASSETS_BASE + 'conectores/' + encodeURIComponent(cVal) + '.png';
+                    disImg.alt = cVal;
+                }
+                if (thumbWrapD) thumbWrapD.style.display = '';
+            }
+            disChip.hidden = false;
+        } else if (disChip) {
+            disChip.hidden = true;
+        }
+
+        var hasChg = false;
+        if (charge && chgChip && chgTxt) {
+            hasChg = true;
+            var chgVal = charge.value;
+            var thumbWrapC = chgImg ? chgImg.parentElement : null;
+            var chgFile = CHARGE_IMG_MAP[chgVal] || '';
+            if (chgFile && chgImg && ASSETS_BASE) {
+                chgImg.src = ASSETS_BASE + 'conectores-de-carga/' + chgFile;
+                chgImg.alt = formatChargeLabel(chgVal);
+                if (thumbWrapC) thumbWrapC.style.display = '';
+                chgTxt.textContent = formatChargeLabel(chgVal).split(' · ')[0];
+            } else {
+                if (thumbWrapC) thumbWrapC.style.display = 'none';
+                chgTxt.textContent = 'Sin puerto carga';
+            }
+            chgChip.hidden = false;
+        } else if (chgChip) {
+            chgChip.hidden = true;
+        }
+
+        if (dock) {
+            dock.hidden = !(hasDis || hasChg);
+        }
     }
 
     // 2. Strip conflicting Tailwind v4 `@layer utilities` !important classes, decorative icons & inline handlers
@@ -72,7 +297,6 @@
             });
         });
 
-        // Remove decorative iconify elements inside step headers and controls
         form.querySelectorAll('iconify-icon').forEach(function (ic) {
             ic.remove();
         });
@@ -239,7 +463,7 @@
         }
     }
 
-    // 6. Live Sticky Configuration Summary Sync + Step 4 Human-Readable Charge Connector
+    // 6. Live Sticky Configuration Summary Sync + Dynamic Studio Stage
     function setSummaryField(key, text, isFilled) {
         var row = document.querySelector('[data-summary-row="' + key + '"]');
         var valEl = document.querySelector('[data-summary-val="' + key + '"]');
@@ -333,9 +557,11 @@
                 }
             }
         }
+
+        syncDynamicStudioStage();
     }
 
-    // 7. Smooth scroll lock to configurator top on user step transitions (ignores initial jump to slide 1)
+    // 7. Smooth scroll lock to configurator top on user step transitions
     var initialJumpDone = false;
     function scrollToConfiguratorSmooth() {
         var target = document.getElementById('eco-medida-configurador');
@@ -354,7 +580,6 @@
             sw._ecoMedidaBound = true;
             swiperEl.scrollLeft = 0;
 
-            // Open directly on Paso 1 (slide index 1) without page scroll jump
             if (sw.activeIndex === 0 && typeof sw.slideTo === 'function') {
                 sw.slideTo(1, 0, false);
                 window.scrollTo(0, 0);
@@ -367,13 +592,16 @@
             }
             initialJumpDone = true;
             syncStepperState();
+            syncDynamicStudioStage();
 
             sw.on('slideChange', function () {
                 swiperEl.scrollLeft = 0;
-                // Prevent going back to redundant slide 0
                 if (sw.activeIndex === 0 && initialJumpDone) {
                     sw.slideTo(1, 0, false);
                     return;
+                }
+                if (sw.activeIndex === 2) {
+                    userTouchedLocation = true;
                 }
                 syncStepperState();
                 syncLiveSummary();
@@ -393,6 +621,8 @@
             var resetBtn = document.getElementById('reset-form-button');
             if (resetBtn) {
                 resetBtn.addEventListener('click', function () {
+                    userTouchedLocation = false;
+                    lastVisualIntent = 'electrical';
                     setTimeout(function () {
                         sw.slideTo(1, 0, false);
                         syncStepperState();
@@ -433,16 +663,30 @@
         }).observe(priceNode, { childList: true, characterData: true, subtree: true });
     }
 
-    form.addEventListener('change', function () {
+    form.addEventListener('change', function (e) {
+        var nm = e.target && e.target.name ? e.target.name : '';
+        if (nm === 'ubicacion-de-bateria' || nm === 'alto-bateria' || nm === 'ancho-bateria' || nm === 'largo-bateria') {
+            userTouchedLocation = true;
+            lastVisualIntent = 'location';
+        } else if (nm === 'voltage' || nm === 'amperage' || nm === 'sab-distance-range') {
+            lastVisualIntent = 'electrical';
+        }
         syncRangeTrack();
         setTimeout(syncLiveSummary, 30);
     });
-    form.addEventListener('input', function () {
+
+    form.addEventListener('input', function (e) {
+        var id = e.target && e.target.id ? e.target.id : '';
+        if (id === 'alto-bateria' || id === 'ancho-bateria' || id === 'largo-bateria') {
+            userTouchedLocation = true;
+            lastVisualIntent = 'location';
+        } else if (id === 'sab-distance-range') {
+            lastVisualIntent = 'electrical';
+        }
         syncRangeTrack();
         syncLiveSummary();
     });
 
-    // Also hide any icons added dynamically by setLoadingState on submitButton
     var submitBtn = document.getElementById('sab-submit-button');
     if (submitBtn && window.MutationObserver) {
         new MutationObserver(function () {

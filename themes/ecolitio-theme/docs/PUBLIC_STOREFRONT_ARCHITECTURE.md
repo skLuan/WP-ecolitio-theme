@@ -41,7 +41,11 @@ Loaded in footer with `filemtime()` versioning:
 ### Static Assets (`assets/images/`)
 - `assets/images/ecolitio-baterias-litio-estudio-minimal.jpg` — Optimized (`1200×896`, 66 KB) minimalist studio photograph used in the flagship Home Batteries section.
 - `assets/images/ecolitio-tienda-studio-hero.jpg` — Optimized (`1200×896`, 90 KB) matte-black, brushed-steel and lime-accent studio hardware photograph used in the `/tienda/` 2-column dark Hero.
-- `assets/images/ecolitio-bateria-medida-estudio.jpg` — Optimized (`1200×896`, 70 KB) custom matte-black anodized pack + spot-welded brushed-steel 21700 cells + BMS studio photograph used in `/producto/bateria-medida/`.
+- `assets/images/ecolitio-bateria-medida-estudio.jpg` — Optimized (`1200×896`, 70 KB) standard custom matte-black pack + 6 spot-welded brushed-steel 21700 cells + BMS studio photograph (`/producto/bateria-medida/`).
+- `assets/images/ecolitio-medida-pack-compacto.jpg` — Optimized (`1200×896`, 54 KB) compact 12V–24V / 5–10 Ah studio pack photograph (`/producto/bateria-medida/`).
+- `assets/images/ecolitio-medida-pack-alta-capacidad.jpg` — Optimized (`1200×896`, 78 KB) high-capacity double-matrix 21700 studio pack photograph (`/producto/bateria-medida/`).
+- `assets/images/ecolitio-medida-ubicacion-interna.jpg` — Optimized (`1200×896`, 64 KB) internal scooter deck-chassis battery module studio photograph (`/producto/bateria-medida/`).
+- `assets/images/ecolitio-medida-ubicacion-externa.jpg` — Optimized (`1200×896`, 67 KB) external carbon-weave hard-shell battery case studio photograph (`/producto/bateria-medida/`).
 
 ## Core Fixes Applied Directly in `functions.php`
 1. Updated public `medida` battery config color from `#0066cc` (`blue-eco`) to `#B6E925` (`green-eco-taller`).

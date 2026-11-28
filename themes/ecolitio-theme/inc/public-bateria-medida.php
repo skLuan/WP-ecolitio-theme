@@ -132,6 +132,7 @@ function ecolitio_render_medida_hero_shortcode()
 /**
  * Shortcode [ecolitio_medida_live_panel]:
  * Left-column Sticky Studio Showcase & Live Configuration Ledger synced with form inputs.
+ * Includes dual-layer crossfade studio stage + real-time connector preview dock.
  */
 add_shortcode('ecolitio_medida_live_panel', 'ecolitio_render_medida_live_panel_shortcode');
 function ecolitio_render_medida_live_panel_shortcode()
@@ -140,21 +141,73 @@ function ecolitio_render_medida_live_panel_shortcode()
         return '';
     }
 
-    $studio_img = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-bateria-medida-estudio.jpg'));
-    $min_price  = ecolitio_get_medida_min_price_label();
+    $uploads_base = trailingslashit(home_url('/wp-content/uploads/2026/11'));
+    $theme_assets = trailingslashit(get_stylesheet_directory_uri() . '/assets');
+
+    $studio_media = array(
+        'compact'  => esc_url($uploads_base . 'ecolitio-medida-pack-compacto.jpg'),
+        'medium'   => esc_url($uploads_base . 'ecolitio-bateria-medida-estudio.jpg'),
+        'highcap'  => esc_url($uploads_base . 'ecolitio-medida-pack-alta-capacidad.jpg'),
+        'internal' => esc_url($uploads_base . 'ecolitio-medida-ubicacion-interna.jpg'),
+        'external' => esc_url($uploads_base . 'ecolitio-medida-ubicacion-externa.jpg'),
+    );
+
+    $min_price = ecolitio_get_medida_min_price_label();
 
     ob_start();
     ?>
-    <aside class="eco-medida-summary" aria-label="Resumen en vivo de tu batería a medida">
-        <div class="eco-medida-summary__visual">
+    <aside
+        class="eco-medida-summary"
+        aria-label="Resumen en vivo de tu batería a medida"
+        data-media-compact="<?php echo $studio_media['compact']; ?>"
+        data-media-medium="<?php echo $studio_media['medium']; ?>"
+        data-media-highcap="<?php echo $studio_media['highcap']; ?>"
+        data-media-internal="<?php echo $studio_media['internal']; ?>"
+        data-media-external="<?php echo $studio_media['external']; ?>"
+        data-assets-base="<?php echo esc_url($theme_assets); ?>"
+    >
+        <div class="eco-medida-summary__visual" id="eco-medida-dynamic-stage">
             <img
-                src="<?php echo $studio_img; ?>"
-                alt="Pack personalizado EcoLitio en negro mate con celdas 21700 en acero cepillado, cinta de níquel puro y BMS"
+                id="eco-stage-img-a"
+                class="eco-stage-img is-visible"
+                src="<?php echo $studio_media['medium']; ?>"
+                alt="Vista previa en estudio de tu batería de litio a medida EcoLitio"
                 width="1200"
                 height="896"
                 fetchpriority="high"
                 decoding="async"
             >
+            <img
+                id="eco-stage-img-b"
+                class="eco-stage-img"
+                src="<?php echo $studio_media['medium']; ?>"
+                alt=""
+                aria-hidden="true"
+                width="1200"
+                height="896"
+                decoding="async"
+            >
+
+            <div class="eco-medida-stage-hud">
+                <span id="eco-medida-stage-caption" class="eco-medida-stage-caption">
+                    Pack a medida · Celdas LG 21700
+                </span>
+
+                <div id="eco-medida-connector-dock" class="eco-medida-connector-dock" hidden>
+                    <div id="eco-dock-discharge" class="eco-dock-chip" hidden>
+                        <span class="eco-dock-chip__thumb eco-dock-chip__thumb--dark">
+                            <img id="eco-dock-discharge-img" src="" alt="">
+                        </span>
+                        <span id="eco-dock-discharge-txt" class="eco-dock-chip__txt"></span>
+                    </div>
+                    <div id="eco-dock-charge" class="eco-dock-chip" hidden>
+                        <span class="eco-dock-chip__thumb eco-dock-chip__thumb--light">
+                            <img id="eco-dock-charge-img" src="" alt="">
+                        </span>
+                        <span id="eco-dock-charge-txt" class="eco-dock-chip__txt"></span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="eco-medida-summary__body">
