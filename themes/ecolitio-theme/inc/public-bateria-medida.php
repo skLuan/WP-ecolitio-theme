@@ -145,9 +145,13 @@ function ecolitio_render_medida_live_panel_shortcode()
     $theme_assets = trailingslashit(get_stylesheet_directory_uri() . '/assets');
 
     $studio_media = array(
-        'compact'  => esc_url($uploads_base . 'ecolitio-medida-pack-compacto.jpg'),
-        'medium'   => esc_url($uploads_base . 'ecolitio-bateria-medida-estudio.jpg'),
-        'highcap'  => esc_url($uploads_base . 'ecolitio-medida-pack-alta-capacidad.jpg'),
+        'initial'  => esc_url($uploads_base . 'ecolitio-tienda-catalogo-estudio.jpg'),
+        'v12'      => esc_url($uploads_base . 'ecolitio-medida-pack-compacto.jpg'),
+        'v24'      => esc_url($uploads_base . 'ecolitio-medida-pack-24v.jpg'),
+        'v36'      => esc_url($uploads_base . 'ecolitio-bateria-medida-estudio.jpg'),
+        'v48'      => esc_url($uploads_base . 'ecolitio-medida-pack-48v.jpg'),
+        'v52'      => esc_url($uploads_base . 'ecolitio-medida-pack-52v.jpg'),
+        'v60'      => esc_url($uploads_base . 'ecolitio-medida-pack-alta-capacidad.jpg'),
         'internal' => esc_url($uploads_base . 'ecolitio-medida-ubicacion-interna.jpg'),
         'external' => esc_url($uploads_base . 'ecolitio-medida-ubicacion-externa.jpg'),
     );
@@ -159,9 +163,13 @@ function ecolitio_render_medida_live_panel_shortcode()
     <aside
         class="eco-medida-summary"
         aria-label="Resumen en vivo de tu batería a medida"
-        data-media-compact="<?php echo $studio_media['compact']; ?>"
-        data-media-medium="<?php echo $studio_media['medium']; ?>"
-        data-media-highcap="<?php echo $studio_media['highcap']; ?>"
+        data-media-initial="<?php echo $studio_media['initial']; ?>"
+        data-media-v12="<?php echo $studio_media['v12']; ?>"
+        data-media-v24="<?php echo $studio_media['v24']; ?>"
+        data-media-v36="<?php echo $studio_media['v36']; ?>"
+        data-media-v48="<?php echo $studio_media['v48']; ?>"
+        data-media-v52="<?php echo $studio_media['v52']; ?>"
+        data-media-v60="<?php echo $studio_media['v60']; ?>"
         data-media-internal="<?php echo $studio_media['internal']; ?>"
         data-media-external="<?php echo $studio_media['external']; ?>"
         data-assets-base="<?php echo esc_url($theme_assets); ?>"
@@ -170,7 +178,7 @@ function ecolitio_render_medida_live_panel_shortcode()
             <img
                 id="eco-stage-img-a"
                 class="eco-stage-img is-visible"
-                src="<?php echo $studio_media['medium']; ?>"
+                src="<?php echo $studio_media['initial']; ?>"
                 alt="Vista previa en estudio de tu batería de litio a medida EcoLitio"
                 width="1200"
                 height="896"
@@ -180,7 +188,7 @@ function ecolitio_render_medida_live_panel_shortcode()
             <img
                 id="eco-stage-img-b"
                 class="eco-stage-img"
-                src="<?php echo $studio_media['medium']; ?>"
+                src="<?php echo $studio_media['initial']; ?>"
                 alt=""
                 aria-hidden="true"
                 width="1200"

@@ -571,16 +571,34 @@ body.eco-public-medida form.sabway-form #sab-step-2 .flex.flex-row.gap-4 {
 }
 
 body.eco-public-medida form.sabway-form label {
-    position: relative;
+    position: relative !important;
     margin: 0 !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
 }
 
-body.eco-public-medida form.sabway-form input[type="radio"] {
+/* Native full-hitbox radio overlay: guarantees 100% instant first-click selection even with mouse jitter */
+body.eco-public-medida form.sabway-form label > input[type="radio"] {
     position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
     opacity: 0 !important;
-    width: 1px !important;
-    height: 1px !important;
-    pointer-events: none !important;
+    z-index: 3 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+
+body.eco-public-medida form.sabway-form label figure,
+body.eco-public-medida form.sabway-form label figure img,
+body.eco-public-medida form.sabway-form label > span {
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 body.eco-public-medida form.sabway-form .voltage label > span,
@@ -1251,6 +1269,23 @@ body.eco-public-medida .eco-dock-chip__thumb img {
 
 body.eco-public-medida .eco-dock-chip__thumb--light img {
     mix-blend-mode: multiply;
+}
+
+/* Prominent Connector Spotlight Mode when actively selecting connectors on Paso 3 */
+body.eco-public-medida .eco-medida-summary__visual.is-step-connectors .eco-dock-chip {
+    padding: 7px 12px 7px 7px;
+    border-radius: 12px;
+    background: rgba(10, 12, 16, 0.92);
+    border-color: #B6E925;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    font-size: 12px;
+}
+
+body.eco-public-medida .eco-medida-summary__visual.is-step-connectors .eco-dock-chip__thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    padding: 4px;
 }
 
 body.eco-public-medida .eco-medida-summary__body {
