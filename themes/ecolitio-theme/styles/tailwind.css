@@ -521,11 +521,11 @@
     --battery-text-color: white;
   }
 
-  /* Medida battery type - Blue */
+  /* Medida battery type - Brand Lime #B6E925 */
   [data-battery-type="medida"] {
-    --battery-color: #0066cc;
-    --battery-color-rgb: 0, 102, 204;
-    --battery-text-color: white;
+    --battery-color: #B6E925;
+    --battery-color-rgb: 182, 233, 37;
+    --battery-text-color: #0B0D11;
   }
 
   /* Patinete battery type - Green */

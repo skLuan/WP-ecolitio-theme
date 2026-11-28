@@ -166,7 +166,25 @@ function ecolitio_enqueue_public_storefront_assets()
         );
     }
 
-    // 5. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
+    // 5. Public Batería a Medida (/producto/bateria-medida/, Template 3913) Configurator UI/UX
+    if (function_exists('ecolitio_is_public_medida_view') && ecolitio_is_public_medida_view()) {
+        wp_enqueue_style(
+            'ecolitio-public-bateria-medida',
+            $theme_uri . '/css/public-bateria-medida.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-bateria-medida.css')
+        );
+
+        wp_enqueue_script(
+            'ecolitio-public-bateria-medida',
+            $theme_uri . '/js/public-bateria-medida.js',
+            array(),
+            ecolitio_asset_version('js/public-bateria-medida.js'),
+            true
+        );
+    }
+
+    // 6. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
     if (function_exists('ecolitio_is_standard_batteries_context') && ecolitio_is_standard_batteries_context()) {
         wp_enqueue_style(
             'ecolitio-public-batteries',
