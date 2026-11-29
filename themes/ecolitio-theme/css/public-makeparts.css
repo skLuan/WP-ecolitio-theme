@@ -1,0 +1,457 @@
+/**
+ * EcoLitio Public Makeparts (/categoria-producto/makeparts/, Template 2481)
+ *
+ * Clean, airy minimalist workshop components showcase strictly scoped to `body.eco-public-makeparts`.
+ * Generous negative space, single quiet filter strip, 4-column balanced cards, zero clutter.
+ *
+ * @package Ecolitio
+ * @since   1.2.2
+ */
+
+/* ============================================================================
+   1. CANVAS & HIDE DEFAULT UNSTYLED HEADING / BREADCRUMBS
+   ============================================================================ */
+body.eco-public-makeparts {
+    background-color: #0A0C10 !important;
+    color: #F4F5F7;
+}
+
+body.eco-public-makeparts .elementor-2481 .elementor-element-3076e35,
+body.eco-public-makeparts .woocommerce-breadcrumb,
+body.eco-public-makeparts .storefront-breadcrumb {
+    display: none !important;
+}
+
+body.eco-public-makeparts .elementor-2481 .elementor-element-57e07be {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 36px 28px 84px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-public-makeparts .elementor-2481 .elementor-element-57e07be > .e-con-inner {
+    max-width: 100% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+body.eco-public-makeparts .elementor-2481 .elementor-element-9f02267 {
+    width: 100% !important;
+}
+
+body.eco-public-makeparts .eco-lime-text {
+    color: #B6E925;
+}
+
+/* ============================================================================
+   2. OPEN EDITORIAL INTRO (BORDERLESS, SEAMLESS STUDIO STAGE)
+   ============================================================================ */
+.eco-mp-intro {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 44px;
+    padding: 8px 0 38px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-mp-intro__title {
+    font-family: "Poppins", sans-serif !important;
+    font-size: clamp(2.35rem, 3.6vw, 3.25rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.06 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 16px !important;
+}
+
+.eco-mp-intro__lead {
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: #A1A8B5;
+    max-width: 550px;
+    margin: 0 0 20px;
+}
+
+.eco-mp-intro__meta {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6E7685;
+    margin: 0;
+}
+
+.eco-mp-intro__meta span {
+    color: #B6E925;
+    margin: 0 8px;
+}
+
+.eco-mp-intro__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.eco-mp-intro__media img {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000000 38%, rgba(0, 0, 0, 0.55) 68%, transparent 96%);
+    mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000000 38%, rgba(0, 0, 0, 0.55) 68%, transparent 96%);
+}
+
+/* ============================================================================
+   3. SINGLE QUIET FAMILY FILTER PILL STRIP
+   ============================================================================ */
+.eco-mp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 30px;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-mp-filter-btn {
+    margin: 0 !important;
+    background: #0E1117 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px !important;
+    color: #9CA3AF !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    padding: 9px 17px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.eco-mp-filter-btn:hover {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    background: #141822 !important;
+}
+
+.eco-mp-filter-btn.is-active {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #0A0C10 !important;
+    font-weight: 600 !important;
+}
+
+/* ============================================================================
+   4. SPACIOUS 4-COLUMN GALLERY & REFINED COMPONENT CARDS
+   ============================================================================ */
+body.eco-public-makeparts .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+    width: 100% !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-66b5993 {
+    background-color: #0E1117 !important;
+    border: 1px solid rgba(255, 255, 255, 0.065) !important;
+    border-radius: 16px !important;
+    transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-66b5993:hover {
+    border-color: rgba(182, 233, 37, 0.32) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-9a29317 {
+    position: relative !important;
+    background: radial-gradient(circle at 50% 52%, #131824 0%, #090B10 76%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 34px 24px 22px !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-9a29317 img {
+    border-radius: 10px !important;
+}
+
+/* Single Whisper-Quiet Family Tag (top-left) */
+.eco-mp-tag {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    z-index: 5;
+    font-family: "Poppins", sans-serif;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #9CA3AF;
+    background: rgba(10, 12, 16, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 3px 8px;
+    line-height: 1.25;
+    pointer-events: none;
+}
+
+/* Keep sale badge (`-45%`) cleanly on top-right inside image box with zero top bar offset */
+body.eco-public-makeparts .elementor-2484 .elementor-element-9a29317 .eco-card-sale-badge {
+    position: absolute !important;
+    top: 13px !important;
+    right: 13px !important;
+    left: auto !important;
+    z-index: 6 !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-777723e {
+    padding: 18px 20px 14px !important;
+    gap: 10px !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+    font-size: 14.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.42 !important;
+    color: #F4F5F7 !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .eco-card-price .price,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+    font-size: 17.5px !important;
+    font-weight: 600 !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .eco-card-price .price del,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price del,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price del span,
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price del bdi {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #6E7685 !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-84441c3 {
+    padding: 0 20px 20px !important;
+}
+
+body.eco-public-makeparts .eco-card-action-btn {
+    background: #12161F !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+    padding: 10px 15px !important;
+    font-size: 13.5px !important;
+    color: #E5E7EB !important;
+}
+
+body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-66b5993:hover .eco-card-action-btn,
+body.eco-public-makeparts .eco-card-action-btn:hover {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #0A0C10 !important;
+}
+
+/* Fallback clean pagination styling if catalog ever exceeds 28 items */
+body.eco-public-makeparts .elementor-pagination {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-top: 40px !important;
+    font-family: "Poppins", sans-serif !important;
+}
+
+body.eco-public-makeparts .elementor-pagination .page-numbers {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    background: #0E1117 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: #D1D5DB !important;
+    text-decoration: none !important;
+}
+
+body.eco-public-makeparts .elementor-pagination .page-numbers.current {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #0A0C10 !important;
+    font-weight: 600 !important;
+}
+
+/* ============================================================================
+   5. QUIET 3-COLUMN ARCHITECTURAL FOOTER STRIP
+   ============================================================================ */
+.eco-mp-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 64px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-mp-foot__item strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+}
+
+.eco-mp-foot__item p {
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #8B93A1;
+    margin: 0;
+}
+
+.eco-mp-foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.eco-mp-foot__links a {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #B6E925 !important;
+    text-decoration: none !important;
+    transition: opacity 0.18s ease;
+}
+
+.eco-mp-foot__links a:hover {
+    opacity: 0.85;
+    text-decoration: underline !important;
+}
+
+/* ============================================================================
+   6. RESPONSIVE BREAKPOINTS (TABLET & MOBILE 390px)
+   ============================================================================ */
+@media (max-width: 1080px) {
+    body.eco-public-makeparts .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+    }
+}
+
+@media (max-width: 860px) {
+    .eco-mp-intro {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 4px 0 30px;
+        margin-bottom: 22px;
+    }
+
+    .eco-mp-intro__media img {
+        max-width: 100%;
+    }
+
+    .eco-mp-foot {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    body.eco-public-makeparts .elementor-2481 .elementor-element-57e07be {
+        padding: 20px 16px 60px !important;
+    }
+
+    .eco-mp-intro__lead {
+        font-size: 0.94rem;
+        margin-bottom: 14px;
+    }
+
+    .eco-mp-intro__meta {
+        font-size: 12px;
+    }
+
+    .eco-mp-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-bottom: 22px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .eco-mp-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .eco-mp-filter-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 12.5px !important;
+        padding: 8px 14px !important;
+    }
+
+    body.eco-public-makeparts .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-9a29317 {
+        padding: 28px 12px 14px !important;
+    }
+
+    .eco-mp-tag {
+        top: 8px;
+        left: 8px;
+        font-size: 9.5px;
+        padding: 2px 6px;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .elementor-element-9a29317 .eco-card-sale-badge {
+        right: 8px !important;
+        top: 8px !important;
+        font-size: 10px !important;
+        padding: 3px 7px !important;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-777723e {
+        padding: 13px 12px 10px !important;
+        gap: 8px !important;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .eco-card-price .price,
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price,
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+        font-size: 15.5px !important;
+    }
+
+    body.eco-public-makeparts .elementor-2484 .elementor-element.elementor-element-84441c3 {
+        padding: 0 12px 13px !important;
+    }
+
+    body.eco-public-makeparts .eco-card-action-btn {
+        padding: 9px 11px !important;
+        font-size: 12px !important;
+    }
+}

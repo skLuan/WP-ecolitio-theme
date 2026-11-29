@@ -210,7 +210,25 @@ function ecolitio_enqueue_public_storefront_assets()
         }
     }
 
-    // 7. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
+    // 7. Public Makeparts (/categoria-producto/makeparts/) Minimalist UI/UX
+    if (function_exists('ecolitio_is_public_makeparts_view') && ecolitio_is_public_makeparts_view()) {
+        wp_enqueue_style(
+            'ecolitio-public-makeparts',
+            $theme_uri . '/css/public-makeparts.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-makeparts.css')
+        );
+
+        wp_enqueue_script(
+            'ecolitio-public-makeparts',
+            $theme_uri . '/js/public-makeparts.js',
+            array(),
+            ecolitio_asset_version('js/public-makeparts.js'),
+            true
+        );
+    }
+
+    // 8. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
     if (function_exists('ecolitio_is_standard_batteries_context') && ecolitio_is_standard_batteries_context()) {
         wp_enqueue_style(
             'ecolitio-public-batteries',
