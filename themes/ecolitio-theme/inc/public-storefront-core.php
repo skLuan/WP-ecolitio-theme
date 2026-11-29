@@ -125,6 +125,34 @@ function ecolitio_enqueue_public_storefront_assets()
         true
     );
 
+    // Client Login (/cliente-login/) & Public My Account (/mi-cuenta/) UI/UX
+    if (function_exists('ecolitio_is_public_auth_context') && ecolitio_is_public_auth_context()) {
+        wp_enqueue_style(
+            'ecolitio-public-cliente-login',
+            $theme_uri . '/css/public-cliente-login.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-cliente-login.css')
+        );
+
+        if (function_exists('ecolitio_is_cliente_login_page') && ecolitio_is_cliente_login_page()) {
+            wp_enqueue_script(
+                'ecolitio-public-cliente-login',
+                $theme_uri . '/js/public-cliente-login.js',
+                array(),
+                ecolitio_asset_version('js/public-cliente-login.js'),
+                true
+            );
+
+            if (function_exists('ecolitio_get_cliente_login_js_config')) {
+                wp_localize_script(
+                    'ecolitio-public-cliente-login',
+                    'ecoClientLoginConfig',
+                    ecolitio_get_cliente_login_js_config()
+                );
+            }
+        }
+    }
+
     // Public-only modular views (isolated from B2B taller roles)
     if (!ecolitio_is_public_shopper()) {
         return;

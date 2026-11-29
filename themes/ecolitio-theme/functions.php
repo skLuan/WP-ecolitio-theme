@@ -56,6 +56,7 @@ require_once get_stylesheet_directory() . '/inc/public-tienda.php';
 require_once get_stylesheet_directory() . '/inc/public-bateria-medida.php';
 require_once get_stylesheet_directory() . '/inc/public-celdas.php';
 require_once get_stylesheet_directory() . '/inc/public-makeparts.php';
+require_once get_stylesheet_directory() . '/inc/public-cliente-login.php';
 
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING
