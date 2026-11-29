@@ -427,9 +427,211 @@
             otrosLabel.appendChild(sub);
         }
 
+        var step4Title = form.querySelector('#sab-step-4 h2, #sab-step-4 h3');
+        if (step4Title) {
+            step4Title.textContent = 'Paso 4: Ficha de fabricación y cierre';
+        }
+
         var step5Title = form.querySelector('#sab-step-5 h2, #sab-step-5 h3');
         if (step5Title && step5Title.textContent.indexOf('Gracias!') !== -1) {
             step5Title.textContent = 'Configuración añadida al carrito';
+        }
+    }
+
+    // 3b. Build Non-Redundant Step 4 Engineering & Readiness Panel (Replaces duplicate <ul>)
+    function buildStep4EngineeringPanel() {
+        var step4 = document.getElementById('sab-step-4');
+        if (!step4 || step4.querySelector('.eco-step4-panel')) return;
+
+        var controls = step4.querySelector('#sab-form-controls');
+        var panel = document.createElement('div');
+        panel.className = 'eco-step4-panel swiper-no-swiping';
+        panel.innerHTML =
+            '<div id="eco-step4-status" class="eco-step4-status">' +
+                '<p class="eco-step4-status__head">' +
+                    '<span class="eco-step4-status__dot" aria-hidden="true"></span>' +
+                    '<span id="eco-step4-status-title">Revisión de parámetros pendientes</span>' +
+                '</p>' +
+                '<p id="eco-step4-status-sub" class="eco-step4-status__sub">' +
+                    'Completa las opciones marcadas para habilitar el ensamblaje a medida.' +
+                '</p>' +
+                '<div id="eco-step4-missing" class="eco-step4-missing"></div>' +
+            '</div>' +
+            '<div class="eco-step4-eng-grid" aria-label="Especificaciones calculadas del pack">' +
+                '<div class="eco-step4-eng-card">' +
+                    '<span>Arquitectura interna</span>' +
+                    '<strong id="eco-eng-matrix">Pendiente V / Ah</strong>' +
+                    '<small id="eco-eng-cells">Celdas LG 21700 emparejadas</small>' +
+                '</div>' +
+                '<div class="eco-step4-eng-card">' +
+                    '<span>Energía y tensión de carga</span>' +
+                    '<strong id="eco-eng-energy">— Wh</strong>' +
+                    '<small id="eco-eng-charger">Selecciona voltaje en el Paso 1</small>' +
+                '</div>' +
+                '<div class="eco-step4-eng-card">' +
+                    '<span>Corriente continua admisible</span>' +
+                    '<strong id="eco-eng-discharge">— A</strong>' +
+                    '<small id="eco-eng-bms">BMS inteligente integrado</small>' +
+                '</div>' +
+                '<div class="eco-step4-eng-card">' +
+                    '<span>Peso estimado del pack</span>' +
+                    '<strong id="eco-eng-weight">— kg</strong>' +
+                    '<small>Celdas + níquel puro + BMS</small>' +
+                '</div>' +
+            '</div>' +
+            '<div class="eco-step4-included">' +
+                '<h4 class="eco-step4-included__title">Qué incluye tu fabricación a medida</h4>' +
+                '<ul class="eco-step4-included__list">' +
+                    '<li>Ensamblaje en España con celdas originales LG 21700 y soldadura en níquel puro</li>' +
+                    '<li>BMS calibrado con protección térmica, cortocircuito, sobrecarga y balanceo</li>' +
+                    '<li>Doble aislamiento (papel cebada y Kapton), test de carga real y garantía EcoLitio</li>' +
+                '</ul>' +
+            '</div>' +
+            '<div class="eco-step4-total">' +
+                '<div>' +
+                    '<span class="eco-step4-total__label">Importe total del pack</span>' +
+                    '<span class="eco-step4-total__note">Fabricación bajo pedido · IVA incluido</span>' +
+                '</div>' +
+                '<div id="eco-step4-total-amount" class="eco-step4-total__amount is-placeholder">Desde 50,20 €</div>' +
+            '</div>';
+
+        if (controls) {
+            step4.insertBefore(panel, controls);
+        } else {
+            step4.appendChild(panel);
+        }
+
+        panel.addEventListener('click', function (e) {
+            var btn = e.target.closest('.eco-step4-jump');
+            if (!btn) return;
+            var slideIdx = parseInt(btn.dataset.gotoSlide, 10);
+            var swiperEl = form.querySelector('.swiper-sab-batery');
+            if (swiperEl && swiperEl.swiper && !isNaN(slideIdx)) {
+                swiperEl.swiper.slideTo(slideIdx);
+            }
+        });
+    }
+
+    function syncStep4EngineeringPanel() {
+        var statusBox = document.getElementById('eco-step4-status');
+        if (!statusBox) return;
+
+        var voltage = form.querySelector('input[name="voltage"]:checked');
+        var amperage = form.querySelector('input[name="amperage"]:checked');
+        var location = form.querySelector('input[name="ubicacion-de-bateria"]:checked');
+        var motors = form.querySelector('input[name="cantidad-motores"]:checked');
+        var connector = form.querySelector('input[name="tipo-de-conector"]:checked');
+        var charge = form.querySelector('input[name="conector-de-carga"]:checked');
+
+        var missingSteps = [];
+        if (!voltage || !amperage) {
+            missingSteps.push({ slide: 1, label: '01 · Elegir voltaje y amperaje' });
+        }
+
+        var isInternal = location && location.value === 'Interna';
+        var hVal = parseFloat(((document.getElementById('alto-bateria') || {}).value || '').trim());
+        var wVal = parseFloat(((document.getElementById('ancho-bateria') || {}).value || '').trim());
+        var lVal = parseFloat(((document.getElementById('largo-bateria') || {}).value || '').trim());
+        var dimsOk = !isInternal || (hVal > 0 && wVal > 0 && lVal > 0);
+
+        if (!location || !motors || !dimsOk) {
+            missingSteps.push({
+                slide: 2,
+                label: !dimsOk ? '02 · Indicar medidas del cajón (cm)' : '02 · Completar ubicación / motores'
+            });
+        }
+
+        var customConnOk = true;
+        if (connector && connector.value === 'OTROS') {
+            var cTxt = ((document.getElementById('text-input-conector') || {}).value || '').trim();
+            customConnOk = cTxt.length > 0;
+        }
+        if (!connector || !charge || !customConnOk) {
+            missingSteps.push({ slide: 3, label: '03 · Seleccionar conectores' });
+        }
+
+        var titleEl = document.getElementById('eco-step4-status-title');
+        var subEl = document.getElementById('eco-step4-status-sub');
+        var missWrap = document.getElementById('eco-step4-missing');
+
+        if (missingSteps.length === 0) {
+            if (!statusBox.classList.contains('is-ready')) statusBox.classList.add('is-ready');
+            if (titleEl) titleEl.textContent = 'Configuración completa y verificada para taller';
+            if (subEl) subEl.textContent = 'Revisa tus elecciones en tu resumen y pulsa Finalizar Pedido para añadir al carrito.';
+            if (missWrap && !missWrap.hidden) {
+                missWrap.innerHTML = '';
+                missWrap.hidden = true;
+            }
+        } else {
+            if (statusBox.classList.contains('is-ready')) statusBox.classList.remove('is-ready');
+            if (titleEl) titleEl.textContent = 'Faltan ' + missingSteps.length + (missingSteps.length === 1 ? ' paso por completar' : ' pasos por completar');
+            if (subEl) subEl.textContent = 'Pulsa directamente para completar los datos necesarios antes de añadir al carrito:';
+            if (missWrap) {
+                var nextHtml = missingSteps.map(function (m) {
+                    return '<button type="button" class="eco-step4-jump" data-goto-slide="' + m.slide + '">' + m.label + ' →</button>';
+                }).join('');
+                if (missWrap.innerHTML !== nextHtml) missWrap.innerHTML = nextHtml;
+                missWrap.hidden = false;
+            }
+        }
+
+        // Compute real electrical & physical specifications from selected V & Ah
+        var vStr = voltage ? voltage.value : '';
+        var aStr = amperage ? amperage.value : '';
+        var vNum = vStr ? parseFloat(vStr) : 0;
+        var aNum = aStr ? parseFloat(aStr.replace(',', '.')) : 0;
+
+        var matEl = document.getElementById('eco-eng-matrix');
+        var cellsEl = document.getElementById('eco-eng-cells');
+        var engEl = document.getElementById('eco-eng-energy');
+        var chgEl = document.getElementById('eco-eng-charger');
+        var disEl = document.getElementById('eco-eng-discharge');
+        var bmsEl = document.getElementById('eco-eng-bms');
+        var wgtEl = document.getElementById('eco-eng-weight');
+
+        var sCount = vStr ? (SERIES_MAP[vStr] || Math.max(3, Math.round(vNum / 3.6))) : 0;
+        var pCount = aNum ? Math.max(1, Math.round(aNum / 5)) : 0;
+
+        if (sCount && pCount) {
+            var totalCells = sCount * pCount;
+            var wh = Math.round(vNum * aNum);
+            var maxChargeV = (sCount * 4.2).toFixed(1).replace('.', ',');
+            var cutoffV = (sCount * 2.5).toFixed(1).replace('.', ',');
+            var maxDisA = (pCount * 14.4).toFixed(1).replace('.', ',');
+            var estKg = (totalCells * 0.070 * 1.12).toFixed(2).replace('.', ',');
+
+            if (matEl) matEl.textContent = sCount + 'S' + pCount + 'P · ' + totalCells + ' celdas';
+            if (cellsEl) cellsEl.textContent = sCount + ' en serie × ' + pCount + ' en paralelo (LG 21700)';
+            if (engEl) engEl.textContent = wh + ' Wh nominales';
+            if (chgEl) chgEl.textContent = 'Carga máx. ' + maxChargeV + ' V · Corte ' + cutoffV + ' V';
+            if (disEl) disEl.textContent = 'Hasta ' + maxDisA + ' A';
+            if (bmsEl) bmsEl.textContent = motors ? ('BMS dimensionado para ' + motors.value) : 'BMS inteligente integrado';
+            if (wgtEl) wgtEl.textContent = '~' + estKg + ' kg';
+        } else {
+            if (matEl) matEl.textContent = sCount ? (sCount + 'S · falta capacidad') : 'Pendiente V / Ah';
+            if (cellsEl) cellsEl.textContent = 'Celdas LG 21700 emparejadas';
+            if (engEl) engEl.textContent = '— Wh';
+            if (chgEl) chgEl.textContent = sCount ? ('Tensión máx. carga: ' + (sCount * 4.2).toFixed(1).replace('.', ',') + ' V') : 'Selecciona voltaje en el Paso 1';
+            if (disEl) disEl.textContent = pCount ? ('Hasta ' + (pCount * 14.4).toFixed(1).replace('.', ',') + ' A') : '— A';
+            if (bmsEl) bmsEl.textContent = 'BMS inteligente integrado';
+            if (wgtEl) wgtEl.textContent = '— kg';
+        }
+
+        // Mirror final EUR price into Step 4 total box
+        var dynPrice = document.getElementById('dynamic-price-display');
+        var livePrice = document.getElementById('eco-medida-live-price');
+        var step4Amount = document.getElementById('eco-step4-total-amount');
+        if (step4Amount && dynPrice) {
+            var raw = (dynPrice.textContent || '').trim();
+            var isPh = raw === '' || raw.indexOf('Desde') === 0 || /^\$?0([.,]00)?$/.test(raw);
+            if (isPh) {
+                var bp = livePrice && livePrice.dataset.basePrice ? livePrice.dataset.basePrice : '50,20 €';
+                step4Amount.textContent = 'Desde ' + bp;
+                if (!step4Amount.classList.contains('is-placeholder')) step4Amount.classList.add('is-placeholder');
+            } else {
+                step4Amount.textContent = raw;
+                if (step4Amount.classList.contains('is-placeholder')) step4Amount.classList.remove('is-placeholder');
+            }
         }
     }
 
@@ -450,7 +652,7 @@
         { slide: 1, num: '01', label: 'Eléctrica', pill: 'Paso 1 de 4' },
         { slide: 2, num: '02', label: 'Dimensiones', pill: 'Paso 2 de 4' },
         { slide: 3, num: '03', label: 'Conectores', pill: 'Paso 3 de 4' },
-        { slide: 4, num: '04', label: 'Resumen', pill: 'Paso 4 de 4' }
+        { slide: 4, num: '04', label: 'Pedido', pill: 'Paso 4 de 4' }
     ];
 
     var stepperEl = null;
@@ -564,6 +766,15 @@
 
         setSummaryField('motors', motors ? motors.value : 'Pendiente', !!motors);
 
+        var modelRow = document.querySelector('[data-summary-row="model"]');
+        var modelVal = ((document.getElementById('modelo-patinete') || {}).value || '').trim();
+        if (modelRow) {
+            modelRow.hidden = !modelVal;
+            if (modelVal) {
+                setSummaryField('model', modelVal, true);
+            }
+        }
+
         var connText = 'Pendiente';
         var connFilled = false;
         if (connector) {
@@ -595,7 +806,9 @@
                 rawText.indexOf('Desde') === 0 ||
                 /^\$?0([.,]00)?$/.test(rawText);
 
-            dynPrice.classList.toggle('is-placeholder', isPlaceholder);
+            if (dynPrice.classList.contains('is-placeholder') !== isPlaceholder) {
+                dynPrice.classList.toggle('is-placeholder', isPlaceholder);
+            }
 
             if (isPlaceholder) {
                 var baseP = livePrice.dataset.basePrice || '50,20 €';
@@ -614,6 +827,7 @@
         }
 
         syncDynamicStudioStage();
+        syncStep4EngineeringPanel();
     }
 
     // 7. Swiper Instance Hardening & Smooth Scroll Lock
@@ -724,7 +938,11 @@
 
         var wrapper = swiperEl.querySelector('.swiper-wrapper');
         if (wrapper && window.MutationObserver) {
-            new MutationObserver(function () {
+            new MutationObserver(function (mutations) {
+                var slideChanged = mutations.some(function (m) {
+                    return m.target && m.target.classList && m.target.classList.contains('swiper-slide');
+                });
+                if (!slideChanged) return;
                 syncStepperState();
                 syncLiveSummary();
             }).observe(wrapper, { attributes: true, subtree: true, attributeFilter: ['class'] });
@@ -778,6 +996,7 @@
 
     sanitizeAndHardenClickability();
     polishFormCopyAndCaptions();
+    buildStep4EngineeringPanel();
     buildUnifiedStepper();
     syncRangeTrack();
     syncStepperState();

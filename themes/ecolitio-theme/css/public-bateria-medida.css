@@ -991,8 +991,222 @@ body.eco-public-medida form.sabway-form .conector-de-carga label:not(:has(figure
     box-sizing: border-box !important;
 }
 
-/* Step 4 & Step 5 — Confirmation Ledger */
-body.eco-public-medida form.sabway-form #sab-step-4 ul,
+/* Step 4 — Zero-Redundancy Engineering Readiness & Order Closing Panel
+   (Hides the duplicate raw attribute <ul> since selections already appear live in the left panel) */
+body.eco-public-medida form.sabway-form #sab-step-4 > ul {
+    display: none !important;
+}
+
+body.eco-public-medida .eco-step4-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Live Configuration Readiness Banner */
+body.eco-public-medida .eco-step4-status {
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #161A24;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #F59E0B;
+}
+
+body.eco-public-medida .eco-step4-status.is-ready {
+    border-left-color: #B6E925;
+    background: rgba(182, 233, 37, 0.06);
+    border-color: rgba(182, 233, 37, 0.28);
+}
+
+body.eco-public-medida .eco-step4-status__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0;
+}
+
+body.eco-public-medida .eco-step4-status__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F59E0B;
+    flex-shrink: 0;
+}
+
+body.eco-public-medida .eco-step4-status.is-ready .eco-step4-status__dot {
+    background: #B6E925;
+    box-shadow: 0 0 0 4px rgba(182, 233, 37, 0.16);
+}
+
+body.eco-public-medida .eco-step4-status__sub {
+    color: #9CA3AF;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+}
+
+body.eco-public-medida .eco-step4-missing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 11px;
+}
+
+body.eco-public-medida .eco-step4-missing[hidden] {
+    display: none !important;
+}
+
+body.eco-public-medida .eco-step4-jump {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #E4E4E7 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease !important;
+}
+
+body.eco-public-medida .eco-step4-jump:hover {
+    border-color: #B6E925 !important;
+    color: #B6E925 !important;
+    background: rgba(182, 233, 37, 0.08) !important;
+}
+
+/* 2x2 Computed Engineering Architecture Grid (Unique technical data not in left summary) */
+body.eco-public-medida .eco-step4-eng-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+body.eco-public-medida .eco-step4-eng-card {
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: #161A24;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.eco-public-medida .eco-step4-eng-card span {
+    display: block;
+    color: #8B93A3;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 4px;
+}
+
+body.eco-public-medida .eco-step4-eng-card strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-public-medida .eco-step4-eng-card small {
+    display: block;
+    color: #7D8595;
+    font-size: 11.5px;
+    margin-top: 3px;
+}
+
+/* Included in Manufacture Box */
+body.eco-public-medida .eco-step4-included {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #141821;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+body.eco-public-medida .eco-step4-included__title {
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin: 0 0 10px !important;
+}
+
+body.eco-public-medida .eco-step4-included__list {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.eco-public-medida .eco-step4-included__list li {
+    position: relative;
+    padding: 0 0 0 16px !important;
+    border: 0 !important;
+    color: #B4BCC8 !important;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    display: block !important;
+}
+
+body.eco-public-medida .eco-step4-included__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #B6E925;
+}
+
+/* Total Order Bar inside Step 4 */
+body.eco-public-medida .eco-step4-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #161A24;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+body.eco-public-medida .eco-step4-total__label {
+    display: block;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+body.eco-public-medida .eco-step4-total__note {
+    display: block;
+    color: #848C9A;
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+
+body.eco-public-medida .eco-step4-total__amount {
+    color: #B6E925;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+body.eco-public-medida .eco-step4-total__amount.is-placeholder {
+    color: #E4E4E7;
+    font-size: 1.15rem;
+}
+
+/* Step 5 — Confirmation Ledger after submission */
 body.eco-public-medida form.sabway-form #sab-step-5 ul {
     list-style: none !important;
     margin: 0 !important;
@@ -1002,7 +1216,6 @@ body.eco-public-medida form.sabway-form #sab-step-5 ul {
     border-radius: 14px;
 }
 
-body.eco-public-medida form.sabway-form #sab-step-4 ul li,
 body.eco-public-medida form.sabway-form #sab-step-5 ul li {
     display: flex !important;
     align-items: center !important;
@@ -1010,22 +1223,18 @@ body.eco-public-medida form.sabway-form #sab-step-5 ul li {
     gap: 16px !important;
     padding: 13px 0 !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
     font-size: 14px !important;
 }
 
-body.eco-public-medida form.sabway-form #sab-step-4 ul li:last-child,
 body.eco-public-medida form.sabway-form #sab-step-5 ul li:last-child {
     border-bottom: 0 !important;
 }
 
-body.eco-public-medida form.sabway-form #sab-step-4 ul li strong,
 body.eco-public-medida form.sabway-form #sab-step-5 ul li strong {
     color: #9CA3AF !important;
     font-weight: 500 !important;
 }
 
-body.eco-public-medida form.sabway-form #sab-step-4 ul li p,
 body.eco-public-medida form.sabway-form #sab-step-5 ul li p {
     color: #FFFFFF !important;
     font-weight: 600 !important;
@@ -1708,6 +1917,17 @@ body.eco-public-medida .eco-medida-bridge__actions {
     body.eco-public-medida form.sabway-form .conector-de-carga .label-container {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
+    }
+
+    body.eco-public-medida .eco-step4-eng-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    body.eco-public-medida .eco-step4-total {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
     }
 
     body.eco-public-medida form.sabway-form #sab-form-controls {

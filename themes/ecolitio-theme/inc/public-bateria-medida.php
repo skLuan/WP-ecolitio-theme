@@ -261,6 +261,10 @@ function ecolitio_render_medida_live_panel_shortcode()
                     <dt>Motorización</dt>
                     <dd data-summary-val="motors">Pendiente</dd>
                 </div>
+                <div class="eco-medida-summary__row" data-summary-row="model" hidden>
+                    <dt>Patinete</dt>
+                    <dd data-summary-val="model">—</dd>
+                </div>
                 <div class="eco-medida-summary__row" data-summary-row="connector">
                     <dt>Descarga</dt>
                     <dd data-summary-val="connector">Pendiente</dd>
