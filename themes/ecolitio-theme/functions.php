@@ -54,6 +54,7 @@ require_once get_stylesheet_directory() . '/inc/public-product-cards-cart.php';
 require_once get_stylesheet_directory() . '/inc/public-standard-batteries.php';
 require_once get_stylesheet_directory() . '/inc/public-tienda.php';
 require_once get_stylesheet_directory() . '/inc/public-bateria-medida.php';
+require_once get_stylesheet_directory() . '/inc/public-celdas.php';
 
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING

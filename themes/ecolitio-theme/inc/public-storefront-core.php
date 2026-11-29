@@ -184,7 +184,33 @@ function ecolitio_enqueue_public_storefront_assets()
         );
     }
 
-    // 6. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
+    // 6. Public Celdas PowerCycle (/categoria-producto/celdas/) Architectural UI/UX
+    if (function_exists('ecolitio_is_public_celdas_view') && ecolitio_is_public_celdas_view()) {
+        wp_enqueue_style(
+            'ecolitio-public-celdas',
+            $theme_uri . '/css/public-celdas.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-celdas.css')
+        );
+
+        wp_enqueue_script(
+            'ecolitio-public-celdas',
+            $theme_uri . '/js/public-celdas.js',
+            array(),
+            ecolitio_asset_version('js/public-celdas.js'),
+            true
+        );
+
+        if (function_exists('ecolitio_get_celdas_js_config')) {
+            wp_localize_script(
+                'ecolitio-public-celdas',
+                'ecoCeldasConfig',
+                ecolitio_get_celdas_js_config()
+            );
+        }
+    }
+
+    // 7. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
     if (function_exists('ecolitio_is_standard_batteries_context') && ecolitio_is_standard_batteries_context()) {
         wp_enqueue_style(
             'ecolitio-public-batteries',
