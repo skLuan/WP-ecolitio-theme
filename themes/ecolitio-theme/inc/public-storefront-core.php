@@ -158,6 +158,22 @@ function ecolitio_enqueue_public_storefront_assets()
         return;
     }
 
+    // Global Custom Dark Select Dropdowns (PDP variations, Add-Ons, Shop sorting, Cart/Account)
+    wp_enqueue_style(
+        'ecolitio-public-selects',
+        $theme_uri . '/css/public-selects.css',
+        array('ecolitio-public-shop-cart'),
+        ecolitio_asset_version('css/public-selects.css')
+    );
+
+    wp_enqueue_script(
+        'ecolitio-public-selects',
+        $theme_uri . '/js/public-selects.js',
+        array(),
+        ecolitio_asset_version('js/public-selects.js'),
+        true
+    );
+
     // 3. Home (2197) Architectural Minimalist UI/UX (loaded ONLY on front page)
     if (is_front_page()) {
         wp_enqueue_style(
