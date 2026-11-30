@@ -2,12 +2,12 @@
 /**
  * EcoLitio Public Client Login & Account Polish (/cliente-login/, Page ID 2448)
  *
- * Minimalist & premium dark studio authentication experience:
- *   - Replaces broken Elementor widget on Page 2448 (/cliente-login/) with a clean,
- *     spacious architectural login card (zero mascot, zero title eyebrows, zero emojis).
- *   - Fixes field copy ("Correo electrónico o usuario"), Spanish "Mantener sesión iniciada",
- *     show/hide password toggle, inline password recovery ("Recuperar contraseña"), and
- *     clean active-session view when already logged in.
+ * Open, natural dark authentication experience faithful to EcoLitio's identity:
+ *   - Replaces broken Elementor widget on Page 2448 (/cliente-login/) with an open,
+ *     unboxed layout where Sparky (IcoSparky.svg) stands freely beside "Bienvenido de vuelta".
+ *   - Fixes header overlap, field copy ("Correo electrónico o usuario"), Spanish
+ *     "Mantener sesión iniciada", show/hide password toggle, inline password recovery,
+ *     and clean active-session view when already logged in.
  *   - Provides secure AJAX authentication (`ecolitio_client_login`) & password reset
  *     (`ecolitio_client_lost_password`) + graceful non-JS POST fallback so errors stay
  *     inline in Spanish without ever dumping shoppers onto raw `/wp-login.php`.
@@ -300,7 +300,6 @@ function ecolitio_render_cliente_login_markup()
 {
     $nonce        = wp_create_nonce('ecolitio_client_auth_nonce');
     $sparky_url   = esc_url(home_url('/wp-content/uploads/2025/09/IcoSparky.svg'));
-    $studio_bg    = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-tienda-catalogo-estudio.jpg'));
     $tienda_url   = esc_url(home_url('/tienda/'));
     $taller_url   = esc_url(home_url('/talleres-afiliados/'));
     $account_url  = esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/mi-cuenta/'));
@@ -314,9 +313,7 @@ function ecolitio_render_cliente_login_markup()
     ob_start();
     ?>
     <section class="eco-auth-shell" aria-label="Acceso de clientes EcoLitio">
-        <div class="eco-auth-card">
-            <div class="eco-auth-card__ambient" style="background-image: url('<?php echo $studio_bg; ?>');" aria-hidden="true"></div>
-
+        <div class="eco-auth-wrap">
             <?php if (is_user_logged_in()) :
                 $cur_user   = wp_get_current_user();
                 $disp_name  = $cur_user->display_name ? $cur_user->display_name : $cur_user->user_login;
@@ -325,62 +322,32 @@ function ecolitio_render_cliente_login_markup()
                 $logout_url = esc_url(wp_logout_url(home_url('/cliente-login/?logged_out=1')));
             ?>
                 <div class="eco-auth-panel is-active">
-                    <div class="eco-auth-brand-head">
-                        <div class="eco-auth-mascot">
-                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" decoding="async">
-                        </div>
-                        <div class="eco-auth-brand-head__copy">
-                            <h1 class="eco-auth-title">
-                                Bienvenido de <span class="eco-lime-text">vuelta.</span>
-                            </h1>
-                            <p class="eco-auth-subtitle">
-                                Tu sesión está activa y lista para gestionar tus pedidos.
-                            </p>
-                        </div>
+                    <div class="eco-auth-head">
+                        <img class="eco-auth-sparky" src="<?php echo $sparky_url; ?>" alt="EcoLitio" width="88" height="88" decoding="async">
+                        <h1 class="eco-auth-title">Hola, <?php echo esc_html($disp_name); ?></h1>
                     </div>
 
                     <div class="eco-auth-user-pill">
-                        <span class="eco-auth-user-pill__dot" aria-hidden="true"></span>
                         <div class="eco-auth-user-pill__info">
-                            <strong><?php echo esc_html($disp_name); ?></strong>
+                            <strong>Sesión iniciada</strong>
                             <?php if ($user_email) : ?>
                                 <span><?php echo esc_html($user_email); ?></span>
                             <?php endif; ?>
                         </div>
+                        <a href="<?php echo $logout_url; ?>" class="eco-auth-logout-link">Cerrar sesión</a>
                     </div>
 
                     <div class="eco-auth-stack">
-                        <a href="<?php echo $dest_url; ?>" class="eco-auth-btn eco-auth-btn--primary">
-                            <span>Ir a mi cuenta</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                        <a href="<?php echo $orders_url; ?>" class="eco-auth-btn eco-auth-btn--secondary">
-                            <span>Consultar mis pedidos</span>
-                        </a>
-                    </div>
-
-                    <div class="eco-auth-divider"></div>
-
-                    <div class="eco-auth-session-foot">
-                        <a href="<?php echo $tienda_url; ?>" class="eco-auth-quiet-link">Ir a la tienda</a>
-                        <a href="<?php echo $logout_url; ?>" class="eco-auth-logout-link">Cerrar sesión</a>
+                        <a href="<?php echo $dest_url; ?>" class="eco-auth-btn eco-auth-btn--primary">Ir a mi cuenta</a>
+                        <a href="<?php echo $orders_url; ?>" class="eco-auth-btn eco-auth-btn--secondary">Ver mis pedidos</a>
                     </div>
                 </div>
             <?php else : ?>
                 <!-- PANEL 1: LOGIN -->
                 <div id="eco-auth-panel-login" class="eco-auth-panel <?php echo $init_view === 'login' ? 'is-active' : ''; ?>" <?php echo $init_view !== 'login' ? 'hidden' : ''; ?>>
-                    <div class="eco-auth-brand-head">
-                        <div class="eco-auth-mascot">
-                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" fetchpriority="high" decoding="async">
-                        </div>
-                        <div class="eco-auth-brand-head__copy">
-                            <h1 class="eco-auth-title">
-                                Bienvenido de <span class="eco-lime-text">vuelta.</span>
-                            </h1>
-                            <p class="eco-auth-subtitle">
-                                Accede a tus pedidos, baterías a medida y garantías EcoLitio.
-                            </p>
-                        </div>
+                    <div class="eco-auth-head">
+                        <img class="eco-auth-sparky" src="<?php echo $sparky_url; ?>" alt="EcoLitio" width="102" height="102" fetchpriority="high" decoding="async">
+                        <h1 class="eco-auth-title">Bienvenido de vuelta</h1>
                     </div>
 
                     <div
@@ -470,32 +437,19 @@ function ecolitio_render_cliente_login_markup()
 
                         <button type="submit" id="eco-login-submit" class="eco-auth-btn eco-auth-btn--primary">
                             <span id="eco-login-submit-text">Iniciar sesión</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         </button>
                     </form>
-
-                    <div class="eco-auth-divider"></div>
-
-                    <p class="eco-auth-note">
-                        ¿Primera compra? Tu cuenta se crea automáticamente al finalizar tu pedido en la <a href="<?php echo $tienda_url; ?>">Tienda →</a>
-                    </p>
                 </div>
 
                 <!-- PANEL 2: INLINE PASSWORD RECOVERY -->
                 <div id="eco-auth-panel-reset" class="eco-auth-panel <?php echo $init_view === 'reset' ? 'is-active' : ''; ?>" <?php echo $init_view !== 'reset' ? 'hidden' : ''; ?>>
-                    <div class="eco-auth-brand-head">
-                        <div class="eco-auth-mascot">
-                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" decoding="async">
-                        </div>
-                        <div class="eco-auth-brand-head__copy">
-                            <h2 class="eco-auth-title">
-                                Recuperar <span class="eco-lime-text">contraseña.</span>
-                            </h2>
-                            <p class="eco-auth-subtitle">
-                                Te enviaremos un enlace seguro a tu correo para crear una nueva clave.
-                            </p>
-                        </div>
+                    <div class="eco-auth-head">
+                        <img class="eco-auth-sparky" src="<?php echo $sparky_url; ?>" alt="EcoLitio" width="84" height="84" decoding="async">
+                        <h2 class="eco-auth-title">Recuperar contraseña</h2>
                     </div>
+                    <p class="eco-auth-subtitle">
+                        Escribe tu correo electrónico o usuario para recibir el enlace de restablecimiento.
+                    </p>
 
                     <div id="eco-reset-alert" class="eco-auth-alert" role="alert" aria-live="polite" hidden></div>
 
@@ -516,22 +470,16 @@ function ecolitio_render_cliente_login_markup()
                         </div>
 
                         <button type="submit" id="eco-reset-submit" class="eco-auth-btn eco-auth-btn--primary">
-                            <span id="eco-reset-submit-text">Enviar enlace de recuperación</span>
+                            <span id="eco-reset-submit-text">Enviar enlace</span>
                         </button>
                     </form>
 
-                    <div class="eco-auth-divider"></div>
-
                     <button type="button" id="eco-back-login-btn" class="eco-auth-back-btn">
-                        ← Volver al inicio de sesión
+                        Volver a iniciar sesión
                     </button>
                 </div>
             <?php endif; ?>
         </div>
-
-        <p class="eco-auth-taller-foot">
-            ¿Eres profesional o taller colaborador? <a href="<?php echo $taller_url; ?>">Accede a Zona Taller →</a>
-        </p>
     </section>
     <?php
     return ob_get_clean();

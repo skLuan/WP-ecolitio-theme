@@ -220,12 +220,12 @@
                         );
                     }
                     if (resetSubmit) resetSubmit.disabled = false;
-                    if (resetSubmitText) resetSubmitText.textContent = 'Enviar enlace de recuperación';
+                    if (resetSubmitText) resetSubmitText.textContent = 'Enviar enlace';
                 })
                 .catch(function () {
                     showBanner(resetAlert, 'error', 'Error de conexión. Inténtalo de nuevo en unos segundos.');
                     if (resetSubmit) resetSubmit.disabled = false;
-                    if (resetSubmitText) resetSubmitText.textContent = 'Enviar enlace de recuperación';
+                    if (resetSubmitText) resetSubmitText.textContent = 'Enviar enlace';
                 });
         });
     }

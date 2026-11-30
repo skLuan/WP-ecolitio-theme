@@ -1,21 +1,18 @@
 /**
  * EcoLitio Public Client Login & My Account (/cliente-login/ & /mi-cuenta/)
  *
- * Minimalist & premium dark studio design system:
- *   - Palette: #0A0C10, #0E1117, #11141C, #141822, #F4F5F7, #FFFFFF, #B6E925.
- *   - Fixes sticky-header overlap, cartoon mascot clutter, autofill contrast,
- *     custom checkbox, password visibility toggle, inline alerts, and post-login
- *     /mi-cuenta/ dark contrast.
+ * Open, natural, organic layout faithful to EcoLitio's original Sparky greeting,
+ * refined with clean spacing, dark minimalist inputs, and crisp contrast.
  *
  * @package Ecolitio
- * @since   1.3.0
+ * @since   1.3.1
  */
 
 /* ============================================================================
-   1. /cliente-login/ CANVAS & HEADER CLEARANCE
+   1. /cliente-login/ OPEN CANVAS & HEADER CLEARANCE
    ============================================================================ */
 body.eco-public-login {
-    background-color: #0A0C10 !important;
+    background-color: #0B0D11 !important;
     color: #F4F5F7;
 }
 
@@ -39,112 +36,65 @@ body.eco-public-login .entry-content {
 }
 
 .eco-auth-shell {
-    min-height: calc(100vh - 240px);
+    min-height: calc(100vh - 250px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 112px 20px 84px;
-    background: radial-gradient(circle at 50% 0%, rgba(182, 233, 37, 0.045) 0%, rgba(10, 12, 16, 0) 56%);
+    padding: 118px 20px 92px;
     font-family: "Poppins", sans-serif;
     box-sizing: border-box;
 }
 
 /* ============================================================================
-   2. ARCHITECTURAL AUTH CARD, STUDIO AMBIENT HEADER & SPARKY GREETING
+   2. OPEN NATURAL CONTAINER & FREE-STANDING SPARKY HEADER
    ============================================================================ */
-.eco-auth-card {
-    position: relative;
-    overflow: hidden;
+.eco-auth-wrap {
     width: 100%;
-    max-width: 510px;
-    background-color: #0E1117;
-    border: 1px solid rgba(255, 255, 255, 0.085);
-    border-radius: 20px;
-    padding: 38px 40px 34px;
-    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+    max-width: 520px;
     box-sizing: border-box;
-}
-
-/* Subtle studio battery texture linking login with Inicio / Tienda / PowerCycle */
-.eco-auth-card__ambient {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 175px;
-    background-position: right -30px center;
-    background-size: 340px auto;
-    background-repeat: no-repeat;
-    opacity: 0.14;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 100%);
-}
-
-.eco-auth-panel {
-    position: relative;
-    z-index: 2;
 }
 
 .eco-auth-panel[hidden] {
     display: none !important;
 }
 
-.eco-auth-brand-head {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding-bottom: 24px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
-}
-
-.eco-auth-mascot {
-    width: 78px;
-    height: 78px;
-    border-radius: 18px;
-    background: radial-gradient(circle at 50% 45%, rgba(182, 233, 37, 0.16) 0%, #11141C 72%);
-    border: 1px solid rgba(182, 233, 37, 0.28);
+.eco-auth-head {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px;
+    gap: 18px;
+    margin-bottom: 36px;
+}
+
+.eco-auth-sparky {
+    width: 102px !important;
+    height: auto !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
     flex-shrink: 0;
-    box-sizing: border-box;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-}
-
-.eco-auth-mascot img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
     display: block;
-}
-
-.eco-auth-brand-head__copy {
-    min-width: 0;
 }
 
 .eco-auth-title {
     font-family: "Poppins", sans-serif !important;
-    font-size: clamp(1.55rem, 2.4vw, 1.88rem) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.03em !important;
-    line-height: 1.14 !important;
+    font-size: clamp(1.8rem, 2.8vw, 2.2rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.18 !important;
     color: #FFFFFF !important;
-    margin: 0 0 6px !important;
-}
-
-.eco-auth-card .eco-lime-text {
-    color: #B6E925;
+    margin: 0 !important;
 }
 
 .eco-auth-subtitle {
-    font-size: 13.5px;
-    line-height: 1.52;
+    font-size: 14px;
+    line-height: 1.58;
     color: #9CA3AF;
-    margin: 0;
+    text-align: center;
+    margin: -14px 0 24px;
 }
 
 /* ============================================================================
@@ -152,8 +102,8 @@ body.eco-public-login .entry-content {
    ============================================================================ */
 .eco-auth-alert {
     border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
+    padding: 12px 15px;
+    font-size: 13.5px;
     line-height: 1.5;
     margin-bottom: 20px;
     box-sizing: border-box;
@@ -164,31 +114,31 @@ body.eco-public-login .entry-content {
 }
 
 .eco-auth-alert.is-error {
-    background-color: rgba(239, 68, 68, 0.09);
-    border: 1px solid rgba(239, 68, 68, 0.32);
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.28);
     color: #FCA5A5;
 }
 
 .eco-auth-alert.is-success {
     background-color: rgba(182, 233, 37, 0.1);
-    border: 1px solid rgba(182, 233, 37, 0.34);
+    border: 1px solid rgba(182, 233, 37, 0.3);
     color: #ECFCCB;
 }
 
 /* ============================================================================
-   4. FORM FIELDS, PASSWORD EYE TOGGLE & CUSTOM CHECKBOX
+   4. NATURAL FORM FIELDS, EYE TOGGLE & CHECKBOX
    ============================================================================ */
 .eco-auth-form {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
     margin: 0;
 }
 
 .eco-auth-field {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .eco-auth-label-row {
@@ -199,8 +149,8 @@ body.eco-public-login .entry-content {
 }
 
 .eco-auth-label {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 400;
     color: #E5E7EB;
     margin: 0;
 }
@@ -212,8 +162,8 @@ body.eco-public-login .entry-content {
     border: 0 !important;
     box-shadow: none !important;
     font-family: "Poppins", sans-serif !important;
-    font-size: 12.5px !important;
-    font-weight: 500 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
     color: #8B93A1 !important;
     cursor: pointer !important;
     transition: color 0.18s ease !important;
@@ -228,10 +178,10 @@ body.eco-public-login .entry-content {
 body.eco-public-login .eco-auth-input {
     width: 100% !important;
     height: 48px !important;
-    padding: 0 15px !important;
-    background-color: #11141C !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 10px !important;
+    padding: 0 16px !important;
+    background-color: #06080B !important;
+    border: 1px solid #262B38 !important;
+    border-radius: 9px !important;
     color: #FFFFFF !important;
     font-family: "Poppins", sans-serif !important;
     font-size: 14.5px !important;
@@ -239,30 +189,29 @@ body.eco-public-login .eco-auth-input {
     line-height: 46px !important;
     box-shadow: none !important;
     box-sizing: border-box !important;
-    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
+    transition: border-color 0.18s ease !important;
 }
 
 body.eco-public-login .eco-auth-input::placeholder {
-    color: #5E6675 !important;
+    color: #555D6D !important;
     opacity: 1 !important;
 }
 
 body.eco-public-login .eco-auth-input:hover {
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    border-color: #384052 !important;
 }
 
 body.eco-public-login .eco-auth-input:focus {
-    background-color: #141822 !important;
+    background-color: #080A0E !important;
     border-color: #B6E925 !important;
-    box-shadow: 0 0 0 3px rgba(182, 233, 37, 0.14) !important;
+    box-shadow: none !important;
     outline: none !important;
 }
 
-/* Neutralize browser white/yellow autofill background */
 body.eco-public-login .eco-auth-input:-webkit-autofill,
 body.eco-public-login .eco-auth-input:-webkit-autofill:hover,
 body.eco-public-login .eco-auth-input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px #11141C inset !important;
+    -webkit-box-shadow: 0 0 0 1000px #06080B inset !important;
     -webkit-text-fill-color: #FFFFFF !important;
     caret-color: #FFFFFF !important;
     transition: background-color 9999s ease-in-out 0s;
@@ -292,22 +241,20 @@ body.eco-public-login .eco-auth-input--pass {
     background: transparent !important;
     border: 0 !important;
     border-radius: 8px !important;
-    color: #8B93A1 !important;
+    color: #7E8694 !important;
     cursor: pointer !important;
     box-shadow: none !important;
-    transition: color 0.18s ease, background-color 0.18s ease !important;
+    transition: color 0.18s ease !important;
 }
 
 .eco-auth-pass-toggle:hover {
     color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.05) !important;
 }
 
 .eco-auth-pass-toggle svg[hidden] {
     display: none !important;
 }
 
-/* Custom Minimalist Checkbox */
 .eco-auth-remember {
     margin-top: -2px;
 }
@@ -330,11 +277,11 @@ body.eco-public-login .eco-auth-input--pass {
 }
 
 .eco-auth-check__box {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    background-color: #11141C;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    background-color: #06080B;
+    border: 1px solid #353C4B;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -349,28 +296,21 @@ body.eco-public-login .eco-auth-input--pass {
     color: #0A0C10;
 }
 
-.eco-auth-check input[type="checkbox"]:focus-visible + .eco-auth-check__box {
-    box-shadow: 0 0 0 3px rgba(182, 233, 37, 0.2);
-    border-color: #B6E925;
-}
-
 .eco-auth-check__text {
-    font-size: 13px;
-    color: #9CA3AF;
+    font-size: 13.5px;
+    color: #D1D5DB;
 }
 
 /* ============================================================================
-   5. BUTTONS, FOOTER LINKS & ACTIVE SESSION CARD
+   5. NATURAL BUTTONS & ACTIVE SESSION VIEW
    ============================================================================ */
 .eco-auth-btn {
-    width: 100%;
-    height: 48px;
+    height: 46px;
     margin-top: 4px;
-    padding: 0 24px !important;
+    padding: 0 28px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 9px;
     border-radius: 999px !important;
     font-family: "Poppins", sans-serif !important;
     font-size: 14.5px !important;
@@ -378,7 +318,13 @@ body.eco-public-login .eco-auth-input--pass {
     text-decoration: none !important;
     cursor: pointer !important;
     box-sizing: border-box !important;
-    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease !important;
+}
+
+/* Natural left-aligned pill submit button matching the original design */
+#eco-client-login-form .eco-auth-btn--primary {
+    align-self: flex-start;
+    min-width: 168px;
 }
 
 .eco-auth-btn--primary {
@@ -388,21 +334,19 @@ body.eco-public-login .eco-auth-input--pass {
 }
 
 .eco-auth-btn--primary:hover:not(:disabled) {
-    background-color: #C6F43B !important;
-    border-color: #C6F43B !important;
+    background-color: #C5F438 !important;
+    border-color: #C5F438 !important;
     color: #0A0C10 !important;
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(182, 233, 37, 0.22) !important;
 }
 
 .eco-auth-btn--primary:disabled {
-    opacity: 0.72 !important;
+    opacity: 0.7 !important;
     cursor: wait !important;
 }
 
 .eco-auth-btn--secondary {
-    background-color: #11141C !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background-color: transparent !important;
+    border: 1px solid #2A303D !important;
     color: #F4F5F7 !important;
 }
 
@@ -411,135 +355,68 @@ body.eco-public-login .eco-auth-input--pass {
     color: #B6E925 !important;
 }
 
-.eco-auth-divider {
-    height: 1px;
-    background-color: rgba(255, 255, 255, 0.07);
-    margin: 24px 0 18px;
-}
-
-.eco-auth-note {
-    font-size: 12.8px;
-    line-height: 1.55;
-    color: #8B93A1;
-    margin: 0;
-    text-align: center;
-}
-
-.eco-auth-note a {
-    color: #F4F5F7 !important;
-    font-weight: 600;
-    text-decoration: none !important;
-    margin-left: 3px;
-}
-
-.eco-auth-note a:hover {
-    color: #B6E925 !important;
-}
-
 .eco-auth-back-btn {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 4px 0 !important;
+    display: inline-block !important;
+    margin: 22px 0 0 !important;
+    padding: 0 !important;
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
     font-family: "Poppins", sans-serif !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
+    font-size: 13.5px !important;
+    font-weight: 400 !important;
     color: #9CA3AF !important;
     cursor: pointer !important;
-    text-align: center !important;
 }
 
 .eco-auth-back-btn:hover {
     color: #B6E925 !important;
-}
-
-.eco-auth-taller-foot {
-    margin: 20px 0 0;
-    font-size: 12.8px;
-    color: #6E7685;
-    text-align: center;
-}
-
-.eco-auth-taller-foot a {
-    color: #9CA3AF !important;
-    font-weight: 500;
-    text-decoration: none !important;
-    margin-left: 4px;
-    transition: color 0.18s ease;
-}
-
-.eco-auth-taller-foot a:hover {
-    color: #B6E925 !important;
+    text-decoration: underline;
 }
 
 /* Active Session View */
 .eco-auth-user-pill {
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: #11141C;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 14px 16px;
+    justify-content: space-between;
+    gap: 14px;
+    background: #10131A;
+    border: 1px solid #232834;
+    border-radius: 10px;
+    padding: 15px 18px;
     margin-bottom: 20px;
-}
-
-.eco-auth-user-pill__dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 999px;
-    background-color: #B6E925;
-    box-shadow: 0 0 0 4px rgba(182, 233, 37, 0.16);
-    flex-shrink: 0;
 }
 
 .eco-auth-user-pill__info strong {
     display: block;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     color: #FFFFFF;
-    line-height: 1.3;
 }
 
 .eco-auth-user-pill__info span {
     display: block;
-    font-size: 12.5px;
+    font-size: 13px;
     color: #8B93A1;
     margin-top: 2px;
 }
 
 .eco-auth-stack {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.eco-auth-session-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
-.eco-auth-quiet-link,
+.eco-auth-stack .eco-auth-btn {
+    flex: 1 1 180px;
+}
+
 .eco-auth-logout-link {
     font-size: 13px;
     font-weight: 500;
-    text-decoration: none !important;
-}
-
-.eco-auth-quiet-link {
-    color: #9CA3AF !important;
-}
-
-.eco-auth-quiet-link:hover {
-    color: #FFFFFF !important;
-}
-
-.eco-auth-logout-link {
     color: #F87171 !important;
+    text-decoration: none !important;
+    white-space: nowrap;
 }
 
 .eco-auth-logout-link:hover {
@@ -653,45 +530,31 @@ body.eco-public-myaccount .woocommerce button.button {
 }
 
 /* ============================================================================
-   7. MOBILE RESPONSIVE (390px — ZERO ZOOM, ZERO CLIPPING, ZERO OVERFLOW)
+   7. MOBILE RESPONSIVE (390px)
    ============================================================================ */
 @media (max-width: 640px) {
     .eco-auth-shell {
         min-height: auto;
-        padding: 96px 16px 64px;
+        padding: 96px 18px 68px;
     }
 
-    .eco-auth-card {
-        padding: 26px 20px 24px;
-        border-radius: 16px;
-    }
-
-    .eco-auth-brand-head {
+    .eco-auth-head {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-        padding-bottom: 18px;
-        margin-bottom: 20px;
+        text-align: center;
+        gap: 12px;
+        margin-bottom: 28px;
     }
 
-    .eco-auth-mascot {
-        width: 66px;
-        height: 66px;
-        border-radius: 15px;
+    .eco-auth-sparky {
+        width: 82px !important;
     }
 
-    .eco-auth-subtitle {
-        font-size: 13px;
-    }
-
-    /* 16px prevents automatic iOS Safari viewport zoom on focus */
     body.eco-public-login .eco-auth-input {
         font-size: 16px !important;
     }
 
-    .eco-auth-label-row {
-        flex-wrap: wrap;
-        gap: 6px;
+    #eco-client-login-form .eco-auth-btn--primary {
+        width: 100%;
     }
 
     body.eco-public-myaccount #primary {
