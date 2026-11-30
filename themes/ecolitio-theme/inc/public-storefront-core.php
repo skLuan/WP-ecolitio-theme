@@ -256,6 +256,24 @@ function ecolitio_enqueue_public_storefront_assets()
         );
     }
 
+    // 8. Public Shopping Cart (/carrito/, Page 2115) Clarity & UX
+    if (function_exists('ecolitio_is_public_cart_view') && ecolitio_is_public_cart_view()) {
+        wp_enqueue_style(
+            'ecolitio-public-carrito',
+            $theme_uri . '/css/public-carrito.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-carrito.css')
+        );
+
+        wp_enqueue_script(
+            'ecolitio-public-carrito',
+            $theme_uri . '/js/public-carrito.js',
+            array(),
+            ecolitio_asset_version('js/public-carrito.js'),
+            true
+        );
+    }
+
     // 8. Standard Batteries Archive & 4-Step Visual Configurator (loaded ONLY on battery pages)
     if (function_exists('ecolitio_is_standard_batteries_context') && ecolitio_is_standard_batteries_context()) {
         wp_enqueue_style(
