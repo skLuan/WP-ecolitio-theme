@@ -299,6 +299,8 @@ function ecolitio_get_cliente_login_js_config()
 function ecolitio_render_cliente_login_markup()
 {
     $nonce        = wp_create_nonce('ecolitio_client_auth_nonce');
+    $sparky_url   = esc_url(home_url('/wp-content/uploads/2025/09/IcoSparky.svg'));
+    $studio_bg    = esc_url(home_url('/wp-content/uploads/2026/11/ecolitio-tienda-catalogo-estudio.jpg'));
     $tienda_url   = esc_url(home_url('/tienda/'));
     $taller_url   = esc_url(home_url('/talleres-afiliados/'));
     $account_url  = esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/mi-cuenta/'));
@@ -313,6 +315,8 @@ function ecolitio_render_cliente_login_markup()
     ?>
     <section class="eco-auth-shell" aria-label="Acceso de clientes EcoLitio">
         <div class="eco-auth-card">
+            <div class="eco-auth-card__ambient" style="background-image: url('<?php echo $studio_bg; ?>');" aria-hidden="true"></div>
+
             <?php if (is_user_logged_in()) :
                 $cur_user   = wp_get_current_user();
                 $disp_name  = $cur_user->display_name ? $cur_user->display_name : $cur_user->user_login;
@@ -321,12 +325,19 @@ function ecolitio_render_cliente_login_markup()
                 $logout_url = esc_url(wp_logout_url(home_url('/cliente-login/?logged_out=1')));
             ?>
                 <div class="eco-auth-panel is-active">
-                    <h1 class="eco-auth-title">
-                        Sesión <span class="eco-lime-text">activa.</span>
-                    </h1>
-                    <p class="eco-auth-subtitle">
-                        Has iniciado sesión correctamente en EcoLitio.
-                    </p>
+                    <div class="eco-auth-brand-head">
+                        <div class="eco-auth-mascot">
+                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" decoding="async">
+                        </div>
+                        <div class="eco-auth-brand-head__copy">
+                            <h1 class="eco-auth-title">
+                                Bienvenido de <span class="eco-lime-text">vuelta.</span>
+                            </h1>
+                            <p class="eco-auth-subtitle">
+                                Tu sesión está activa y lista para gestionar tus pedidos.
+                            </p>
+                        </div>
+                    </div>
 
                     <div class="eco-auth-user-pill">
                         <span class="eco-auth-user-pill__dot" aria-hidden="true"></span>
@@ -358,12 +369,19 @@ function ecolitio_render_cliente_login_markup()
             <?php else : ?>
                 <!-- PANEL 1: LOGIN -->
                 <div id="eco-auth-panel-login" class="eco-auth-panel <?php echo $init_view === 'login' ? 'is-active' : ''; ?>" <?php echo $init_view !== 'login' ? 'hidden' : ''; ?>>
-                    <h1 class="eco-auth-title">
-                        Acceso de <span class="eco-lime-text">clientes.</span>
-                    </h1>
-                    <p class="eco-auth-subtitle">
-                        Gestiona tus pedidos, direcciones de envío y garantías desde tu área privada.
-                    </p>
+                    <div class="eco-auth-brand-head">
+                        <div class="eco-auth-mascot">
+                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" fetchpriority="high" decoding="async">
+                        </div>
+                        <div class="eco-auth-brand-head__copy">
+                            <h1 class="eco-auth-title">
+                                Bienvenido de <span class="eco-lime-text">vuelta.</span>
+                            </h1>
+                            <p class="eco-auth-subtitle">
+                                Accede a tus pedidos, baterías a medida y garantías EcoLitio.
+                            </p>
+                        </div>
+                    </div>
 
                     <div
                         id="eco-login-alert"
@@ -465,12 +483,19 @@ function ecolitio_render_cliente_login_markup()
 
                 <!-- PANEL 2: INLINE PASSWORD RECOVERY -->
                 <div id="eco-auth-panel-reset" class="eco-auth-panel <?php echo $init_view === 'reset' ? 'is-active' : ''; ?>" <?php echo $init_view !== 'reset' ? 'hidden' : ''; ?>>
-                    <h2 class="eco-auth-title">
-                        Recuperar <span class="eco-lime-text">contraseña.</span>
-                    </h2>
-                    <p class="eco-auth-subtitle">
-                        Indica tu correo electrónico o nombre de usuario y te enviaremos un enlace seguro para crear una nueva contraseña.
-                    </p>
+                    <div class="eco-auth-brand-head">
+                        <div class="eco-auth-mascot">
+                            <img src="<?php echo $sparky_url; ?>" alt="Mascota EcoLitio Sparky" width="76" height="76" decoding="async">
+                        </div>
+                        <div class="eco-auth-brand-head__copy">
+                            <h2 class="eco-auth-title">
+                                Recuperar <span class="eco-lime-text">contraseña.</span>
+                            </h2>
+                            <p class="eco-auth-subtitle">
+                                Te enviaremos un enlace seguro a tu correo para crear una nueva clave.
+                            </p>
+                        </div>
+                    </div>
 
                     <div id="eco-reset-alert" class="eco-auth-alert" role="alert" aria-live="polite" hidden></div>
 
