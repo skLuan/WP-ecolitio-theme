@@ -3,19 +3,22 @@
  * EcoLitio B2B Manufacturing API — Taller del Patinete Integration
  *
  * REST Namespace: /wp-json/ecolitio-b2b/v1
- *   - GET  /catalogo-opciones          -> Valid voltages, capacities, cable types, backpack & connectors
- *   - POST /pedidos-bateria            -> Create custom/standard battery manufacturing order (JSON, Form, Multipart, XML)
- *   - GET  /pedidos-bateria            -> List Taller del Patinete orders & live production status
- *   - GET  /pedidos-bateria/{id_o_ref} -> Retrieve order by EcoLitio ID or external Taller del Patinete reference
+ *   - GET    /catalogo-opciones          -> Valid voltages, capacities, cable types, backpack & connectors
+ *   - POST   /pedidos-bateria            -> Create custom/standard battery manufacturing order (JSON, Form, Multipart, XML)
+ *   - GET    /pedidos-bateria            -> List Taller del Patinete orders & live production status (filters: estado/status, actualizado_desde, per_page <= 100)
+ *   - GET    /pedidos-bateria/{id_o_ref} -> Retrieve order by EcoLitio ID or external Taller del Patinete reference (includes `envio`)
+ *   - DELETE /pedidos-bateria/{id_o_ref} -> Cancel order while in `on-hold` ("En espera"); returns 409 Conflict if already in manufacturing/shipped
  *
  * Includes:
  *   - Secure HMAC-SHA256 API Key credential system (`X-API-Key` / `Authorization: Bearer` / Basic Auth)
- *   - WP-Admin management screen (`WooCommerce -> API Taller Patinete`) to create/revoke worker or general keys
+ *   - Custom WooCommerce order status `wc-shipped` ("Enviado") + HPOS/CPT Shipping Tracking Metabox
+ *   - Instant signed outbound webhooks (`X-EcoLitio-Firma: sha256=...`) on status/shipping updates with 2/5/15/60m retries
+ *   - WP-Admin management screen (`WooCommerce -> API Taller Patinete`) for keys, webhook settings & delivery logs
  *   - Automatic wholesale product/variation & add-on pricing against Taller del Patinete's B2B catalog
- *   - Idempotency protection via `referencia_externa` so retried webhooks never duplicate orders
+ *   - Idempotency protection via `referencia_externa` so retried requests never duplicate orders
  *
  * @package Ecolitio
- * @since   1.4.0
+ * @since   1.5.0
  */
 
 if (!defined('ABSPATH')) {
@@ -24,6 +27,9 @@ if (!defined('ABSPATH')) {
 
 define('ECOLITIO_TDP_API_NAMESPACE', 'ecolitio-b2b/v1');
 define('ECOLITIO_TDP_KEYS_OPTION', 'ecolitio_tdp_api_keys_v1');
+define('ECOLITIO_TDP_WEBHOOK_OPTION', 'ecolitio_tdp_webhook_config_v1');
+define('ECOLITIO_TDP_WEBHOOK_LOGS_OPTION', 'ecolitio_tdp_webhook_logs_v1');
+define('ECOLITIO_TDP_WEBHOOK_RETRY_HOOK', 'ecolitio_tdp_retry_webhook_event');
 
 /**
  * Map of Taller del Patinete dedicated B2B WooCommerce Product IDs by nominal voltage.
@@ -722,7 +728,540 @@ function ecolitio_tdp_resolve_product_and_price($spec)
 }
 
 // =============================================================================
-// 4. SERIALIZE ORDER FOR API RESPONSES
+// 4. CUSTOM STATUS ("ENVIADO" / wc-shipped), TRACKING METABOX & WEBHOOKS
+// =============================================================================
+
+/**
+ * Map WooCommerce order status slug to Spanish API label.
+ *
+ * @param string $status_slug Status slug without `wc-` prefix.
+ * @return string
+ */
+function ecolitio_tdp_get_status_label($status_slug)
+{
+    $slug       = preg_replace('/^wc-/', '', strtolower(trim((string) $status_slug)));
+    $status_map = array(
+        'pending'    => 'Pendiente',
+        'on-hold'    => 'En espera',
+        'processing' => 'En fabricación (Procesando)',
+        'shipped'    => 'Enviado',
+        'completed'  => 'Completado / Listo',
+        'cancelled'  => 'Anulado',
+        'refunded'   => 'Reembolsado',
+        'failed'     => 'Fallido',
+    );
+    return $status_map[$slug] ?? ucfirst($slug);
+}
+
+/**
+ * Register custom WooCommerce order status `wc-shipped` ("Enviado").
+ */
+add_action('init', 'ecolitio_tdp_register_shipped_order_status', 10);
+function ecolitio_tdp_register_shipped_order_status()
+{
+    register_post_status('wc-shipped', array(
+        'label'                     => 'Enviado',
+        'public'                    => true,
+        'exclude_from_search'       => false,
+        'show_in_admin_all_list'    => true,
+        'show_in_admin_status_list' => true,
+        /* translators: %s: order count */
+        'label_count'               => _n_noop('Enviado <span class="count">(%s)</span>', 'Enviados <span class="count">(%s)</span>', 'ecolitio'),
+    ));
+}
+
+add_filter('wc_order_statuses', 'ecolitio_tdp_add_shipped_to_wc_statuses', 20);
+function ecolitio_tdp_add_shipped_to_wc_statuses($order_statuses)
+{
+    $updated = array();
+    $added   = false;
+    foreach ($order_statuses as $key => $label) {
+        $updated[$key] = $label;
+        if ($key === 'wc-processing') {
+            $updated['wc-shipped'] = 'Enviado';
+            $added                 = true;
+        }
+    }
+    if (!$added) {
+        $updated['wc-shipped'] = 'Enviado';
+    }
+    return $updated;
+}
+
+add_filter('woocommerce_order_is_paid_statuses', 'ecolitio_tdp_include_shipped_paid_status');
+function ecolitio_tdp_include_shipped_paid_status($statuses)
+{
+    if (!in_array('shipped', $statuses, true)) {
+        $statuses[] = 'shipped';
+    }
+    return $statuses;
+}
+
+add_filter('woocommerce_reports_order_statuses', 'ecolitio_tdp_include_shipped_reports_status');
+function ecolitio_tdp_include_shipped_reports_status($statuses)
+{
+    if (is_array($statuses) && !in_array('shipped', $statuses, true)) {
+        $statuses[] = 'shipped';
+    }
+    return $statuses;
+}
+
+add_action('admin_head', 'ecolitio_tdp_shipped_status_admin_css');
+function ecolitio_tdp_shipped_status_admin_css()
+{
+    ?>
+    <style>
+        .order-status.status-shipped {
+            background: #dbeafe !important;
+            color: #1d4ed8 !important;
+            font-weight: 600;
+        }
+    </style>
+    <?php
+}
+
+/**
+ * Retrieve normalized shipping/tracking object for a WC_Order, or null if not yet populated.
+ *
+ * @param WC_Order $order Order instance.
+ * @return array<string, string>|null
+ */
+function ecolitio_tdp_get_order_shipping_data($order)
+{
+    if (!is_a($order, 'WC_Order')) {
+        return null;
+    }
+    $carrier  = trim((string) $order->get_meta('_tdp_shipping_carrier', true));
+    $tracking = trim((string) $order->get_meta('_tdp_shipping_tracking', true));
+    $url      = trim((string) $order->get_meta('_tdp_shipping_url', true));
+    $date_iso = trim((string) $order->get_meta('_tdp_shipping_date', true));
+
+    if ($carrier === '' && $tracking === '' && $url === '' && $date_iso === '') {
+        return null;
+    }
+
+    return array(
+        'transportista'      => $carrier,
+        'numero_seguimiento' => $tracking,
+        'url_seguimiento'    => $url,
+        'fecha_salida'       => $date_iso,
+    );
+}
+
+/**
+ * Retrieve outbound webhook settings for Taller del Patinete.
+ *
+ * @return array{enabled: bool, url: string, secret: string}
+ */
+function ecolitio_tdp_get_webhook_config()
+{
+    $cfg = get_option(ECOLITIO_TDP_WEBHOOK_OPTION, array());
+    if (!is_array($cfg)) {
+        $cfg = array();
+    }
+    return array(
+        'enabled' => !empty($cfg['enabled']),
+        'url'     => isset($cfg['url']) ? trim((string) $cfg['url']) : '',
+        'secret'  => isset($cfg['secret']) ? trim((string) $cfg['secret']) : '',
+    );
+}
+
+/**
+ * Retry delays in seconds when webhook endpoint does not respond with HTTP 2xx:
+ * 2 min, 5 min, 15 min, 60 min.
+ *
+ * @return array<int, int>
+ */
+function ecolitio_tdp_get_webhook_retry_delays()
+{
+    return array(120, 300, 900, 3600);
+}
+
+/**
+ * Build the exact webhook JSON payload agreed with Taller del Patinete.
+ *
+ * @param WC_Order $order  Order instance.
+ * @param string   $evento "estado" | "envio".
+ * @return array<string, mixed>
+ */
+function ecolitio_tdp_build_webhook_payload($order, $evento = 'estado')
+{
+    $status_slug = $order->get_status();
+    return array(
+        'evento'             => ($evento === 'envio') ? 'envio' : 'estado',
+        'referencia_externa' => (string) $order->get_meta('_tdp_external_ref', true),
+        'ecolitio_order_id'  => $order->get_id(),
+        'estado_codigo'      => $status_slug,
+        'estado_etiqueta'    => ecolitio_tdp_get_status_label($status_slug),
+        'envio'              => ecolitio_tdp_get_order_shipping_data($order),
+        'fecha'              => wp_date('c'),
+    );
+}
+
+/**
+ * Append a delivery entry to the webhook log option (keeps latest 30 entries).
+ *
+ * @param array<string, mixed> $entry Log entry.
+ */
+function ecolitio_tdp_append_webhook_log($entry)
+{
+    $logs = get_option(ECOLITIO_TDP_WEBHOOK_LOGS_OPTION, array());
+    if (!is_array($logs)) {
+        $logs = array();
+    }
+    array_unshift($logs, $entry);
+    if (count($logs) > 30) {
+        $logs = array_slice($logs, 0, 30);
+    }
+    update_option(ECOLITIO_TDP_WEBHOOK_LOGS_OPTION, $logs, false);
+}
+
+/**
+ * Dispatch a signed webhook POST to Taller del Patinete, scheduling retries (2, 5, 15, 60m) on non-2xx.
+ *
+ * @param int                       $order_id Order ID.
+ * @param string                    $evento   "estado" | "envio".
+ * @param int                       $attempt  0-based attempt counter.
+ * @param array<string, mixed>|null $payload  Optional pre-built payload (preserved across retries).
+ * @param array<string, mixed>|null $override Optional override config (`url`, `secret`) for testing.
+ * @return array<string, mixed>
+ */
+function ecolitio_tdp_dispatch_webhook($order_id, $evento = 'estado', $attempt = 0, $payload = null, $override = null)
+{
+    $order = wc_get_order((int) $order_id);
+    if (!$order || !is_a($order, 'WC_Order')) {
+        return array('ok' => false, 'skipped' => true, 'reason' => 'order_not_found');
+    }
+
+    if ($override === null) {
+        if ($order->get_meta('_tdp_api_order', true) !== '1') {
+            return array('ok' => false, 'skipped' => true, 'reason' => 'not_tdp_api_order');
+        }
+        if ($order->get_meta('_tdp_silent_test', true) === '1') {
+            return array('ok' => false, 'skipped' => true, 'reason' => 'silent_test_order');
+        }
+    }
+
+    $cfg    = is_array($override) ? $override : ecolitio_tdp_get_webhook_config();
+    $url    = isset($cfg['url']) ? trim((string) $cfg['url']) : '';
+    $secret = isset($cfg['secret']) ? trim((string) $cfg['secret']) : '';
+
+    if ($override === null && (empty($cfg['enabled']) || $url === '')) {
+        return array('ok' => false, 'skipped' => true, 'reason' => 'webhook_disabled');
+    }
+    if ($url === '') {
+        return array('ok' => false, 'skipped' => true, 'reason' => 'empty_url');
+    }
+
+    if (!is_array($payload) || empty($payload)) {
+        $payload = ecolitio_tdp_build_webhook_payload($order, $evento);
+    }
+
+    $raw_body  = wp_json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $signature = 'sha256=' . hash_hmac('sha256', (string) $raw_body, $secret);
+
+    $response = wp_remote_post($url, array(
+        'timeout'     => 10,
+        'redirection' => 2,
+        'blocking'    => true,
+        'headers'     => array(
+            'Content-Type'     => 'application/json; charset=utf-8',
+            'X-EcoLitio-Firma' => $signature,
+            'User-Agent'       => 'EcoLitio-B2B-Webhook/1.5',
+        ),
+        'body'        => $raw_body,
+    ));
+
+    $http_code = 0;
+    $err_msg   = '';
+    $resp_body = '';
+
+    if (is_wp_error($response)) {
+        $err_msg = $response->get_error_message();
+    } else {
+        $http_code = (int) wp_remote_retrieve_response_code($response);
+        $resp_body = substr(trim((string) wp_remote_retrieve_body($response)), 0, 240);
+        if ($http_code < 200 || $http_code >= 300) {
+            $err_msg = sprintf('HTTP %d %s', $http_code, $resp_body);
+        }
+    }
+
+    $ok            = ($http_code >= 200 && $http_code < 300 && $err_msg === '');
+    $delays        = ecolitio_tdp_get_webhook_retry_delays();
+    $next_retry_in = 0;
+
+    if (!$ok && $override === null) {
+        if ($attempt < count($delays)) {
+            $delay         = (int) $delays[$attempt];
+            $next_retry_in = $delay;
+            $next_attempt  = $attempt + 1;
+            if (function_exists('as_schedule_single_action')) {
+                as_schedule_single_action(
+                    time() + $delay,
+                    ECOLITIO_TDP_WEBHOOK_RETRY_HOOK,
+                    array((int) $order_id, (string) $evento, $next_attempt, $payload),
+                    'ecolitio-tdp-webhooks'
+                );
+            } else {
+                wp_schedule_single_event(
+                    time() + $delay,
+                    ECOLITIO_TDP_WEBHOOK_RETRY_HOOK,
+                    array((int) $order_id, (string) $evento, $next_attempt, $payload)
+                );
+            }
+        } else {
+            $order->add_order_note(
+                sprintf(
+                    'Aviso webhook Taller del Patinete (%s) falló tras %d intentos. Último error: %s',
+                    $evento,
+                    $attempt + 1,
+                    $err_msg ?: 'Sin respuesta 2xx'
+                ),
+                0,
+                false
+            );
+        }
+    }
+
+    if ($override === null) {
+        ecolitio_tdp_append_webhook_log(array(
+            'time'       => current_time('mysql'),
+            'order_id'   => (int) $order_id,
+            'ref'        => (string) ($payload['referencia_externa'] ?? ''),
+            'evento'     => (string) $evento,
+            'estado'     => (string) ($payload['estado_codigo'] ?? ''),
+            'attempt'    => $attempt + 1,
+            'http_code'  => $http_code,
+            'ok'         => $ok,
+            'next_retry' => $next_retry_in > 0 ? sprintf('+%d min', (int) ($next_retry_in / 60)) : '',
+            'error'      => $err_msg,
+        ));
+    }
+
+    return array(
+        'ok'           => $ok,
+        'http_code'    => $http_code,
+        'attempt'      => $attempt + 1,
+        'next_retry_s' => $next_retry_in,
+        'error'        => $err_msg,
+        'signature'    => $signature,
+        'payload'      => $payload,
+    );
+}
+
+add_action(ECOLITIO_TDP_WEBHOOK_RETRY_HOOK, 'ecolitio_tdp_handle_scheduled_webhook_retry', 10, 4);
+function ecolitio_tdp_handle_scheduled_webhook_retry($order_id, $evento, $attempt, $payload = null)
+{
+    ecolitio_tdp_dispatch_webhook((int) $order_id, (string) $evento, (int) $attempt, is_array($payload) ? $payload : null);
+}
+
+/**
+ * Trigger outbound webhook whenever a Taller del Patinete API order changes status.
+ */
+add_action('woocommerce_order_status_changed', 'ecolitio_tdp_on_order_status_changed', 25, 4);
+function ecolitio_tdp_on_order_status_changed($order_id, $old_status, $new_status, $order = null)
+{
+    if (!empty($GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order_id])) {
+        return;
+    }
+    if ($old_status === $new_status) {
+        return;
+    }
+    if (!$order || !is_a($order, 'WC_Order')) {
+        $order = wc_get_order((int) $order_id);
+    }
+    if (!$order || $order->get_meta('_tdp_api_order', true) !== '1') {
+        return;
+    }
+    // If the tracking metabox is also being submitted in this same admin POST with new tracking data,
+    // let the metabox save hook fire the combined 'envio' webhook once so we don't send duplicates.
+    if (
+        is_admin()
+        && !empty($_POST['_eco_tdp_ship_nonce'])
+        && !empty($_POST['tdp_shipping_tracking'])
+    ) {
+        return;
+    }
+
+    ecolitio_tdp_dispatch_webhook((int) $order_id, 'estado', 0);
+}
+
+/**
+ * Register Shipping / Tracking Metabox on WooCommerce Orders (supports both HPOS and Legacy CPT).
+ */
+add_action('add_meta_boxes', 'ecolitio_tdp_register_shipping_metabox', 30);
+function ecolitio_tdp_register_shipping_metabox()
+{
+    $screens = array('shop_order');
+    if (function_exists('wc_get_page_screen_id')) {
+        $hpos_screen = wc_get_page_screen_id('shop-order');
+        if ($hpos_screen && !in_array($hpos_screen, $screens, true)) {
+            $screens[] = $hpos_screen;
+        }
+    }
+    foreach ($screens as $screen) {
+        add_meta_box(
+            'ecolitio_tdp_shipping_tracking_box',
+            'Envío y Seguimiento · API Taller del Patinete',
+            'ecolitio_tdp_render_shipping_metabox',
+            $screen,
+            'side',
+            'high'
+        );
+    }
+}
+
+/**
+ * Render the Shipping / Tracking Metabox inside a WooCommerce Order.
+ *
+ * @param WP_Post|WC_Order $post_or_order Current order or post object.
+ */
+function ecolitio_tdp_render_shipping_metabox($post_or_order)
+{
+    $order = is_a($post_or_order, 'WC_Order')
+        ? $post_or_order
+        : (is_object($post_or_order) && !empty($post_or_order->ID) ? wc_get_order((int) $post_or_order->ID) : null);
+
+    if (!$order || !is_a($order, 'WC_Order')) {
+        echo '<p>Pedido no disponible.</p>';
+        return;
+    }
+
+    $is_tdp   = ($order->get_meta('_tdp_api_order', true) === '1');
+    $ext_ref  = (string) $order->get_meta('_tdp_external_ref', true);
+    $carrier  = (string) $order->get_meta('_tdp_shipping_carrier', true);
+    $tracking = (string) $order->get_meta('_tdp_shipping_tracking', true);
+    $url      = (string) $order->get_meta('_tdp_shipping_url', true);
+    $date_iso = (string) $order->get_meta('_tdp_shipping_date', true);
+
+    $date_local = '';
+    if ($date_iso !== '') {
+        $ts = strtotime($date_iso);
+        if ($ts) {
+            $date_local = wp_date('Y-m-d\TH:i', $ts);
+        }
+    }
+
+    wp_nonce_field('ecolitio_tdp_save_shipping_meta', '_eco_tdp_ship_nonce');
+    ?>
+    <?php if ($is_tdp) : ?>
+        <p style="margin:0 0 10px;padding:6px 8px;background:#f0fdf4;border-left:3px solid #16a34a;font-size:12px;">
+            <strong>Pedido API Taller del Patinete</strong><?php echo $ext_ref ? '<br>Ref.: <code>' . esc_html($ext_ref) . '</code>' : ''; ?>
+        </p>
+    <?php endif; ?>
+    <p style="margin:0 0 8px;">
+        <label for="tdp_shipping_carrier"><strong>Transportista</strong></label><br>
+        <input type="text" id="tdp_shipping_carrier" name="tdp_shipping_carrier" list="tdp-carrier-list" value="<?php echo esc_attr($carrier); ?>" style="width:100%;" placeholder="Ej. CTT Express">
+        <datalist id="tdp-carrier-list">
+            <option value="CTT Express"></option>
+            <option value="Correos Express"></option>
+            <option value="MRW"></option>
+            <option value="GLS"></option>
+            <option value="SEUR"></option>
+            <option value="Nacex"></option>
+            <option value="UPS"></option>
+            <option value="DHL"></option>
+        </datalist>
+    </p>
+    <p style="margin:0 0 8px;">
+        <label for="tdp_shipping_tracking"><strong>Número de seguimiento</strong></label><br>
+        <input type="text" id="tdp_shipping_tracking" name="tdp_shipping_tracking" value="<?php echo esc_attr($tracking); ?>" style="width:100%;" placeholder="Ej. 008291038492">
+    </p>
+    <p style="margin:0 0 8px;">
+        <label for="tdp_shipping_url"><strong>URL de seguimiento</strong></label><br>
+        <input type="url" id="tdp_shipping_url" name="tdp_shipping_url" value="<?php echo esc_attr($url); ?>" style="width:100%;" placeholder="https://www.cttexpress.com/...">
+    </p>
+    <p style="margin:0 0 10px;">
+        <label for="tdp_shipping_date"><strong>Fecha de salida</strong></label><br>
+        <input type="datetime-local" id="tdp_shipping_date" name="tdp_shipping_date" value="<?php echo esc_attr($date_local); ?>" style="width:100%;">
+        <span style="font-size:11px;color:#646970;">Si se deja vacío al guardar el seguimiento, se usa la hora actual.</span>
+    </p>
+    <?php if (in_array($order->get_status(), array('on-hold', 'processing', 'pending'), true)) : ?>
+        <p style="margin:0 0 6px;">
+            <label>
+                <input type="checkbox" name="tdp_mark_as_shipped" value="1" <?php checked($tracking === ''); ?>>
+                Marcar como <strong>Enviado</strong> al guardar seguimiento
+            </label>
+        </p>
+    <?php endif; ?>
+    <?php if ($is_tdp) : ?>
+        <p style="margin:6px 0 0;font-size:11.5px;color:#50575e;">
+            Al guardar, EcoLitio enviará el aviso automático (webhook) a Taller del Patinete.
+        </p>
+    <?php endif; ?>
+    <?php
+}
+
+/**
+ * Save Shipping / Tracking Metabox fields & dispatch `envio` webhook if changed.
+ */
+add_action('woocommerce_process_shop_order_meta', 'ecolitio_tdp_save_shipping_metabox', 60, 2);
+function ecolitio_tdp_save_shipping_metabox($order_id, $order_or_post = null)
+{
+    if (empty($_POST['_eco_tdp_ship_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_eco_tdp_ship_nonce'])), 'ecolitio_tdp_save_shipping_meta')) {
+        return;
+    }
+    if (!current_user_can('edit_shop_orders') && !current_user_can('manage_woocommerce')) {
+        return;
+    }
+
+    $order = is_a($order_or_post, 'WC_Order') ? $order_or_post : wc_get_order((int) $order_id);
+    if (!$order || !is_a($order, 'WC_Order')) {
+        return;
+    }
+
+    $old_carrier  = (string) $order->get_meta('_tdp_shipping_carrier', true);
+    $old_tracking = (string) $order->get_meta('_tdp_shipping_tracking', true);
+    $old_url      = (string) $order->get_meta('_tdp_shipping_url', true);
+    $old_date     = (string) $order->get_meta('_tdp_shipping_date', true);
+
+    $carrier  = isset($_POST['tdp_shipping_carrier']) ? sanitize_text_field(wp_unslash($_POST['tdp_shipping_carrier'])) : '';
+    $tracking = isset($_POST['tdp_shipping_tracking']) ? sanitize_text_field(wp_unslash($_POST['tdp_shipping_tracking'])) : '';
+    $url      = isset($_POST['tdp_shipping_url']) ? esc_url_raw(wp_unslash($_POST['tdp_shipping_url'])) : '';
+    $raw_date = isset($_POST['tdp_shipping_date']) ? sanitize_text_field(wp_unslash($_POST['tdp_shipping_date'])) : '';
+
+    $date_iso = '';
+    if ($raw_date !== '') {
+        try {
+            $dt       = new DateTimeImmutable($raw_date, wp_timezone());
+            $date_iso = $dt->format('c');
+        } catch (Exception $e) {
+            $date_iso = wp_date('c');
+        }
+    } elseif ($tracking !== '' || $carrier !== '') {
+        $date_iso = $old_date !== '' ? $old_date : wp_date('c');
+    }
+
+    $changed = ($carrier !== $old_carrier || $tracking !== $old_tracking || $url !== $old_url || $date_iso !== $old_date);
+    if (!$changed) {
+        return;
+    }
+
+    $order->update_meta_data('_tdp_shipping_carrier', $carrier);
+    $order->update_meta_data('_tdp_shipping_tracking', $tracking);
+    $order->update_meta_data('_tdp_shipping_url', $url);
+    $order->update_meta_data('_tdp_shipping_date', $date_iso);
+
+    $should_mark_shipped = !empty($_POST['tdp_mark_as_shipped']) && $tracking !== '' && $order->get_status() !== 'shipped';
+    if ($should_mark_shipped) {
+        $GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()] = true;
+        $order->set_status('shipped', sprintf('Seguimiento añadido (%s · %s).', $carrier ?: 'Transportista', $tracking));
+    }
+
+    $order->save();
+
+    if ($should_mark_shipped) {
+        unset($GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()]);
+    }
+
+    if ($order->get_meta('_tdp_api_order', true) === '1' && ($tracking !== '' || $carrier !== '')) {
+        $fresh_order = wc_get_order($order->get_id()) ?: $order;
+        ecolitio_tdp_dispatch_webhook($fresh_order->get_id(), 'envio', 0);
+    }
+}
+
+// =============================================================================
+// 4B. SERIALIZE ORDER FOR API RESPONSES
 // =============================================================================
 
 /**
@@ -735,15 +1274,6 @@ function ecolitio_tdp_resolve_product_and_price($spec)
 function ecolitio_tdp_serialize_order($order, $idempotent_hit = false)
 {
     $status_slug = $order->get_status();
-    $status_map  = array(
-        'pending'    => 'Pendiente',
-        'processing' => 'En fabricación (Procesando)',
-        'on-hold'    => 'En espera',
-        'completed'  => 'Completado / Listo',
-        'cancelled'  => 'Cancelado',
-        'refunded'   => 'Reembolsado',
-        'failed'     => 'Fallido',
-    );
 
     $items_out = array();
     foreach ($order->get_items() as $item_id => $item) {
@@ -778,8 +1308,9 @@ function ecolitio_tdp_serialize_order($order, $idempotent_hit = false)
         'referencia_externa' => (string) $order->get_meta('_tdp_external_ref', true),
         'trabajador'         => (string) $order->get_meta('_tdp_worker_name', true),
         'estado_codigo'      => $status_slug,
-        'estado_etiqueta'    => $status_map[$status_slug] ?? ucfirst($status_slug),
+        'estado_etiqueta'    => ecolitio_tdp_get_status_label($status_slug),
         'idempotent_replay'  => $idempotent_hit,
+        'envio'              => ecolitio_tdp_get_order_shipping_data($order),
         'moneda'             => $order->get_currency(),
         'importes'           => array(
             'subtotal_sin_iva' => round((float) $order->get_subtotal(), 2),
@@ -815,11 +1346,18 @@ function ecolitio_tdp_support_cpt_external_ref_query($query, $query_vars)
  * @param string $external_ref External order reference from Taller del Patinete.
  * @return WC_Order|null
  */
-function ecolitio_tdp_find_order_by_external_ref($external_ref)
+function ecolitio_tdp_find_order_by_external_ref($external_ref, $include_cancelled = false)
 {
     $clean_ref = trim((string) $external_ref);
     if ($clean_ref === '' || !function_exists('wc_get_orders')) {
         return null;
+    }
+
+    $statuses = array('wc-pending', 'wc-on-hold', 'wc-processing', 'wc-shipped', 'wc-completed');
+    if ($include_cancelled) {
+        $statuses[] = 'wc-cancelled';
+        $statuses[] = 'wc-refunded';
+        $statuses[] = 'wc-failed';
     }
 
     $candidates = wc_get_orders(array(
@@ -834,7 +1372,7 @@ function ecolitio_tdp_find_order_by_external_ref($external_ref)
                 'compare' => '=',
             ),
         ),
-        'status'            => array('wc-pending', 'wc-processing', 'wc-on-hold', 'wc-completed'),
+        'status'            => $statuses,
     ));
 
     foreach ($candidates as $cand) {
@@ -873,9 +1411,16 @@ function ecolitio_tdp_register_rest_routes()
     ));
 
     register_rest_route(ECOLITIO_TDP_API_NAMESPACE, '/pedidos-bateria/(?P<ref>[a-zA-Z0-9_.-]+)', array(
-        'methods'             => WP_REST_Server::READABLE,
-        'callback'            => 'ecolitio_tdp_rest_get_single_battery_order',
-        'permission_callback' => 'ecolitio_tdp_permission_check',
+        array(
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => 'ecolitio_tdp_rest_get_single_battery_order',
+            'permission_callback' => 'ecolitio_tdp_permission_check',
+        ),
+        array(
+            'methods'             => WP_REST_Server::DELETABLE,
+            'callback'            => 'ecolitio_tdp_rest_cancel_battery_order',
+            'permission_callback' => 'ecolitio_tdp_permission_check',
+        ),
     ));
 }
 
@@ -1171,15 +1716,20 @@ function ecolitio_tdp_rest_create_battery_order($request)
     $full_note = implode("\n", $header_lines) . "\n\n" . implode("\n\n", $note_blocks);
     $order->add_order_note($full_note, 0, false);
 
-    // Move to 'processing' ("En fabricación / Procesando") — triggers WC New Order notification automatically unless suppressed
+    // Move to 'on-hold' ("En espera") so Taller del Patinete can still cancel via DELETE before manufacturing starts
     $suppress_emails = !empty($payload['_test_silent']);
     if ($suppress_emails) {
+        $order->update_meta_data('_tdp_silent_test', '1');
         add_filter('woocommerce_email_enabled_new_order', '__return_false', 999);
+        add_filter('woocommerce_email_enabled_customer_on_hold_order', '__return_false', 999);
         add_filter('woocommerce_email_enabled_customer_processing_order', '__return_false', 999);
     }
 
-    $order->set_status('processing', 'Orden de fabricación registrada desde API Taller del Patinete.');
+    // Suppress outbound webhook on initial POST creation (they already receive the 201 response directly)
+    $GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()] = true;
+    $order->set_status('on-hold', 'Orden de fabricación registrada desde API Taller del Patinete (En espera).');
     $order->save();
+    unset($GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()]);
 
     if (!$suppress_emails && function_exists('WC')) {
         $mailer = WC()->mailer();
@@ -1211,9 +1761,10 @@ function ecolitio_tdp_rest_list_battery_orders($request)
     $active_key  = $GLOBALS['ecolitio_tdp_active_key'] ?? array();
     $b2b_user_id = ecolitio_tdp_resolve_b2b_user_id((int) ($active_key['user_id'] ?? 0));
 
-    $per_page = max(1, min(50, (int) ($request->get_param('per_page') ?: 20)));
+    $per_page = max(1, min(100, (int) ($request->get_param('per_page') ?: 20)));
     $page     = max(1, (int) ($request->get_param('page') ?: 1));
-    $status   = sanitize_text_field((string) ($request->get_param('status') ?: ''));
+    $status   = sanitize_text_field((string) ($request->get_param('estado') ?: ($request->get_param('status') ?: '')));
+    $since    = sanitize_text_field((string) ($request->get_param('actualizado_desde') ?: ''));
 
     $query_args = array(
         'limit'    => $per_page,
@@ -1225,7 +1776,15 @@ function ecolitio_tdp_rest_list_battery_orders($request)
     );
 
     if ($status !== '') {
-        $query_args['status'] = $status;
+        $status_parts = array_filter(array_map('trim', explode(',', $status)));
+        $query_args['status'] = count($status_parts) > 1 ? $status_parts : $status_parts[0];
+    }
+
+    if ($since !== '') {
+        $since_ts = strtotime($since);
+        if ($since_ts) {
+            $query_args['date_modified'] = '>=' . $since_ts;
+        }
     }
 
     $results = wc_get_orders($query_args);
@@ -1239,13 +1798,39 @@ function ecolitio_tdp_rest_list_battery_orders($request)
     }
 
     return new WP_REST_Response(array(
-        'success'     => true,
-        'pagina'      => $page,
-        'por_pagina'  => $per_page,
-        'total'       => isset($results->total) ? (int) $results->total : count($serialized),
-        'total_paginas'=> isset($results->max_num_pages) ? (int) $results->max_num_pages : 1,
-        'pedidos'     => $serialized,
+        'success'       => true,
+        'pagina'        => $page,
+        'por_pagina'    => $per_page,
+        'max_per_page'  => 100,
+        'total'         => isset($results->total) ? (int) $results->total : count($serialized),
+        'total_paginas' => isset($results->max_num_pages) ? (int) $results->max_num_pages : 1,
+        'pedidos'       => $serialized,
     ), 200);
+}
+
+/**
+ * Helper: Resolve a single Taller del Patinete order by numeric ID or external reference.
+ *
+ * @param string $ref         Numeric EcoLitio order ID or external reference.
+ * @param int    $b2b_user_id Primary B2B customer ID.
+ * @return WC_Order|null
+ */
+function ecolitio_tdp_resolve_owned_order($ref, $b2b_user_id)
+{
+    $found_order = null;
+    if (ctype_digit($ref)) {
+        $candidate = wc_get_order((int) $ref);
+        if (
+            $candidate
+            && ((int) $candidate->get_customer_id() === $b2b_user_id || $candidate->get_meta('_tdp_api_order') === '1')
+        ) {
+            $found_order = $candidate;
+        }
+    }
+    if (!$found_order) {
+        $found_order = ecolitio_tdp_find_order_by_external_ref($ref, true);
+    }
+    return $found_order;
 }
 
 /**
@@ -1260,23 +1845,7 @@ function ecolitio_tdp_rest_get_single_battery_order($request)
     $active_key  = $GLOBALS['ecolitio_tdp_active_key'] ?? array();
     $b2b_user_id = ecolitio_tdp_resolve_b2b_user_id((int) ($active_key['user_id'] ?? 0));
 
-    $found_order = null;
-
-    // 1. Try numeric EcoLitio Order ID first (strictly verifying ownership by Taller del Patinete)
-    if (ctype_digit($ref)) {
-        $candidate = wc_get_order((int) $ref);
-        if (
-            $candidate
-            && ((int) $candidate->get_customer_id() === $b2b_user_id || $candidate->get_meta('_tdp_api_order') === '1')
-        ) {
-            $found_order = $candidate;
-        }
-    }
-
-    // 2. Fallback: lookup by external_order_id (`_tdp_external_ref`)
-    if (!$found_order) {
-        $found_order = ecolitio_tdp_find_order_by_external_ref($ref);
-    }
+    $found_order = ecolitio_tdp_resolve_owned_order($ref, $b2b_user_id);
 
     if (!$found_order) {
         return new WP_Error(
@@ -1289,6 +1858,85 @@ function ecolitio_tdp_rest_get_single_battery_order($request)
     return new WP_REST_Response(array(
         'success' => true,
         'pedido'  => ecolitio_tdp_serialize_order($found_order, false),
+    ), 200);
+}
+
+/**
+ * DELETE /pedidos-bateria/{ref}: Cancel an order while it is still "En espera" (`on-hold` / `pending`).
+ * Returns HTTP 200 with `estado_codigo: "cancelled"` on success, or HTTP 409 Conflict if already in manufacturing/shipped/completed.
+ *
+ * @param WP_REST_Request $request Incoming REST request.
+ * @return WP_REST_Response|WP_Error
+ */
+function ecolitio_tdp_rest_cancel_battery_order($request)
+{
+    $ref         = sanitize_text_field((string) $request->get_param('ref'));
+    $active_key  = $GLOBALS['ecolitio_tdp_active_key'] ?? array();
+    $b2b_user_id = ecolitio_tdp_resolve_b2b_user_id((int) ($active_key['user_id'] ?? 0));
+
+    $order = ecolitio_tdp_resolve_owned_order($ref, $b2b_user_id);
+    if (!$order) {
+        return new WP_Error(
+            'order_not_found',
+            sprintf('No se encontró ningún pedido de Taller del Patinete con identificador o referencia "%s".', $ref),
+            array('status' => 404)
+        );
+    }
+
+    $current_status = $order->get_status();
+    $current_label  = ecolitio_tdp_get_status_label($current_status);
+
+    if ($current_status === 'cancelled') {
+        return new WP_REST_Response(array(
+            'success'         => true,
+            'message'         => 'El pedido ya se encontraba anulado.',
+            'estado_codigo'   => 'cancelled',
+            'estado_etiqueta' => 'Anulado',
+            'pedido'          => ecolitio_tdp_serialize_order($order, false),
+        ), 200);
+    }
+
+    // Only cancellable while waiting to enter production ("on-hold" or "pending")
+    if (!in_array($current_status, array('on-hold', 'pending'), true)) {
+        $reason_map = array(
+            'processing' => 'No se puede anular el pedido porque ya está en fabricación.',
+            'shipped'    => 'No se puede anular el pedido porque ya ha sido enviado.',
+            'completed'  => 'No se puede anular el pedido porque ya está completado.',
+            'refunded'   => 'No se puede anular el pedido porque ya fue reembolsado.',
+            'failed'     => 'El pedido ya se encuentra en estado fallido.',
+        );
+        $msg = $reason_map[$current_status] ?? sprintf('No se puede anular el pedido en su estado actual (%s).', $current_label);
+
+        return new WP_Error(
+            'order_cannot_be_cancelled',
+            $msg,
+            array(
+                'status'          => 409,
+                'motivo'          => $msg,
+                'estado_codigo'   => $current_status,
+                'estado_etiqueta' => $current_label,
+            )
+        );
+    }
+
+    $payload = ecolitio_tdp_parse_universal_payload($request);
+    $motivo  = sanitize_textarea_field((string) ecolitio_tdp_pick($payload, array('motivo', 'reason', 'notas'), (string) $request->get_param('motivo')));
+    $note    = 'Pedido anulado vía API por Taller del Patinete.' . ($motivo !== '' ? ' Motivo: ' . $motivo : '');
+
+    // Suppress echo webhook when Taller del Patinete themselves initiated the cancellation via DELETE
+    $GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()] = true;
+    $order->set_status('cancelled', $note);
+    $order->save();
+    unset($GLOBALS['ecolitio_tdp_suppress_status_webhook'][$order->get_id()]);
+
+    $fresh = wc_get_order($order->get_id()) ?: $order;
+
+    return new WP_REST_Response(array(
+        'success'         => true,
+        'message'         => 'Pedido anulado correctamente.',
+        'estado_codigo'   => 'cancelled',
+        'estado_etiqueta' => 'Anulado',
+        'pedido'          => ecolitio_tdp_serialize_order($fresh, false),
     ), 200);
 }
 
@@ -1348,6 +1996,19 @@ function ecolitio_tdp_handle_admin_actions()
             return $rec['id'] !== $target_id;
         }));
         update_option(ECOLITIO_TDP_KEYS_OPTION, $keys, false);
+    } elseif ($action === 'save_webhook') {
+        $wh_enabled = !empty($_POST['webhook_enabled']);
+        $wh_url     = isset($_POST['webhook_url']) ? esc_url_raw(trim(wp_unslash($_POST['webhook_url']))) : '';
+        $wh_secret  = isset($_POST['webhook_secret']) ? trim(sanitize_text_field(wp_unslash($_POST['webhook_secret']))) : '';
+        update_option(ECOLITIO_TDP_WEBHOOK_OPTION, array(
+            'enabled' => $wh_enabled,
+            'url'     => $wh_url,
+            'secret'  => $wh_secret,
+        ), false);
+        set_transient('ecolitio_tdp_flash_msg_' . get_current_user_id(), 'Configuración de webhook guardada correctamente.', 60);
+    } elseif ($action === 'clear_webhook_logs') {
+        delete_option(ECOLITIO_TDP_WEBHOOK_LOGS_OPTION);
+        set_transient('ecolitio_tdp_flash_msg_' . get_current_user_id(), 'Registro de webhooks limpiado.', 60);
     }
 
     wp_safe_redirect(admin_url('admin.php?page=ecolitio-api-taller-patinete'));
@@ -1364,9 +2025,18 @@ function ecolitio_tdp_render_admin_page()
     }
 
     $keys      = ecolitio_tdp_get_api_keys();
+    $wh_cfg    = ecolitio_tdp_get_webhook_config();
+    $wh_logs   = get_option(ECOLITIO_TDP_WEBHOOK_LOGS_OPTION, array());
+    if (!is_array($wh_logs)) {
+        $wh_logs = array();
+    }
     $flash_key = get_transient('ecolitio_tdp_flash_key_' . get_current_user_id());
     if ($flash_key) {
         delete_transient('ecolitio_tdp_flash_key_' . get_current_user_id());
+    }
+    $flash_msg = get_transient('ecolitio_tdp_flash_msg_' . get_current_user_id());
+    if ($flash_msg) {
+        delete_transient('ecolitio_tdp_flash_msg_' . get_current_user_id());
     }
 
     $base_api = esc_url(rest_url(ECOLITIO_TDP_API_NAMESPACE));
@@ -1380,8 +2050,12 @@ function ecolitio_tdp_render_admin_page()
     <div class="wrap">
         <h1>API B2B · Taller del Patinete</h1>
         <p style="max-width:860px;font-size:14px;color:#3c434a;">
-            Conexión directa para recibir órdenes de fabricación de baterías desde <strong>Taller del Patinete</strong> o las herramientas de sus trabajadores (compatible con <code>JSON</code>, <code>x-www-form-urlencoded</code>, <code>multipart/form-data</code> y <code>XML</code>). Los pedidos entran automáticamente en <strong>WooCommerce → Pedidos</strong> asociados a Taller del Patinete.
+            Conexión bidireccional con <strong>Taller del Patinete</strong>: recepción de órdenes de fabricación (<code>JSON</code>, <code>x-www-form-urlencoded</code>, <code>multipart/form-data</code> y <code>XML</code>), estado <strong>Enviado</strong> (<code>shipped</code>) con seguimiento de transportista, anulación <code>DELETE</code> mientras esté <em>En espera</em> y notificaciones automáticas por <strong>Webhook firmado</strong> (<code>X-EcoLitio-Firma</code>).
         </p>
+
+        <?php if (!empty($flash_msg)) : ?>
+            <div class="notice notice-success eco-tdp-own-notice is-dismissible"><p><?php echo esc_html($flash_msg); ?></p></div>
+        <?php endif; ?>
 
         <?php if (!empty($flash_key['plain_key'])) : ?>
             <div class="notice notice-success eco-tdp-own-notice" style="padding:16px 20px;border-left-width:4px;">
@@ -1462,12 +2136,90 @@ function ecolitio_tdp_render_admin_page()
             </div>
         </div>
 
+        <div style="display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.35fr);gap:24px;margin-top:24px;align-items:start;">
+            <div style="background:#fff;border:1px solid #c3c4c7;border-radius:6px;padding:20px;">
+                <h2 style="margin-top:0;">Webhook automático (EcoLitio &rarr; Taller del Patinete)</h2>
+                <p style="color:#50575e;font-size:13px;">
+                    Envía un <code>POST</code> JSON firmado con cabecera <code>X-EcoLitio-Firma: sha256=...</code> al cambiar el estado o añadir datos de envío. Si el destino no devuelve <code>2xx</code>, reintenta a los <strong>2, 5, 15 y 60 minutos</strong>.
+                </p>
+                <form method="post">
+                    <?php wp_nonce_field('ecolitio_tdp_admin_nonce', '_eco_tdp_nonce'); ?>
+                    <input type="hidden" name="ecolitio_tdp_action" value="save_webhook">
+                    <p>
+                        <label>
+                            <input type="checkbox" name="webhook_enabled" value="1" <?php checked(!empty($wh_cfg['enabled'])); ?>>
+                            <strong>Activar avisos automáticos por webhook</strong>
+                        </label>
+                    </p>
+                    <p>
+                        <label for="eco-tdp-wh-url"><strong>Endpoint del Webhook (URL)</strong></label><br>
+                        <input type="url" id="eco-tdp-wh-url" name="webhook_url" value="<?php echo esc_attr($wh_cfg['url']); ?>" style="width:100%;margin-top:4px;" placeholder="https://tallerdelpatinete.es/wp-json/tdp-baterias/v1/ecolitio">
+                    </p>
+                    <p>
+                        <label for="eco-tdp-wh-secret"><strong>Secreto compartido (HMAC-SHA256)</strong></label><br>
+                        <input type="text" id="eco-tdp-wh-secret" name="webhook_secret" value="<?php echo esc_attr($wh_cfg['secret']); ?>" style="width:100%;margin-top:4px;font-family:monospace;" placeholder="Clave secreta compartida">
+                    </p>
+                    <button type="submit" class="button button-primary">Guardar webhook</button>
+                </form>
+            </div>
+
+            <div style="background:#fff;border:1px solid #c3c4c7;border-radius:6px;padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <h2 style="margin:0;">Registro reciente de webhooks enviados</h2>
+                    <?php if (!empty($wh_logs)) : ?>
+                        <form method="post" style="margin:0;">
+                            <?php wp_nonce_field('ecolitio_tdp_admin_nonce', '_eco_tdp_nonce'); ?>
+                            <input type="hidden" name="ecolitio_tdp_action" value="clear_webhook_logs">
+                            <button type="submit" class="button button-small">Limpiar registro</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+                <table class="widefat striped" style="margin-top:12px;font-size:12.5px;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Pedido</th>
+                            <th>Ref.</th>
+                            <th>Evento</th>
+                            <th>Estado</th>
+                            <th>HTTP</th>
+                            <th>Intento / Reintento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($wh_logs)) : ?>
+                            <tr><td colspan="7">Todavía no se han disparado webhooks.</td></tr>
+                        <?php else : ?>
+                            <?php foreach (array_slice($wh_logs, 0, 12) as $lg) : ?>
+                                <tr>
+                                    <td><?php echo esc_html((string) ($lg['time'] ?? '')); ?></td>
+                                    <td>#<?php echo (int) ($lg['order_id'] ?? 0); ?></td>
+                                    <td><code><?php echo esc_html((string) ($lg['ref'] ?? '—')); ?></code></td>
+                                    <td><code><?php echo esc_html((string) ($lg['evento'] ?? '')); ?></code></td>
+                                    <td><?php echo esc_html((string) ($lg['estado'] ?? '')); ?></td>
+                                    <td>
+                                        <?php if (!empty($lg['ok'])) : ?>
+                                            <span style="color:#007017;font-weight:600;"><?php echo (int) ($lg['http_code'] ?? 200); ?> OK</span>
+                                        <?php else : ?>
+                                            <span style="color:#b32d2e;font-weight:600;"><?php echo esc_html((string) ($lg['error'] ?: ('HTTP ' . (int) ($lg['http_code'] ?? 0)))); ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>#<?php echo (int) ($lg['attempt'] ?? 1); ?><?php echo !empty($lg['next_retry']) ? ' &rarr; ' . esc_html($lg['next_retry']) : ''; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div style="background:#fff;border:1px solid #c3c4c7;border-radius:6px;padding:20px;margin-top:24px;">
             <h2 style="margin-top:0;">Rutas y ejemplo rápido para Taller del Patinete</h2>
             <ul>
-                <li><strong>Crear pedido (POST):</strong> <code><?php echo $base_api; ?>/pedidos-bateria</code></li>
-                <li><strong>Listar pedidos (GET):</strong> <code><?php echo $base_api; ?>/pedidos-bateria</code></li>
-                <li><strong>Consultar pedido por ID o referencia externa (GET):</strong> <code><?php echo $base_api; ?>/pedidos-bateria/{id_o_referencia}</code></li>
+                <li><strong>Crear pedido (POST):</strong> <code><?php echo $base_api; ?>/pedidos-bateria</code> <em>(entra en estado <code>on-hold</code> / En espera)</em></li>
+                <li><strong>Listar pedidos (GET):</strong> <code><?php echo $base_api; ?>/pedidos-bateria</code> <em>(admite <code>estado</code>, <code>actualizado_desde</code>, <code>per_page</code> hasta 100)</em></li>
+                <li><strong>Consultar pedido por ID o referencia (GET):</strong> <code><?php echo $base_api; ?>/pedidos-bateria/{id_o_referencia}</code> <em>(incluye objeto <code>envio</code> y estado <code>shipped</code>)</em></li>
+                <li><strong>Anular pedido mientras esté En espera (DELETE):</strong> <code><?php echo $base_api; ?>/pedidos-bateria/{id_o_referencia}</code> <em>(200 <code>cancelled</code> o 409 si ya está en fabricación)</em></li>
                 <li><strong>Catálogo de opciones válidas (GET):</strong> <code><?php echo $base_api; ?>/catalogo-opciones</code></li>
             </ul>
             <pre style="background:#1d2327;color:#f0f0f1;padding:14px;border-radius:6px;overflow-x:auto;font-size:12.5px;">curl -X POST "<?php echo $base_api; ?>/pedidos-bateria" \
