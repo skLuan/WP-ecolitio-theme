@@ -1,0 +1,19 @@
+/**
+ * Taller EcoLife — Dedicated B2B Portal Stylesheet (`taller-taller-ecolife.css`)
+ *
+ * Strictly scoped to `body.eco-portal-ecolife`.
+ * Zero cross-impact on Public Storefront or the other B2B workshops.
+ *
+ * Dedicated Elementor hooks available for Taller EcoLife:
+ *   - Body class:            `body.eco-portal-ecolife`
+ *   - Login page class:      `body.eco-portal-ecolife--login` (Page ID 4405)
+ *   - Top bar container:     `.eco-b2b-topbar-ecolife`
+ *   - Header container:      `.eco-b2b-header-ecolife`
+ *   - Mi Cuenta root:        `.eco-account-root-ecolife` (Welcome ID 4380)
+ *   - Reparaciones root:     `.eco-repara-root-ecolife`
+ *   - Custom battery form:   `.eco-b2b-battery-form--ecolife`
+ */
+
+body.eco-portal-ecolife {
+    --eco-partner-accent: #93E12D;
+}

@@ -47,6 +47,13 @@ require_once get_stylesheet_directory() . '/inc/class-taller-del-patinete-role.p
 require_once get_stylesheet_directory() . '/inc/class-taller-ecolife-role.php';
 
 /**
+ * Include dedicated isolated B2B Portal modules per partner
+ */
+require_once get_stylesheet_directory() . '/inc/portal-sabway.php';
+require_once get_stylesheet_directory() . '/inc/portal-taller-patinete.php';
+require_once get_stylesheet_directory() . '/inc/portal-taller-ecolife.php';
+
+/**
  * Include modular Public Storefront enhancements (isolated from B2B taller roles)
  */
 require_once get_stylesheet_directory() . '/inc/public-storefront-core.php';
@@ -580,7 +587,16 @@ function ecolitio_sabway_battery_form_shortcode($atts = array())
     set_query_var('battery_type', $battery_type);
     set_query_var('battery_config', $battery_config);
 
-    get_template_part('templates/sabway-battery-form');
+    $partner_templates = array(
+        'sabway'   => 'templates/taller-sabway-battery-form',
+        'patinete' => 'templates/taller-patinete-battery-form',
+        'ecolife'  => 'templates/taller-ecolife-battery-form',
+    );
+    $chosen_template = (isset($partner_templates[$battery_type]) && locate_template($partner_templates[$battery_type] . '.php'))
+        ? $partner_templates[$battery_type]
+        : 'templates/sabway-battery-form';
+
+    get_template_part($chosen_template);
 
     // Get buffered content
     $form_html = ob_get_clean();

@@ -1,0 +1,19 @@
+/**
+ * Taller del Patinete — Dedicated B2B Portal Stylesheet (`taller-taller-del-patinete.css`)
+ *
+ * Strictly scoped to `body.eco-portal-tdp`.
+ * Zero cross-impact on Public Storefront or the other B2B workshops.
+ *
+ * Dedicated Elementor hooks available for Taller del Patinete:
+ *   - Body class:            `body.eco-portal-tdp`
+ *   - Login page class:      `body.eco-portal-tdp--login` (Page ID 3780)
+ *   - Top bar container:     `.eco-b2b-topbar-tdp`
+ *   - Header container:      `.eco-b2b-header-tdp`
+ *   - Mi Cuenta root:        `.eco-account-root-tdp` (Welcome ID 3888)
+ *   - Reparaciones root:     `.eco-repara-root-tdp`
+ *   - Custom battery form:   `.eco-b2b-battery-form--patinete`
+ */
+
+body.eco-portal-tdp {
+    --eco-partner-accent: #93E12D;
+}

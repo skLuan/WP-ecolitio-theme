@@ -1,0 +1,19 @@
+/**
+ * Taller Sabway — Dedicated B2B Portal Stylesheet (`taller-taller-sabway.css`)
+ *
+ * Strictly scoped to `body.eco-portal-sabway`.
+ * Zero cross-impact on Public Storefront or the other B2B workshops.
+ *
+ * Dedicated Elementor hooks available for Taller Sabway:
+ *   - Body class:            `body.eco-portal-sabway`
+ *   - Login page class:      `body.eco-portal-sabway--login` (Page ID 2453)
+ *   - Top bar container:     `.eco-b2b-topbar-sabway`
+ *   - Header container:      `.eco-b2b-header-sabway`
+ *   - Mi Cuenta root:        `.eco-account-root-sabway` (Welcome ID 4694)
+ *   - Reparaciones root:     `.eco-repara-root-sabway`
+ *   - Custom battery form:   `.eco-b2b-battery-form--sabway`
+ */
+
+body.eco-portal-sabway {
+    --eco-partner-accent: #D02024;
+}
