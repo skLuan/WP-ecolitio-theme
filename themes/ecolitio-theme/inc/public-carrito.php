@@ -121,7 +121,43 @@ function ecolitio_format_public_cart_item_name($name, $cart_item, $cart_item_key
     }
 
     $_product = isset($cart_item['data']) ? $cart_item['data'] : null;
-    if (!$_product || !is_a($_product, 'WC_Product') || !$_product->is_type('variation')) {
+    if (!$_product || !is_a($_product, 'WC_Product')) {
+        return $name;
+    }
+
+    // Custom-built battery: clean base title + prominent electrical highlight chips
+    if (!empty($cart_item['_sabway_custom_order'])) {
+        $parent_id  = $_product->is_type('variation') ? $_product->get_parent_id() : $_product->get_id();
+        $base_title = $parent_id ? get_the_title($parent_id) : $_product->get_title();
+        $permalink  = $_product->is_visible() ? $_product->get_permalink($cart_item) : '';
+
+        $elec  = isset($cart_item['_sabway_electrical_specs']) && is_array($cart_item['_sabway_electrical_specs'])
+            ? $cart_item['_sabway_electrical_specs']
+            : array();
+        $volt  = !empty($elec['voltage']) ? trim((string) $elec['voltage']) : '';
+        $amp   = !empty($elec['amperage']) ? trim((string) $elec['amperage']) : '';
+        $dist  = !empty($elec['distance_range_km']) ? intval($elec['distance_range_km']) : 0;
+
+        $badges = array();
+        if ($volt !== '' || $amp !== '') {
+            $pack_label = trim($volt . ($volt !== '' && $amp !== '' ? ' · ' : '') . $amp);
+            $badges[] = '<span class="eco-cart-spec-chip is-primary">' . esc_html($pack_label) . '</span>';
+        }
+        if ($dist > 0) {
+            $badges[] = '<span class="eco-cart-spec-chip">'
+                . '<strong>~' . esc_html($dist . ' km') . '</strong>'
+                . '<span class="eco-cart-spec-chip__k">est.</span>'
+                . '</span>';
+        }
+
+        $title_html = $permalink
+            ? sprintf('<a class="eco-cart-item-link" href="%s">%s</a>', esc_url($permalink), esc_html($base_title))
+            : '<span class="eco-cart-item-link">' . esc_html($base_title) . '</span>';
+
+        return $title_html . (!empty($badges) ? '<div class="eco-cart-item-specs eco-cart-item-specs--custom">' . implode('', $badges) . '</div>' : '');
+    }
+
+    if (!$_product->is_type('variation')) {
         return $name;
     }
 

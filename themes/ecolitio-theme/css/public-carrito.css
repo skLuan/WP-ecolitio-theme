@@ -235,8 +235,8 @@ body.eco-public-cart .elementor-2115 table.shop_table.cart tbody tr.cart_item td
     background: transparent !important;
     border: 0 !important;
     border-bottom: 1px solid #191E28 !important;
-    padding: 18px 10px !important;
-    vertical-align: middle !important;
+    padding: 20px 10px !important;
+    vertical-align: top !important;
     color: #E5E7EB !important;
     font-family: "Poppins", sans-serif !important;
 }
@@ -352,55 +352,88 @@ body.eco-public-cart .elementor-2115 td.product-name a:hover {
 .eco-cart-spec-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
+    gap: 5px;
+    padding: 3px 9px;
     border-radius: 6px;
     background: #141822;
     border: 1px solid #242B39;
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.4;
     color: #9CA3AF;
+    white-space: nowrap;
 }
 
 .eco-cart-spec-chip strong {
-    color: #E5E7EB;
+    color: #F3F4F6;
     font-weight: 500;
 }
 
-/* Clean custom battery / dl.variation metadata formatting */
+.eco-cart-spec-chip.is-primary {
+    background: rgba(182, 233, 37, 0.11);
+    border-color: rgba(182, 233, 37, 0.34);
+    color: #D9F99D;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* Structured 2-column specification card for custom batteries / dl.variation */
 body.eco-public-cart .elementor-2115 td.product-name dl.variation {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 5px 12px !important;
-    margin: 7px 0 0 !important;
-    padding: 0 !important;
-    font-size: 12px !important;
+    display: grid !important;
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+    column-gap: 16px !important;
+    row-gap: 6px !important;
+    align-items: baseline !important;
+    margin: 10px 0 0 !important;
+    padding: 10px 13px !important;
+    background: #090C11 !important;
+    border: 1px solid #1B212E !important;
+    border-radius: 10px !important;
+    max-width: 340px !important;
+    font-size: 12.5px !important;
     line-height: 1.45 !important;
     color: #9CA3AF !important;
+    box-sizing: border-box !important;
 }
 
 body.eco-public-cart .elementor-2115 td.product-name dl.variation dt {
-    display: inline !important;
+    display: block !important;
     float: none !important;
     clear: none !important;
-    margin: 0 3px 0 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
     font-weight: 400 !important;
-    color: #8B93A1 !important;
+    color: #7D8696 !important;
+    white-space: nowrap !important;
 }
 
 body.eco-public-cart .elementor-2115 td.product-name dl.variation dd {
-    display: inline !important;
+    display: block !important;
     float: none !important;
-    margin: 0 8px 0 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
     font-weight: 500 !important;
-    color: #E5E7EB !important;
+    color: #F3F4F6 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
 }
 
 body.eco-public-cart .elementor-2115 td.product-name dl.variation dd p {
     display: inline !important;
     margin: 0 !important;
+}
+
+/* Align remove button, price, qty stepper and subtotal naturally with top product line */
+body.eco-public-cart .elementor-2115 td.product-remove a.remove {
+    margin-top: 19px !important;
+}
+
+body.eco-public-cart .elementor-2115 td.product-price,
+body.eco-public-cart .elementor-2115 td.product-subtotal {
+    padding-top: 23px !important;
+}
+
+body.eco-public-cart .elementor-2115 td.product-quantity {
+    padding-top: 16px !important;
 }
 
 /* Unit Price & Subtotal */
@@ -1054,8 +1087,28 @@ body.eco-public-cart .elementor-3101 .elementor-element-9439460 {
 
     body.eco-public-cart .elementor-2115 table.shop_table_responsive.cart tbody tr.cart_item td.product-name {
         grid-area: name !important;
-        align-self: center !important;
+        align-self: start !important;
         text-align: left !important;
+    }
+
+    body.eco-public-cart .elementor-2115 td.product-name dl.variation {
+        margin: 12px 0 0 -76px !important;
+        width: calc(100% + 118px) !important;
+        max-width: none !important;
+        padding: 10px 12px !important;
+        column-gap: 14px !important;
+        row-gap: 5px !important;
+        font-size: 12.5px !important;
+    }
+
+    body.eco-public-cart .elementor-2115 td.product-remove a.remove {
+        margin-top: 0 !important;
+    }
+
+    body.eco-public-cart .elementor-2115 td.product-price,
+    body.eco-public-cart .elementor-2115 td.product-subtotal,
+    body.eco-public-cart .elementor-2115 td.product-quantity {
+        padding-top: 0 !important;
     }
 
     body.eco-public-cart .elementor-2115 table.shop_table_responsive.cart tbody tr.cart_item td.product-remove {
