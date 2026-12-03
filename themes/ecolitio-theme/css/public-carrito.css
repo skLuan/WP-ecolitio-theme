@@ -272,6 +272,7 @@ body.eco-public-cart .elementor-2115 td.product-remove {
     padding-right: 6px !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove {
     position: relative !important;
     display: inline-flex !important;
@@ -288,9 +289,12 @@ body.eco-public-cart .elementor-2115 td.product-remove a.remove {
     line-height: 0 !important;
     text-indent: 0 !important;
     text-decoration: none !important;
+    overflow: hidden !important;
     transition: border-color 0.16s ease, background-color 0.16s ease !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove::before,
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove::after,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove::before,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove::after {
     content: "" !important;
@@ -303,24 +307,32 @@ body.eco-public-cart .elementor-2115 td.product-remove a.remove::after {
     height: 1.6px !important;
     margin: 0 !important;
     padding: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
     border-radius: 2px !important;
     background-color: #8B93A1 !important;
     transition: background-color 0.16s ease !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove::before,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove::before {
     transform: translate(-50%, -50%) rotate(45deg) !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove::after,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove::after {
     transform: translate(-50%, -50%) rotate(-45deg) !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove:hover,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover {
     border-color: rgba(239, 68, 68, 0.55) !important;
     background: rgba(239, 68, 68, 0.12) !important;
 }
 
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove:hover::before,
+body.eco-public-cart .elementor-2115 .woocommerce table.shop_table.cart tbody tr.cart_item td.product-remove a.remove:hover::after,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover::before,
 body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover::after {
     background-color: #FCA5A5 !important;
