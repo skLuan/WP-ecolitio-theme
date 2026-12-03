@@ -1,10 +1,13 @@
 /**
  * EcoLitio Talleres Afiliados / Zona Taller (/talleres-afiliados/, Page ID 3763)
  *
- * Minimalist dark architectural B2B gateway scoped strictly to `body.eco-public-talleres`.
+ * Faithful evolution of the original centered 3-brand-card gateway:
+ *   - Clean centered heading with proper fixed-header clearance on desktop & mobile.
+ *   - Brand-tinted refined dark studio cards (Sabway ruby/crimson, Taller del Patinete
+ *     & EcoLife deep olive-lime glow) with zero extra text clutter.
  *
  * @package Ecolitio
- * @since   1.5.1
+ * @since   1.5.2
  */
 
 body.eco-public-talleres {
@@ -32,71 +35,74 @@ body.eco-public-talleres #post-3763 > .entry-content {
     float: none !important;
 }
 
-body.eco-public-talleres .eco-lime-text {
-    color: #B6E925;
-}
-
 .eco-talleres-shell {
     width: 100%;
-    background-color: #0A0C10;
+    min-height: calc(100vh - 220px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(ellipse 60% 42% at 50% 18%, rgba(182, 233, 37, 0.05) 0%, transparent 72%),
+        #0A0C10;
     font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .eco-talleres-wrap {
-    max-width: 1220px;
+    width: 100%;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 56px 28px 96px;
+    padding: 132px 28px 116px;
     box-sizing: border-box;
+    text-align: center;
 }
 
 /* ============================================================================
-   1. OPEN EDITORIAL HEADER
+   1. CENTERED CLEAN HEADER (FAITHFUL TO ORIGINAL SIMPLICITY)
    ============================================================================ */
 .eco-talleres-head {
-    max-width: 680px;
-    padding-bottom: 38px;
-    margin-bottom: 42px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin: 0 auto 48px;
+    max-width: 600px;
 }
 
 .eco-talleres-title {
     font-family: "Poppins", sans-serif !important;
-    font-size: clamp(2.3rem, 3.6vw, 3.2rem) !important;
+    font-size: clamp(2.15rem, 3.3vw, 2.85rem) !important;
     font-weight: 700 !important;
-    letter-spacing: -0.035em !important;
-    line-height: 1.06 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.12 !important;
     color: #FFFFFF !important;
-    margin: 0 0 14px !important;
+    margin: 0 0 12px !important;
 }
 
 .eco-talleres-lead {
-    font-size: 1.02rem;
-    line-height: 1.68;
-    color: #9CA3B2;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: #8B93A3;
     margin: 0;
 }
 
 /* ============================================================================
-   2. ACTIVE B2B SESSION BAR (WHEN ALREADY SIGNED IN AS A TALLER)
+   2. ACTIVE B2B SESSION BAR (ONLY WHEN ALREADY LOGGED IN AS A PARTNER)
    ============================================================================ */
 .eco-talleres-session {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 20px;
-    margin-bottom: 28px;
-    background: rgba(182, 233, 37, 0.06);
-    border: 1px solid rgba(182, 233, 37, 0.28);
-    border-radius: 14px;
-    font-size: 0.92rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    padding: 11px 18px;
+    margin: 0 auto 30px;
+    background: rgba(182, 233, 37, 0.07);
+    border: 1px solid rgba(182, 233, 37, 0.30);
+    border-radius: 999px;
+    font-size: 0.88rem;
     color: #E2E8F0;
 }
 
 .eco-talleres-session__info {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
 }
 
 .eco-talleres-session__dot {
@@ -104,33 +110,27 @@ body.eco-public-talleres .eco-lime-text {
     height: 8px;
     border-radius: 50%;
     background: #B6E925;
-    box-shadow: 0 0 10px rgba(182, 233, 37, 0.7);
-    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(182, 233, 37, 0.75);
 }
 
 .eco-talleres-session__actions {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
 .eco-talleres-session__btn {
     background: #B6E925;
     color: #0A0C10 !important;
-    font-size: 0.84rem;
+    font-size: 0.80rem;
     font-weight: 600;
-    padding: 8px 16px;
+    padding: 6px 14px;
     border-radius: 999px;
     text-decoration: none !important;
-    transition: opacity 0.18s ease;
-}
-
-.eco-talleres-session__btn:hover {
-    opacity: 0.9;
 }
 
 .eco-talleres-session__logout {
-    font-size: 0.84rem;
+    font-size: 0.80rem;
     color: #94A3B8 !important;
     text-decoration: none !important;
 }
@@ -140,7 +140,7 @@ body.eco-public-talleres .eco-lime-text {
 }
 
 /* ============================================================================
-   3. 3-PARTNER ARCHITECTURAL PORTAL GRID
+   3. 3 BRAND-TINTED CARDS (CLEAN, ICONIC, ZERO CLUTTER)
    ============================================================================ */
 .eco-talleres-grid {
     display: grid;
@@ -149,40 +149,97 @@ body.eco-public-talleres .eco-lime-text {
 }
 
 .eco-taller-card {
+    position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    background: #10131A;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    padding: 34px 28px 24px;
-    min-height: 256px;
+    align-items: center;
+    justify-content: center;
+    height: 176px;
+    padding: 28px 30px;
+    border-radius: 16px;
     text-decoration: none !important;
     box-sizing: border-box;
-    transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    overflow: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.24s ease,
+                box-shadow 0.24s ease,
+                background 0.24s ease;
 }
 
-.eco-taller-card:hover,
-.eco-taller-card:focus-visible {
-    transform: translateY(-3px);
-    background: #131720;
-    border-color: rgba(182, 233, 37, 0.48);
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+/* Subtle top specular edge */
+.eco-taller-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 48%);
+    pointer-events: none;
+}
+
+/* Brand 1: SABWAY — Deep Refined Crimson */
+.eco-taller-card.is-sabway {
+    background:
+        radial-gradient(ellipse 85% 90% at 50% 45%, rgba(168, 29, 36, 0.42) 0%, rgba(46, 14, 17, 0.92) 72%, #1D0B0E 100%);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+.eco-taller-card.is-sabway:hover,
+.eco-taller-card.is-sabway:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(248, 113, 113, 0.65);
+    box-shadow: 0 22px 44px rgba(153, 27, 27, 0.32), 0 0 0 1px rgba(248, 113, 113, 0.18);
+    outline: none;
+}
+
+/* Brand 2: TALLER DEL PATINETE — Deep Refined Lime-Olive */
+.eco-taller-card.is-tdp {
+    background:
+        radial-gradient(ellipse 85% 90% at 50% 45%, rgba(110, 152, 24, 0.40) 0%, rgba(33, 44, 14, 0.92) 72%, #151C0B 100%);
+    border: 1px solid rgba(163, 230, 53, 0.28);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+.eco-taller-card.is-tdp:hover,
+.eco-taller-card.is-tdp:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(182, 233, 37, 0.72);
+    box-shadow: 0 22px 44px rgba(101, 163, 13, 0.28), 0 0 0 1px rgba(182, 233, 37, 0.20);
+    outline: none;
+}
+
+/* Brand 3: ECOLIFE SCOOTERS — Deep Electric Lime-Charcoal */
+.eco-taller-card.is-ecolife {
+    background:
+        radial-gradient(ellipse 85% 90% at 50% 45%, rgba(122, 166, 20, 0.36) 0%, rgba(28, 39, 13, 0.93) 72%, #13190B 100%);
+    border: 1px solid rgba(182, 233, 37, 0.26);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+.eco-taller-card.is-ecolife:hover,
+.eco-taller-card.is-ecolife:focus-visible {
+    transform: translateY(-4px);
+    border-color: rgba(182, 233, 37, 0.72);
+    box-shadow: 0 22px 44px rgba(132, 204, 22, 0.28), 0 0 0 1px rgba(182, 233, 37, 0.20);
     outline: none;
 }
 
 .eco-taller-card.is-active-partner {
-    border-color: rgba(182, 233, 37, 0.55);
+    box-shadow: 0 0 0 2px rgba(182, 233, 37, 0.75), 0 18px 36px rgba(0, 0, 0, 0.45);
 }
 
 .eco-taller-card__logo {
-    height: 112px;
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 14px;
-    background: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(255, 255, 255, 0.045) 0%, transparent 76%);
-    border-radius: 12px;
+    width: 100%;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eco-taller-card:hover .eco-taller-card__logo {
+    transform: translateY(-5px) scale(1.03);
 }
 
 .eco-taller-card__logo img {
@@ -190,153 +247,119 @@ body.eco-public-talleres .eco-lime-text {
     width: auto;
     height: auto;
     object-fit: contain;
-    transition: transform 0.22s ease, opacity 0.22s ease;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
 }
 
-/* Optically balanced logo proportions across differing aspect ratios */
-.eco-taller-card__logo.is-sabway img {
-    max-height: 54px;
-    max-width: 205px;
+.eco-taller-card.is-sabway .eco-taller-card__logo img {
+    max-height: 62px;
+    max-width: 220px;
 }
 
-.eco-taller-card__logo.is-tdp img {
-    max-height: 35px;
+.eco-taller-card.is-tdp .eco-taller-card__logo img {
+    max-height: 36px;
+    max-width: 258px;
+}
+
+.eco-taller-card.is-ecolife .eco-taller-card__logo img {
+    max-height: 30px;
     max-width: 248px;
 }
 
-.eco-taller-card__logo.is-ecolife img {
-    max-height: 29px;
-    max-width: 238px;
-}
-
-.eco-taller-card:hover .eco-taller-card__logo img {
-    transform: scale(1.025);
-}
-
-.eco-taller-card__foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    padding-top: 18px;
-    margin-top: 22px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.eco-taller-card__meta {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.eco-taller-card__name {
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: #FFFFFF;
-    line-height: 1.25;
-}
-
-.eco-taller-card__sub {
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: #7A8394;
-    line-height: 1.35;
-}
-
-.eco-taller-card__cta {
-    flex-shrink: 0;
-    font-size: 0.83rem;
-    font-weight: 600;
-    color: #9CA3B2;
+/* Subtle quiet "Acceder →" hint that settles gently at the bottom on hover */
+.eco-taller-card__hint {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translate(-50%, 4px);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.62);
+    opacity: 0.72;
+    transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
     white-space: nowrap;
-    transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.eco-taller-card:hover .eco-taller-card__cta {
-    color: #B6E925;
-}
-
-.eco-taller-card__cta span {
-    display: inline-block;
-    transition: transform 0.18s ease;
-}
-
-.eco-taller-card:hover .eco-taller-card__cta span {
-    transform: translateX(3px);
+.eco-taller-card:hover .eco-taller-card__hint {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    color: #FFFFFF;
 }
 
 /* ============================================================================
-   4. QUIET HAIRLINE ONBOARDING FOOTER
+   4. QUIET CENTERED B2B CONTACT LINK
    ============================================================================ */
-.eco-talleres-foot {
-    margin-top: 48px;
-    padding-top: 26px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    display: flex;
+.eco-talleres-subfoot {
+    margin-top: 44px;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #6E7686;
 }
 
-.eco-talleres-foot__copy {
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: #7A8394;
-    margin: 0;
-}
-
-.eco-talleres-foot__link {
-    flex-shrink: 0;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #E2E8F0 !important;
+.eco-talleres-subfoot a {
+    color: #C8D0DC !important;
+    font-weight: 500;
     text-decoration: none !important;
-    transition: color 0.18s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    padding-bottom: 1px;
+    transition: color 0.18s ease, border-color 0.18s ease;
 }
 
-.eco-talleres-foot__link:hover {
+.eco-talleres-subfoot a:hover {
     color: #B6E925 !important;
+    border-color: rgba(182, 233, 37, 0.6);
 }
 
 /* ============================================================================
-   5. RESPONSIVE (TABLET & MOBILE)
+   5. RESPONSIVE (TABLET & MOBILE — CLEAN HEADER CLEARANCE)
    ============================================================================ */
-@media (max-width: 980px) {
+@media (max-width: 960px) {
+    .eco-talleres-wrap {
+        padding: 112px 22px 84px;
+    }
+
     .eco-talleres-grid {
         grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 0 auto;
         gap: 16px;
     }
 
     .eco-taller-card {
-        min-height: 210px;
-        padding: 26px 22px 20px;
-    }
-
-    .eco-taller-card__logo {
-        height: 92px;
-    }
-}
-
-@media (max-width: 680px) {
-    .eco-talleres-wrap {
-        padding: 36px 20px 68px;
+        height: 146px;
+        padding: 24px 24px;
     }
 
     .eco-talleres-head {
-        padding-bottom: 26px;
-        margin-bottom: 28px;
+        margin-bottom: 34px;
+    }
+}
+
+@media (max-width: 520px) {
+    .eco-talleres-wrap {
+        padding: 104px 18px 72px;
     }
 
-    .eco-talleres-session {
-        flex-direction: column;
-        align-items: flex-start;
+    .eco-taller-card {
+        height: 134px;
     }
 
-    .eco-talleres-foot {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-        margin-top: 34px;
+    .eco-taller-card.is-sabway .eco-taller-card__logo img {
+        max-height: 52px;
+        max-width: 190px;
+    }
+
+    .eco-taller-card.is-tdp .eco-taller-card__logo img {
+        max-height: 30px;
+        max-width: 230px;
+    }
+
+    .eco-taller-card.is-ecolife .eco-taller-card__logo img {
+        max-height: 25px;
+        max-width: 225px;
     }
 }

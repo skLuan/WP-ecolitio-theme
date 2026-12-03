@@ -2,14 +2,13 @@
 /**
  * EcoLitio Talleres Afiliados / Zona Taller (/talleres-afiliados/, Page ID 3763)
  *
- * Minimalist dark architectural B2B partner gateway:
- *   - Replaces raw Elementor colored logo boxes on Page 3763 with a clean,
- *     optically balanced 3-partner portal grid (Sabway, Taller del Patinete, EcoLife Scooters).
- *   - Preserves exact B2B login destinations (/sabway-login/, /taller-del-patinete-login/, /taller-ecolife-login/).
- *   - Displays a direct active-session shortcut banner when a partner workshop is already signed in.
+ * Refined, centered B2B partner selector faithful to the original brand-tinted
+ * 3-card identity (Sabway crimson, Taller del Patinete & EcoLife lime/emerald),
+ * elevated with subtle dark studio gradients, balanced logo framing, proper
+ * fixed-header clearance, and an optional active-session shortcut bar.
  *
  * @package Ecolitio
- * @since   1.5.1
+ * @since   1.5.2
  */
 
 if (!defined('ABSPATH')) {
@@ -50,34 +49,31 @@ function ecolitio_get_talleres_afiliados_partners()
             'slug'       => 'sabway',
             'role'       => 'taller_sabway',
             'name'       => 'Sabway',
-            'subtitle'   => 'Portal mayorista · Packs estándar y a medida',
             'login_url'  => home_url('/sabway-login/'),
             'logo_url'   => home_url('/wp-content/uploads/2026/01/Logo-Sabway-Blanco.svg'),
-            'logo_class' => 'is-sabway',
+            'card_class' => 'is-sabway',
         ),
         array(
             'slug'       => 'taller-del-patinete',
             'role'       => 'taller_del_patinete',
             'name'       => 'Taller del Patinete',
-            'subtitle'   => 'Portal mayorista · Fabricación y seguimiento B2B',
             'login_url'  => home_url('/taller-del-patinete-login/'),
             'logo_url'   => home_url('/wp-content/uploads/2026/02/Logo-TDP-394@3x.webp'),
-            'logo_class' => 'is-tdp',
+            'card_class' => 'is-tdp',
         ),
         array(
             'slug'       => 'ecolife',
             'role'       => 'taller_ecolife',
             'name'       => 'EcoLife Scooters',
-            'subtitle'   => 'Portal mayorista · Baterías de litio y laboratorio',
             'login_url'  => home_url('/taller-ecolife-login/'),
             'logo_url'   => home_url('/wp-content/uploads/2026/04/Logo-nuevo-ecolife-blanco-e1778774453770.png'),
-            'logo_class' => 'is-ecolife',
+            'card_class' => 'is-ecolife',
         ),
     );
 }
 
 /**
- * Render the minimalist /talleres-afiliados/ gateway markup.
+ * Render the refined centered /talleres-afiliados/ selector markup.
  *
  * @return string
  */
@@ -105,15 +101,11 @@ function ecolitio_render_talleres_afiliados_markup()
 
     ob_start();
     ?>
-    <section class="eco-talleres-shell" aria-label="Zona Taller - Red de Talleres Afiliados EcoLitio">
+    <section class="eco-talleres-shell" aria-label="Talleres Afiliados EcoLitio">
         <div class="eco-talleres-wrap">
             <header class="eco-talleres-head">
-                <h1 class="eco-talleres-title">
-                    Talleres <span class="eco-lime-text">Afiliados.</span>
-                </h1>
-                <p class="eco-talleres-lead">
-                    Selecciona tu taller colaborador para acceder a tu catálogo mayorista, configurar baterías a medida y consultar el estado de fabricación de tus pedidos.
-                </p>
+                <h1 class="eco-talleres-title">Talleres Afiliados</h1>
+                <p class="eco-talleres-lead">Selecciona tu taller para acceder a tu zona profesional</p>
             </header>
 
             <?php if ($active_role !== '') :
@@ -122,7 +114,7 @@ function ecolitio_render_talleres_afiliados_markup()
                 <div class="eco-talleres-session">
                     <div class="eco-talleres-session__info">
                         <span class="eco-talleres-session__dot" aria-hidden="true"></span>
-                        <span>Sesión activa como <strong><?php echo esc_html($active_name); ?></strong></span>
+                        <span>Sesión activa: <strong><?php echo esc_html($active_name); ?></strong></span>
                     </div>
                     <div class="eco-talleres-session__actions">
                         <a href="<?php echo esc_url($account_url); ?>" class="eco-talleres-session__btn">Ir a mi panel →</a>
@@ -139,38 +131,27 @@ function ecolitio_render_talleres_afiliados_markup()
                 ?>
                     <a
                         href="<?php echo esc_url($href); ?>"
-                        class="eco-taller-card <?php echo $is_current ? 'is-active-partner' : ''; ?>"
-                        aria-label="Acceder al portal profesional de <?php echo esc_attr($pt['name']); ?>"
+                        class="eco-taller-card <?php echo esc_attr($pt['card_class']); ?> <?php echo $is_current ? 'is-active-partner' : ''; ?>"
+                        aria-label="Acceder a <?php echo esc_attr($pt['name']); ?>"
                     >
-                        <div class="eco-taller-card__logo <?php echo esc_attr($pt['logo_class']); ?>">
+                        <div class="eco-taller-card__logo">
                             <img
                                 src="<?php echo esc_url($pt['logo_url']); ?>"
                                 alt="<?php echo esc_attr($pt['name']); ?>"
                                 decoding="async"
                             >
                         </div>
-
-                        <div class="eco-taller-card__foot">
-                            <div class="eco-taller-card__meta">
-                                <span class="eco-taller-card__name"><?php echo esc_html($pt['name']); ?></span>
-                                <span class="eco-taller-card__sub"><?php echo esc_html($pt['subtitle']); ?></span>
-                            </div>
-                            <span class="eco-taller-card__cta">
-                                <?php echo esc_html($cta_text); ?> <span aria-hidden="true">→</span>
-                            </span>
-                        </div>
+                        <span class="eco-taller-card__hint">
+                            <?php echo esc_html($cta_text); ?> <span aria-hidden="true">→</span>
+                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>
 
-            <footer class="eco-talleres-foot">
-                <p class="eco-talleres-foot__copy">
-                    ¿Tienes un taller de movilidad eléctrica y quieres trabajar con fabricación y tarifas mayoristas de EcoLitio?
-                </p>
-                <a href="<?php echo esc_url($wa_url); ?>" target="_blank" rel="noopener noreferrer" class="eco-talleres-foot__link">
-                    Solicitar alta profesional <span aria-hidden="true">→</span>
-                </a>
-            </footer>
+            <div class="eco-talleres-subfoot">
+                <span>¿Quieres afiliar tu taller?</span>
+                <a href="<?php echo esc_url($wa_url); ?>" target="_blank" rel="noopener noreferrer">Contactar con EcoLitio →</a>
+            </div>
         </div>
     </section>
     <?php
@@ -197,7 +178,7 @@ add_filter('aioseo_title', 'ecolitio_talleres_afiliados_seo_title', 100);
 function ecolitio_talleres_afiliados_seo_title($title)
 {
     if (ecolitio_is_talleres_afiliados_page()) {
-        return 'Talleres Afiliados · Zona Taller B2B | EcoLitio';
+        return 'Talleres Afiliados | EcoLitio';
     }
     return $title;
 }
