@@ -692,9 +692,24 @@ body.ecolitio-theme .woocommerce-product-gallery__trigger,
 
 .elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::before,
 .elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::after {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
     background-color: #E4E4E7 !important;
     width: 14px !important;
     height: 1.8px !important;
+    border-radius: 2px !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::before {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
 }
 
 .elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button:hover {

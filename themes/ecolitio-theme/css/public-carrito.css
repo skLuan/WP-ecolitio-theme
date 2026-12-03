@@ -273,26 +273,47 @@ body.eco-public-cart .elementor-2115 td.product-remove {
 }
 
 body.eco-public-cart .elementor-2115 td.product-remove a.remove {
+    position: relative !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     width: 28px !important;
     height: 28px !important;
+    padding: 0 !important;
     border-radius: 7px !important;
     border: 1px solid #262C3A !important;
     background: #090B10 !important;
     color: transparent !important;
     font-size: 0 !important;
+    line-height: 0 !important;
+    text-indent: 0 !important;
     text-decoration: none !important;
-    transition: all 0.16s ease !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease !important;
+}
+
+body.eco-public-cart .elementor-2115 td.product-remove a.remove::before,
+body.eco-public-cart .elementor-2115 td.product-remove a.remove::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 11px !important;
+    height: 1.6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 2px !important;
+    background-color: #8B93A1 !important;
+    transition: background-color 0.16s ease !important;
 }
 
 body.eco-public-cart .elementor-2115 td.product-remove a.remove::before {
-    content: "\00d7" !important;
-    font-family: "Poppins", sans-serif !important;
-    font-size: 17px !important;
-    line-height: 1 !important;
-    color: #8B93A1 !important;
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+body.eco-public-cart .elementor-2115 td.product-remove a.remove::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
 }
 
 body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover {
@@ -300,8 +321,9 @@ body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover {
     background: rgba(239, 68, 68, 0.12) !important;
 }
 
-body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover::before {
-    color: #FCA5A5 !important;
+body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover::before,
+body.eco-public-cart .elementor-2115 td.product-remove a.remove:hover::after {
+    background-color: #FCA5A5 !important;
 }
 
 /* Thumbnail */
