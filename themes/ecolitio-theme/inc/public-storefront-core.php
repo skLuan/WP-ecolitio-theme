@@ -153,6 +153,16 @@ function ecolitio_enqueue_public_storefront_assets()
         }
     }
 
+    // Talleres Afiliados (/talleres-afiliados/, Page ID 3763) B2B Gateway UI/UX
+    if (function_exists('ecolitio_is_talleres_afiliados_page') && ecolitio_is_talleres_afiliados_page()) {
+        wp_enqueue_style(
+            'ecolitio-public-talleres-afiliados',
+            $theme_uri . '/css/public-talleres-afiliados.css',
+            array('ecolitio-public-shop-cart'),
+            ecolitio_asset_version('css/public-talleres-afiliados.css')
+        );
+    }
+
     // Public-only modular views (isolated from B2B taller roles)
     if (!ecolitio_is_public_shopper()) {
         return;

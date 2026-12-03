@@ -57,6 +57,7 @@ require_once get_stylesheet_directory() . '/inc/public-bateria-medida.php';
 require_once get_stylesheet_directory() . '/inc/public-celdas.php';
 require_once get_stylesheet_directory() . '/inc/public-makeparts.php';
 require_once get_stylesheet_directory() . '/inc/public-cliente-login.php';
+require_once get_stylesheet_directory() . '/inc/public-talleres-afiliados.php';
 require_once get_stylesheet_directory() . '/inc/public-carrito.php';
 require_once get_stylesheet_directory() . '/inc/api-taller-patinete.php';
 
