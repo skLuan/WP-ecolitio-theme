@@ -104,7 +104,6 @@ function ecolitio_render_talleres_afiliados_markup()
     <section class="eco-talleres-shell" aria-label="Talleres Afiliados EcoLitio">
         <div class="eco-talleres-wrap">
             <header class="eco-talleres-head">
-                <span class="eco-talleres-kicker">Zona Taller · Red B2B</span>
                 <h1 class="eco-talleres-title">Talleres <span class="eco-lime-text">Afiliados</span></h1>
                 <span class="eco-talleres-rule" aria-hidden="true"></span>
                 <p class="eco-talleres-lead">Selecciona tu taller para acceder a tu zona profesional</p>
