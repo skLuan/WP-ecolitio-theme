@@ -742,7 +742,7 @@ function get_taller_sabway_wc_auth_credentials()
                 'validation_rules' => array(
                     'voltage' => array('required' => true),
                     'amperage' => array('required' => true),
-                    'distance_range_km' => array('required' => true, 'min' => 10, 'max' => 100),
+                    'distance_range_km' => array('required' => true, 'min' => 1, 'max' => 500),
                     'height_cm' => array('required' => true, 'min' => 0.1),
                     'width_cm' => array('required' => true, 'min' => 0.1),
                     'length_cm' => array('required' => true, 'min' => 0.1),
@@ -1079,4 +1079,34 @@ function ecolitio_variation_short_description_swap() {
 	</script>
 	<?php
 }
+
+/* ECOLITIO_MEDIDA_DUAL_MOTOR_FIX_START */
+add_action('wp_footer', 'ecolitio_patch_dual_motor_payload', 999);
+function ecolitio_patch_dual_motor_payload()
+{
+	?>
+	<script id="ecolitio-medida-dual-motor-fix">
+	(function () {
+		if (!document.querySelector('.sabway-form') || !window.fetch || window.__ecoDualMotorPatched) {
+			return;
+		}
+		window.__ecoDualMotorPatched = true;
+		var origFetch = window.fetch.bind(window);
+		window.fetch = function (input, init) {
+			try {
+				if (init && init.body instanceof FormData && init.body.get('action') === 'custom_batery_add_to_cart') {
+					var checked = document.querySelector('.sabway-form input[name="cantidad-motores"]:checked');
+					if (checked) {
+						var isDual = /dual/i.test(checked.value) || parseInt(checked.value, 10) === 2;
+						init.body.set('cantidad_motores', isDual ? '2' : '1');
+					}
+				}
+			} catch (e) {}
+			return origFetch(input, init);
+		};
+	})();
+	</script>
+	<?php
+}
+/* ECOLITIO_MEDIDA_DUAL_MOTOR_FIX_END */
 

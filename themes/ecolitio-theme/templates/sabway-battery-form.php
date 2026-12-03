@@ -136,10 +136,10 @@ $values = ['s', 'o', 'w'];
 						</div>
 						<div class="flex flex-col eco-slider-pack">
 							<p class="mb-1">Cuantos kilometros extra quieres recorrer?</p>
-							<input type="range" id="sab-distance-range" class="custom-range" name="sab-distance-range" min="10" max="100" value="<?= intval($distance) ?>" step="1" class="w-full">
+							<input type="range" id="sab-distance-range" class="custom-range" name="sab-distance-range" min="2" max="317" value="<?= intval($distance) ?>" step="1" class="w-full">
 							<div class="flex flex-row w-full">
-								<span id="progress-minval" class="">8 km</span>
-								<span id="progress-maxval" class="ml-auto">184 km</span>
+								<span id="progress-minval" class="">2 km</span>
+								<span id="progress-maxval" class="ml-auto">317 km</span>
 							</div>
 							<p class="mb-0"><strong>Autonomia: </strong><span class="eco-distance-for-slider text-xl"><?= esc_attr($distance) ?>Km</span></p>
 
