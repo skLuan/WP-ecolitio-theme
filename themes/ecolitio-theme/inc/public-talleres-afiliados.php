@@ -128,7 +128,6 @@ function ecolitio_render_talleres_afiliados_markup()
                 <?php foreach ($partners as $pt) :
                     $is_current = ($active_role === $pt['role']);
                     $href       = $is_current ? $account_url : $pt['login_url'];
-                    $cta_text   = $is_current ? 'Ir a mi panel' : 'Acceder';
                 ?>
                     <a
                         href="<?php echo esc_url($href); ?>"
@@ -142,9 +141,6 @@ function ecolitio_render_talleres_afiliados_markup()
                                 decoding="async"
                             >
                         </div>
-                        <span class="eco-taller-card__hint">
-                            <?php echo esc_html($cta_text); ?> <span aria-hidden="true">→</span>
-                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>
