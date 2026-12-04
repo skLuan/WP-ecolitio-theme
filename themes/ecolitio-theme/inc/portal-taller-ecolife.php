@@ -64,6 +64,21 @@ function ecolitio_is_ecolife_cart_context()
 }
 
 /**
+ * Check if EcoLife user is currently in the checkout context (page or WC checkout AJAX).
+ *
+ * @return bool
+ */
+function ecolitio_is_ecolife_checkout_context()
+{
+    if (!function_exists('user_has_taller_role') || !user_has_taller_role('taller_ecolife')) {
+        return false;
+    }
+    return (function_exists('is_checkout') && is_checkout())
+        || defined('WOOCOMMERCE_CHECKOUT')
+        || (function_exists('is_page') && is_page(2116));
+}
+
+/**
  * Resolve minimum published variation price for EcoLife Custom Battery (Product 4229).
  *
  * @return string Formatted EUR price label (e.g. "50,20 €")
@@ -127,6 +142,10 @@ function ecolitio_portal_ecolife_body_classes($classes)
         if (function_exists('WC') && WC()->cart && WC()->cart->is_empty()) {
             $classes[] = 'eco-eco-cart-empty';
         }
+    }
+
+    if (ecolitio_is_ecolife_checkout_context()) {
+        $classes[] = 'eco-portal-ecolife--checkout';
     }
 
     return array_values(array_unique($classes));
@@ -331,7 +350,7 @@ function ecolitio_ecolife_trim_duplicate_cart_meta($item_data, $cart_item)
 add_filter('woocommerce_cart_shipping_method_full_label', 'ecolitio_ecolife_format_cart_shipping_label', 20, 2);
 function ecolitio_ecolife_format_cart_shipping_label($label, $method)
 {
-    if (!ecolitio_is_ecolife_cart_context() || !is_object($method)) {
+    if ((!ecolitio_is_ecolife_cart_context() && !ecolitio_is_ecolife_checkout_context()) || !is_object($method)) {
         return $label;
     }
 
