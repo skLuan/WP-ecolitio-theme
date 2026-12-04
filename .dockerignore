@@ -1,7 +1,12 @@
 .git
 .gitignore
 README.md
-.env.example
+*.env
+!*.env.example
+sites/*/.local
+_snapshots
 .DS_Store
 node_modules
 *.log
+*.sql
+*.zip

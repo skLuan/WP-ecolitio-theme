@@ -1,33 +1,52 @@
-# Ecolitio WordPress Docker Setup
+# Monorepo Ecolitio · Ecolife Scooters
 
-## Performance Optimizations Applied
+Código propio de dos tiendas WooCommerce independientes.
 
-### Docker Configuration
-- Added resource limits to containers:
-  - WordPress: 2 CPUs, 2GB RAM (reserved 1 CPU, 1GB)
-  - MariaDB: 1 CPU, 1GB RAM (reserved 0.5 CPU, 512MB)
+| Tienda | Tipo | Tema | Carpeta | Local |
+|---|---|---|---|---|
+| **Ecolitio** | B2B | `ecolitio-theme` (hijo de Storefront) | `sites/ecolitio/` | http://localhost:8080 |
+| **Ecolife Scooters** | B2C | `bridge-child` (hijo de Bridge) | `sites/ecolifescooters/` | http://localhost:8081 |
 
-### Database Tuning
-- MariaDB configured with:
-  - innodb-buffer-pool-size: 256M
-  - innodb-log-file-size: 64M
-  - max-connections: 100
+```
+sites/<tienda>/
+  themes/              temas propios (los padres no se versionan)
+  plugins/             plugins propios
+  docker-compose.yml   entorno local: PHP 8.4 + MariaDB con copia de staging
+  .env.example         plantilla de <tienda>.env (va en la raíz del repo)
+docker/mu-plugins/     solo para local: bloquea emails y HTTP salientes
+scripts/               snapshot de servidores y copia de la BD de staging
+docs/                  auditoría y decisiones
+```
 
-### Development Notes
-- Debug mode kept enabled for development
-- LiteSpeed Cache plugin available but disabled (activation failed due to permissions)
-- Heavy plugins (Elementor, WooCommerce) kept active as they may be required
+## Entorno local
 
-### Monitoring Performance
-To check performance improvements:
-- Use browser dev tools to measure page load times
-- Monitor Docker stats: `docker stats`
-- Check MariaDB slow queries if needed
+Requisitos: Docker Desktop, Node 20+ y Git for Windows (Git Bash).
 
-### Commands
-- Start: `npm run start`
-- Stop: `npm run stop`
-- Restart: `npm run restart`
-- Logs: `npm run logs`
-- WP-CLI: `npm run wp <command>`
-- Shell: `npm run shell`
+```bash
+npm install                                   # dependencias de todos los temas (npm workspaces)
+cp sites/ecolitio/.env.example ecolitio.env   # rellenar los datos de staging (ignorado por git)
+npm run ecolitio:db:pull                      # copia la BD de staging a local e instala temas y plugins
+npm run ecolitio:watch                        # compila el tema con Vite en modo watch
+```
+
+La BD local es una **copia de staging** con datos reales: no se comparte. El mu-plugin `docker/mu-plugins/eco-local-safety.php` bloquea emails, webhooks y otras llamadas HTTP salientes. Storefront (tema padre de Ecolitio) lo instala wp-cli; no está en el repo.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run <tienda>:start` / `:stop` | Levanta o para los contenedores |
+| `npm run <tienda>:logs` | Logs de WordPress (el `debug.log` está en `sites/<tienda>/.local/logs/`) |
+| `npm run <tienda>:wp -- plugin list` | wp-cli dentro de Docker |
+| `npm run <tienda>:shell` | Shell en el contenedor de WordPress |
+| `npm run <tienda>:db:pull` | Dump nuevo de staging → BD local |
+| `npm run <tienda>:db:reset` | Reimporta el último dump, sin conectarse a staging |
+| `npm run ecolitio:build` / `:dev` / `:watch` | Build de Vite del tema de Ecolitio |
+| `npm run snapshot:<tienda>` | Copia de solo lectura de temas y plugins del servidor (`docs/AUDITORIA-MONOREPO.md` §10) |
+
+`<tienda>` es `ecolitio` o `ecolifescooters`. Las dos tiendas pueden correr a la vez.
+
+## Flujo de trabajo
+
+- Ramas desde `develop`: `feat/<tienda>-<tema>`, `fix/…`, `chore/…`. Un PR por cambio, contra `develop`.
+- Commits con Conventional Commits en español, con la tienda como scope: `feat(ecolitio): …`.
+- No se suben temas o plugins de terceros, `uploads`, `.env`, dumps ni zips.
+- Ecolife Scooters: ver `sites/ecolifescooters/README.md`.

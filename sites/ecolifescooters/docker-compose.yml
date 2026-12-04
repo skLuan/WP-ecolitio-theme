@@ -1,0 +1,85 @@
+# Ecolife Scooters — entorno local (PHP 8.4 + MariaDB local con copia de staging)
+#
+# Se usa desde la raíz del repo, con el .env de la tienda:
+#   npm run ecolifescooters:start      (= docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml up -d)
+#   npm run ecolifescooters:db:pull    copia la BD de staging a la BD local (scripts/local-db.sh)
+#
+# La BD es LOCAL: este entorno nunca se conecta a staging ni a producción.
+# Bridge (tema padre) y sus plugins son de pago: se instalan desde ./.local/zips/ (ver README.md).
+name: ecolifescooters-local
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${LOCAL_DB_NAME:-ecolifescooters}
+  WORDPRESS_DB_USER: ${LOCAL_DB_USER:-wp}
+  WORDPRESS_DB_PASSWORD: ${LOCAL_DB_PASSWORD:-wp}
+  WORDPRESS_TABLE_PREFIX: ${WP_TABLE_PREFIX:-wp_}
+  WORDPRESS_DEBUG: 1
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_HOME', '${LOCAL_URL:-http://localhost:8081}');
+    define('WP_SITEURL', '${LOCAL_URL:-http://localhost:8081}');
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('WP_DEBUG_LOG', '/var/log/wordpress/debug.log');
+    define('WP_DEBUG_DISPLAY', true);
+    define('SCRIPT_DEBUG', true);
+    define('FS_METHOD', 'direct');
+    define('DISABLE_WP_CRON', true);
+    ${WORDPRESS_CONFIG_EXTRA_ADDITIONAL:-}
+
+x-wp-volumes: &wp-volumes
+  - wp_data:/var/www/html
+  # Tema hijo propio (la línea base desde producción llega en el paso 1.5)
+  - ./themes/bridge-child:/var/www/html/wp-content/themes/bridge-child
+  # Bloquea emails y HTTP salientes en local (la BD es una copia con datos reales)
+  - ../../docker/mu-plugins/eco-local-safety.php:/var/www/html/wp-content/mu-plugins/eco-local-safety.php:ro
+  # Datos locales
+  - ${UPLOADS_DIR:-./.local/uploads}:/var/www/html/wp-content/uploads
+  - ./.local/logs:/var/log/wordpress
+  - ./.local/zips:/zips:ro
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${LOCAL_DB_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: ${LOCAL_DB_NAME:-ecolifescooters}
+      MARIADB_USER: ${LOCAL_DB_USER:-wp}
+      MARIADB_PASSWORD: ${LOCAL_DB_PASSWORD:-wp}
+    command: --innodb-buffer-pool-size=256M --max-connections=100
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./.local/db:/dumps
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:${WP_IMAGE_TAG:-7.1-php${PHP_VERSION:-8.4}-apache}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${LOCAL_PORT:-8081}:80"
+    environment: *wp-env
+    volumes: *wp-volumes
+
+  # wp-cli: npm run ecolifescooters:wp -- <comando>
+  wpcli:
+    image: wordpress:cli-php${PHP_VERSION:-8.4}
+    profiles: ["cli"]
+    user: "33:33"   # mismo usuario (www-data) que la imagen de Apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes: *wp-volumes
+
+volumes:
+  wp_data:
+  db_data:

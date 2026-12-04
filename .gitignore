@@ -1,27 +1,47 @@
+# --- Secretos y configuración local -----------------------------------------
+# ecolitio.env, ecolifescooters.env, scripts/snapshot.<tienda>.env…
 .env
-logs/
-uploads/
-node_modules/
-*.log
-*.zip
-.DS_Store
-*.sql
+*.env
+!*.env.example
 
-plugins/
-!plugins/ecos-stores-plugin/
-!plugins/ecos-stores-plugin/**
+# --- Datos locales de cada tienda (BD importada, uploads, zips premium, logs) -
+# Ver scripts/local-db.sh. Contienen datos personales de clientes.
+sites/*/.local/
+
+# --- Snapshots de servidores (scripts/snapshot-servidor.sh) -----------------
+_snapshots/
+
+# --- Dependencias y builds ---------------------------------------------------
+node_modules/
+vendor/
+dist/
+
+# --- Restos de la estructura anterior (antes de sites/) ----------------------
+# Copias locales de wp-content en la raíz: no se versionan.
+/plugins/
+/themes/
+/uploads/
+/logs/
+
+# --- Cosas de WordPress que nunca van al repo -------------------------------
 languages/
 litespeed/
-mu-plugins/
 upgrade/
 upgrade-temp-backup/
 object-cache.php
 *.dat
+
+# --- Varios ------------------------------------------------------------------
+*.log
+*.zip
+*.sql
+.DS_Store
 themes/twenty*/
 themes/astra/
 themes/ecolitio-theme.*
 vendor/
 dist/
+
 # Snapshots de servidores (scripts/snapshot-servidor.sh) y su configuración
 _snapshots/
 scripts/snapshot.*.env
