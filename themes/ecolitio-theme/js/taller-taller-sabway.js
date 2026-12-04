@@ -1216,20 +1216,94 @@
     function enhanceStandardPdp() {
         if (!document.body.classList.contains('eco-portal-sabway--pdp')) return;
 
-        var h1 = document.querySelector('h1.product_title, .elementor-widget-woocommerce-product-title h1');
-        if (h1) {
+        document.querySelectorAll('h1.product_title, .elementor-widget-woocommerce-product-title h1').forEach(function (h1) {
             h1.textContent = (h1.textContent || '')
                 .replace(/^Bateria\b/i, 'Batería')
                 .replace(/Ecolitio\/Sabway/i, 'EcoLitio · Sabway')
                 .trim();
 
-            if (!document.querySelector('.eco-sab-pdp-back')) {
+            if (h1.parentNode && !h1.parentNode.querySelector('.eco-sab-pdp-back')) {
                 var back = document.createElement('a');
                 back.className = 'eco-sab-pdp-back';
                 back.href = cfg.shopUrl || '/tienda-sabway/';
                 back.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Volver a Stock Sabway</span>';
                 h1.parentNode.insertBefore(back, h1);
             }
+        });
+
+        // Fix known cell capacity typo in short description specs table (5 mAh -> 5.000 mAh)
+        document.querySelectorAll('.elementor-2553 .elementor-element-a63fbb4 td, .elementor-2553 .elementor-element-a63fbb4 p').forEach(function (el) {
+            if (el.textContent && el.textContent.trim() === '5 mAh') {
+                el.textContent = '5.000 mAh';
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------------
+       6B. SABWAY SIDE MINI-CART DRAWER HEADER & LIVE COUNT SYNC
+       ------------------------------------------------------------------------ */
+    function enhanceMiniCart() {
+        var widget = document.querySelector('.eco-b2b-topbar-sabway .elementor-element-6472cee');
+        if (!widget) return;
+
+        function syncMiniCartDrawer() {
+            var main = widget.querySelector('.elementor-menu-cart__main');
+            var closeBtn = main ? main.querySelector('.elementor-menu-cart__close-button') : null;
+            if (!main || !closeBtn) return;
+
+            var head = main.querySelector('.eco-sab-mc-head');
+            if (!head) {
+                head = document.createElement('div');
+                head.className = 'eco-sab-mc-head';
+                head.innerHTML = ''
+                    + '<div class="eco-sab-mc-head__title-group">'
+                    +   '<span class="eco-sab-mc-head__title">Tu carrito</span>'
+                    +   '<span class="eco-sab-mc-head__count" id="eco-sab-mc-count"></span>'
+                    + '</div>';
+                closeBtn.parentNode.insertBefore(head, closeBtn);
+                head.appendChild(closeBtn);
+            }
+
+            // Sync live item count badge from topbar qty bubble or rendered cart rows
+            var qtyEl = widget.querySelector('.elementor-button-icon-qty');
+            var totalQty = qtyEl ? parseInt(qtyEl.getAttribute('data-counter') || qtyEl.textContent, 10) : NaN;
+            if (isNaN(totalQty)) {
+                totalQty = main.querySelectorAll('.elementor-menu-cart__product').length;
+            }
+            var countEl = head.querySelector('#eco-sab-mc-count');
+            if (countEl) {
+                if (totalQty > 0) {
+                    countEl.textContent = totalQty === 1 ? '1 artículo' : (totalQty + ' artículos');
+                    countEl.style.display = 'inline-flex';
+                } else {
+                    countEl.style.display = 'none';
+                }
+            }
+
+            // Clean product titles inside mini-cart items
+            main.querySelectorAll('.elementor-menu-cart__product-name > a').forEach(function (a) {
+                if (a.dataset.sabMcTitle === '1') return;
+                a.dataset.sabMcTitle = '1';
+                a.textContent = (a.textContent || '')
+                    .replace(/^Bateria\b/i, 'Batería')
+                    .replace(/Ecolitio\/Sabway/i, 'EcoLitio · Sabway')
+                    .trim();
+            });
+        }
+
+        syncMiniCartDrawer();
+
+        if (window.jQuery) {
+            window.jQuery(document.body).on('wc_fragments_refreshed wc_fragments_loaded added_to_cart removed_from_cart', function () {
+                setTimeout(syncMiniCartDrawer, 80);
+            });
+        }
+
+        var toggle = widget.querySelector('.elementor-menu-cart__toggle_button');
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                setTimeout(syncMiniCartDrawer, 60);
+            });
         }
     }
 
@@ -1338,6 +1412,7 @@
 
     function init() {
         enhanceHeader();
+        enhanceMiniCart();
         enhanceLoginPage();
         enhanceAccountDashboard();
         enhanceCustomBatteryStudio();

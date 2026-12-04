@@ -304,6 +304,443 @@ body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-button-icon-qty {
     line-height: 16px !important;
 }
 
+/* ============================================================================
+   1A-2. SABWAY SIDE MINI-CART DRAWER (.elementor-element-6472cee — Sabway Only)
+   ============================================================================ */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 999999 !important;
+    background: rgba(4, 6, 9, 0.72) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__main {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 420px !important;
+    max-width: 94vw !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    background: linear-gradient(180deg, #0D1017 0%, #090B10 100%) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.78) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    color: #FFFFFF !important;
+    font-family: var(--sab-font) !important;
+    box-sizing: border-box !important;
+}
+
+/* Drawer Header Bar (injected by taller-taller-sabway.js) */
+body.eco-portal-sabway .eco-sab-mc-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 18px 22px !important;
+    background: rgba(6, 7, 10, 0.72) !important;
+    border-bottom: 1px solid var(--sab-hairline) !important;
+    flex-shrink: 0 !important;
+}
+
+body.eco-portal-sabway .eco-sab-mc-head__title-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+}
+
+body.eco-portal-sabway .eco-sab-mc-head__title {
+    font-family: var(--sab-font) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+body.eco-portal-sabway .eco-sab-mc-head__count {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    background: var(--sab-crimson-soft) !important;
+    border: 1px solid var(--sab-crimson-border) !important;
+    color: #FFFFFF !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button {
+    position: relative !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button::before,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    width: 13px !important;
+    height: 1.6px !important;
+    background: #D4D8E1 !important;
+    border-radius: 2px !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button::before {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button:hover {
+    background: var(--sab-crimson-soft) !important;
+    border-color: var(--sab-crimson-border) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button:hover::before,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__close-button:hover::after {
+    background: #FFFFFF !important;
+}
+
+/* Inner WooCommerce cart container: Scrollable items + Pinned Footer */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .widget_shopping_cart_content {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__products {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    max-height: none !important;
+    padding: 18px 20px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product {
+    display: grid !important;
+    grid-template-columns: 62px minmax(0, 1fr) 26px !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 13px !important;
+    row-gap: 8px !important;
+    align-items: start !important;
+    padding: 14px !important;
+    margin: 0 !important;
+    background: rgba(255, 255, 255, 0.028) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 13px !important;
+    transition: border-color 0.16s ease !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product:hover {
+    border-color: var(--sab-hairline-strong) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-image {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: 62px !important;
+    height: 62px !important;
+    background: #06070A !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 9px !important;
+    padding: 5px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-image a,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name > a {
+    display: block !important;
+    color: #FFFFFF !important;
+    font-family: var(--sab-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.38 !important;
+    text-decoration: none !important;
+    transition: color 0.16s ease !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name > a:hover {
+    color: var(--sab-crimson-hover) !important;
+}
+
+/* Crisp Recessed 2-Col Specs inside Mini-Cart Item */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name dl.variation {
+    display: grid !important;
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+    gap: 4px 10px !important;
+    margin: 9px 0 0 !important;
+    padding: 8px 10px !important;
+    background: #07090E !important;
+    border: 1px solid rgba(255, 255, 255, 0.055) !important;
+    border-radius: 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name dl.variation dt {
+    float: none !important;
+    clear: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--sab-muted) !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name dl.variation dd {
+    float: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #E4E4E7 !important;
+    font-weight: 500 !important;
+    word-break: break-word !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-name dl.variation dd p {
+    margin: 0 !important;
+}
+
+/* Product Price Row — Pure White Tabular (zero blue leak!) */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-price {
+    grid-column: 2 / span 2 !important;
+    grid-row: 2 !important;
+    margin: 2px 0 0 !important;
+    padding: 8px 0 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.055) !important;
+    font-family: var(--sab-font) !important;
+    font-size: 13px !important;
+    color: var(--sab-muted) !important;
+    text-align: left !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-price .quantity {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 5px !important;
+    color: var(--sab-muted) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-price .product-quantity {
+    color: var(--sab-muted) !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-price .woocommerce-Price-amount,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-price bdi {
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Top-Right Geometric Remove Button (replaces floating red circle!) */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__product-remove {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    align-self: start !important;
+    justify-self: end !important;
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a {
+    position: relative !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a::before,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 10px !important;
+    height: 1.5px !important;
+    background: #8A93A2 !important;
+    border-radius: 2px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a::before {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a:hover {
+    background: var(--sab-crimson-soft) !important;
+    border-color: var(--sab-crimson-border) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a:hover::before,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-widget-woocommerce-menu-cart.elementor-element-6472cee .elementor-menu-cart__product-remove a:hover::after {
+    background: #FFFFFF !important;
+}
+
+/* Pinned Bottom Summary & Action Footer */
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__subtotal {
+    margin-top: auto !important;
+    padding: 18px 22px 14px !important;
+    background: rgba(7, 9, 13, 0.96) !important;
+    border-top: 1px solid var(--sab-hairline) !important;
+    border-bottom: 0 !important;
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    text-align: left !important;
+    color: var(--sab-muted) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    flex-shrink: 0 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__subtotal strong {
+    color: var(--sab-muted) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__subtotal .woocommerce-Price-amount,
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__subtotal bdi {
+    color: #FFFFFF !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons {
+    margin: 0 !important;
+    padding: 2px 22px 22px !important;
+    background: rgba(7, 9, 13, 0.96) !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1.25fr !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons a.elementor-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    font-family: var(--sab-font) !important;
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons a.elementor-button--view-cart {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--sab-hairline-strong) !important;
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons a.elementor-button--view-cart:hover {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons a.elementor-button--checkout {
+    background: var(--sab-crimson) !important;
+    border: 1px solid var(--sab-crimson) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .elementor-menu-cart__footer-buttons a.elementor-button--checkout:hover {
+    background: var(--sab-crimson-hover) !important;
+    border-color: var(--sab-crimson-hover) !important;
+}
+
+body.eco-portal-sabway .eco-b2b-topbar-sabway .elementor-element-6472cee .woocommerce-mini-cart__empty-message {
+    color: var(--sab-muted) !important;
+    font-size: 14px !important;
+    text-align: center !important;
+    padding: 56px 24px !important;
+    margin: auto 0 !important;
+}
+
 /* 1B. Frosted Obsidian Main Nav Bar (66px) */
 body.eco-portal-sabway .elementor-2540 .eco-b2b-header-sabway {
     position: relative !important;
@@ -3568,9 +4005,14 @@ body.eco-portal-sabway .eco-sab-btn-primary:hover {
    6. STANDARD BATTERY SINGLE PRODUCT PAGE (Template 2553 for Sabway)
    ============================================================================ */
 body.eco-portal-sabway--pdp .elementor-2553 {
-    background: var(--sab-bg) !important;
+    background: transparent !important;
     background-image: none !important;
     padding: 36px 0 76px !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 > .elementor-element-7fd609e,
+body.eco-portal-sabway--pdp .elementor-2553 > .elementor-element-7fd609e > .e-con-inner {
+    overflow: visible !important;
 }
 
 body.eco-portal-sabway--pdp .elementor-2553 > .elementor-element-7fd609e > .e-con-inner {
@@ -3579,6 +4021,45 @@ body.eco-portal-sabway--pdp .elementor-2553 > .elementor-element-7fd609e > .e-co
     padding: 0 28px !important;
     gap: 32px !important;
     align-items: flex-start !important;
+}
+
+/* CRITICAL FIX: Disable broken Elementor JS sticky on left buy-box (4447c30)
+   that overlapped the description & specs table below on scroll! */
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-4447c30 {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-4447c30.elementor-sticky__spacer,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-84cb4ae.elementor-sticky__spacer {
+    display: none !important;
+}
+
+/* Keep the right battery gallery cleanly CSS-sticky on desktop while scrolling specs */
+@media (min-width: 1025px) {
+    body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-246c8f8 {
+        position: sticky !important;
+        top: 124px !important;
+        align-self: flex-start !important;
+    }
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-84cb4ae {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
 }
 
 body.eco-portal-sabway--pdp .eco-sab-pdp-back {
@@ -3596,17 +4077,21 @@ body.eco-portal-sabway--pdp .eco-sab-pdp-back:hover {
     color: #FFFFFF;
 }
 
-/* Replace legacy Elementor red borders on 4ae3e15 (buy box) & 84cb4ae (gallery) */
+/* Frosted obsidian cards replacing legacy Elementor red borders */
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-4ae3e15,
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-84cb4ae {
     border: 1px solid var(--sab-hairline) !important;
     border-radius: 16px !important;
-    background: var(--sab-surface) !important;
+    background: rgba(14, 17, 23, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     box-shadow: none !important;
     padding: 28px !important;
+    box-sizing: border-box !important;
 }
 
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-4447c30,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-512ced5,
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4,
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-246c8f8,
 body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-bef0ecd,
@@ -3615,6 +4100,66 @@ body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-e88c185 {
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
+}
+
+/* Clean separation between Buy Box and Description / Technical Specs table */
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 {
+    margin-top: 28px !important;
+    padding-top: 24px !important;
+    border-top: 1px solid var(--sab-hairline) !important;
+    width: 100% !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 p {
+    color: var(--sab-text-2) !important;
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    margin: 0 0 18px !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    margin: 18px 0 0 !important;
+    background: #090C11 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr td,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr th {
+    padding: 12px 16px !important;
+    font-size: 13.5px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055) !important;
+    background: transparent !important;
+    color: #E4E4E7 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:nth-child(even) td,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:nth-child(even) th {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:last-child td,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:last-child th {
+    border-bottom: 0 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table td:first-child,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table th:first-child {
+    color: var(--sab-muted) !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table td:last-child,
+body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-a63fbb4 table th:last-child {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Stack price cleanly ABOVE the variation & add-on selects */
@@ -3648,12 +4193,22 @@ body.eco-portal-sabway--pdp .elementor-2553 h1.product_title {
     margin: 0 0 8px !important;
 }
 
-body.eco-portal-sabway--pdp .elementor-2553 .price {
+body.eco-portal-sabway--pdp .elementor-2553 .price,
+body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-price .price,
+body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-price .price ins {
     font-size: 1.6rem !important;
     font-weight: 700 !important;
     color: #FFFFFF !important;
     font-variant-numeric: tabular-nums;
     margin: 0 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-price {
+    background: #0A0D13 !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    margin: 6px 0 12px !important;
 }
 
 body.eco-portal-sabway--pdp .elementor-2553 button.single_add_to_cart_button {
