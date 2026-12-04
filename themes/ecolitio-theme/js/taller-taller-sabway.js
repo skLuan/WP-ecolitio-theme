@@ -260,27 +260,59 @@
             });
         }
 
-        // Clean Orders table button label
+        // Clean Orders table button label & status pill badges
         document.querySelectorAll('.eco-account-root-sabway .woocommerce-orders-table a.woocommerce-button.view').forEach(function (btn) {
             if (!btn.dataset.ecoClean) {
                 btn.dataset.ecoClean = '1';
                 btn.innerHTML = '<span>Ver pedido</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
             }
         });
+        document.querySelectorAll('.eco-account-root-sabway .woocommerce-orders-table td.woocommerce-orders-table__cell-order-status').forEach(function (td) {
+            if (td.querySelector('.eco-sab-status-badge')) return;
+            var txt = (td.textContent || '').trim();
+            if (!txt) return;
+            var low = txt.toLowerCase();
+            var cls = 'eco-sab-status-badge';
+            if (low.indexOf('complet') !== -1) cls += ' is-completed';
+            else if (low.indexOf('proces') !== -1) cls += ' is-processing';
+            else if (low.indexOf('cancel') !== -1 || low.indexOf('fall') !== -1) cls += ' is-cancelled';
+            td.innerHTML = '<span class="' + cls + '">' + escHtml(txt) + '</span>';
+        });
 
-        // Add subtle architectural section header on Orders / Addresses / Account Details
+        // Clean "Editar" pill text on Address cards
+        document.querySelectorAll('.eco-account-root-sabway .woocommerce-Addresses .woocommerce-Address-title a.edit').forEach(function (a) {
+            if (!a.dataset.ecoEditClean) {
+                a.dataset.ecoEditClean = '1';
+                a.textContent = 'Editar';
+            }
+        });
+
+        // Add subtle architectural section header on Orders / View Order / Addresses / Payment / Account Details
         var accContent = document.querySelector('.eco-account-root-sabway .woocommerce-MyAccount-content');
         if (accContent && !accContent.querySelector('.elementor-4694') && !accContent.querySelector('.eco-sab-sub-head')) {
             var p = window.location.pathname || '';
             var title = null;
             var subtitle = null;
-            if (p.indexOf('/orders') !== -1) {
+            var backHref = null;
+            var backLabel = null;
+            if (p.indexOf('/view-order/') !== -1) {
+                var mOrd = p.match(/\/view-order\/(\d+)/);
+                title = mOrd ? ('Pedido #' + mOrd[1]) : 'Detalle del pedido';
+                subtitle = 'Resumen completo de artículos, importes y dirección.';
+                backHref = cfg.ordersUrl || '/mi-cuenta/orders/';
+                backLabel = 'Volver a pedidos';
+            } else if (p.indexOf('/orders') !== -1) {
                 title = 'Pedidos';
                 subtitle = 'Consulta el estado y detalle de tus pedidos.';
+            } else if (p.indexOf('/edit-address/') !== -1 && !/\/edit-address\/?$/.test(p)) {
+                title = p.indexOf('envio') !== -1 ? 'Dirección de envío' : 'Dirección de facturación';
+                subtitle = 'Actualiza los datos de entrega o facturación de tu cuenta.';
+                backHref = '/mi-cuenta/edit-address/';
+                backLabel = 'Volver a direcciones';
             } else if (p.indexOf('/edit-address') !== -1) {
                 title = 'Direcciones';
                 subtitle = 'Gestiona tus direcciones de envío y facturación.';
-            } else if (p.indexOf('/payment-methods') !== -1) {
+            } else if (p.indexOf('/payment-methods') !== -1 || p.indexOf('/add-payment-method') !== -1) {
                 title = 'Métodos de pago';
                 subtitle = 'Tarjetas y opciones guardadas para tus pedidos.';
             } else if (p.indexOf('/edit-account') !== -1) {
@@ -290,7 +322,9 @@
             if (title) {
                 var subHead = document.createElement('header');
                 subHead.className = 'eco-sab-sub-head';
-                subHead.innerHTML = '<h1>' + escHtml(title) + '</h1><p>' + escHtml(subtitle) + '</p>';
+                subHead.innerHTML = ''
+                    + (backHref ? ('<a href="' + escHtml(backHref) + '" class="eco-sab-sub-head__back"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>' + escHtml(backLabel) + '</span></a>') : '')
+                    + '<h1>' + escHtml(title) + '</h1><p>' + escHtml(subtitle) + '</p>';
                 accContent.insertBefore(subHead, accContent.firstChild);
             }
         }

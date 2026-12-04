@@ -31,15 +31,53 @@
 }
 
 /* ============================================================================
-   0. BASE CANVAS, LEGACY GLOW CLEANUP & STOREFRONT RESET
+   0. BASE CANVAS, VOLUMETRIC CRIMSON SMOKE ATMOSPHERE & STOREFRONT RESET
    ============================================================================ */
 body.eco-portal-sabway {
-    background-color: var(--sab-bg) !important;
-    background-image: none !important;
+    position: relative !important;
+    background-color: #07080B !important;
+    background-image:
+        radial-gradient(ellipse 62% 48% at 86% 10%, rgba(217, 35, 41, 0.19) 0%, rgba(145, 22, 28, 0.085) 38%, transparent 72%),
+        radial-gradient(ellipse 52% 56% at 10% 46%, rgba(185, 28, 28, 0.15) 0%, rgba(115, 18, 24, 0.06) 44%, transparent 75%),
+        radial-gradient(ellipse 68% 42% at 64% 94%, rgba(217, 35, 41, 0.13) 0%, rgba(110, 16, 22, 0.05) 45%, transparent 76%),
+        radial-gradient(ellipse 44% 34% at 48% 24%, rgba(220, 38, 38, 0.065) 0%, transparent 70%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
     color: var(--sab-text) !important;
     font-family: var(--sab-font) !important;
     overflow-x: clip !important;
     -webkit-font-smoothing: antialiased;
+}
+
+/* Soft organic drifting crimson smoke texture layer (pure CSS, zero layout impact) */
+body.eco-portal-sabway::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+    background-image:
+        radial-gradient(circle at 22% 28%, rgba(217, 35, 41, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 78% 64%, rgba(180, 24, 30, 0.15) 0%, transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0065' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='1.2 0 0 0 0.18  0 0.12 0 0 0  0 0 0.14 0 0  0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23s)'/%3E%3C/svg%3E");
+    background-size: cover, cover, cover;
+    mix-blend-mode: screen;
+}
+
+body.eco-portal-sabway #page,
+body.eco-portal-sabway .site,
+body.eco-portal-sabway .elementor-location-single,
+body.eco-portal-sabway .elementor-location-archive,
+body.eco-portal-sabway .elementor-2453,
+body.eco-portal-sabway .elementor-2117,
+body.eco-portal-sabway .elementor-3069,
+body.eco-portal-sabway .elementor-3458,
+body.eco-portal-sabway .elementor-2553,
+body.eco-portal-sabway .elementor-2846,
+body.eco-portal-sabway .elementor-2115 {
+    position: relative;
+    z-index: 1;
 }
 
 body.eco-portal-sabway .entry-header,
@@ -573,7 +611,7 @@ body.eco-portal-sabway .elementor-menu-cart__footer-buttons .elementor-button--v
    ============================================================================ */
 body.eco-portal-sabway--login .elementor-2453,
 body.eco-portal-sabway--login .elementor-2453 .elementor-element-033de84 {
-    background: var(--sab-bg) !important;
+    background: transparent !important;
     background-image: none !important;
     min-height: calc(100vh - 180px) !important;
     display: flex !important;
@@ -840,7 +878,7 @@ body.eco-portal-sabway--login .eco-sab-login-back a:hover {
    ============================================================================ */
 body.eco-portal-sabway--account .elementor-2117,
 body.eco-portal-sabway--account .eco-account-root-sabway {
-    background: var(--sab-bg) !important;
+    background: transparent !important;
     background-image: none !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -882,7 +920,9 @@ body.eco-portal-sabway--account .eco-account-root-sabway nav.woocommerce-MyAccou
     width: 100% !important;
     margin: 0 !important;
     padding: 16px 12px 14px !important;
-    background: var(--sab-surface) !important;
+    background: rgba(14, 17, 23, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     border: 1px solid var(--sab-hairline) !important;
     border-radius: 14px !important;
     box-shadow: none !important;
@@ -1080,7 +1120,9 @@ body.eco-portal-sabway--account .eco-sab-dash__grid {
 body.eco-portal-sabway--account .eco-sab-tile {
     display: flex;
     flex-direction: column;
-    background: var(--sab-surface);
+    background: rgba(14, 17, 23, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--sab-hairline);
     border-radius: 16px;
     overflow: hidden;
@@ -1090,15 +1132,17 @@ body.eco-portal-sabway--account .eco-sab-tile {
 }
 
 body.eco-portal-sabway--account .eco-sab-tile:hover {
-    background: var(--sab-surface-2);
-    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(20, 24, 34, 0.92);
+    border-color: rgba(217, 35, 41, 0.34);
     transform: translateY(-2px);
 }
 
 body.eco-portal-sabway--account .eco-sab-tile__media {
     width: 100%;
-    height: 150px;
-    background: linear-gradient(180deg, #07090D 0%, #0D1017 100%);
+    height: 152px;
+    background:
+        radial-gradient(ellipse 74% 68% at 50% 58%, rgba(217, 35, 41, 0.16) 0%, rgba(14, 17, 23, 0) 72%),
+        linear-gradient(180deg, rgba(7, 9, 13, 0.92) 0%, rgba(13, 16, 23, 0.86) 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
@@ -1232,16 +1276,31 @@ body.eco-portal-sabway--account .eco-sab-dash__spec span {
     color: var(--sab-muted);
 }
 
-/* 3C. Sub-Page Headers, Orders Table & Forms */
+/* 3C. Sub-Page Headers, Orders Table, View Order, Addresses, Payment Methods & Edit Account */
 body.eco-portal-sabway--account .eco-sab-sub-head {
     margin: 0 0 24px;
     padding-bottom: 18px;
     border-bottom: 1px solid var(--sab-hairline);
 }
 
+body.eco-portal-sabway--account .eco-sab-sub-head__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--sab-muted) !important;
+    text-decoration: none !important;
+    margin: 0 0 10px;
+    transition: color 0.16s ease;
+}
+
+body.eco-portal-sabway--account .eco-sab-sub-head__back:hover {
+    color: #FFFFFF !important;
+}
+
 body.eco-portal-sabway--account .eco-sab-sub-head h1 {
     font-family: var(--sab-font) !important;
-    font-size: 1.55rem !important;
+    font-size: 1.65rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.025em !important;
     color: #FFFFFF !important;
@@ -1254,11 +1313,13 @@ body.eco-portal-sabway--account .eco-sab-sub-head p {
     margin: 0 !important;
 }
 
+/* --- ORDERS TABLE (/mi-cuenta/orders/) --- */
 body.eco-portal-sabway--account table.woocommerce-orders-table {
     width: 100% !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
-    background: var(--sab-surface) !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
     border: 1px solid var(--sab-hairline) !important;
     border-radius: 14px !important;
     overflow: hidden !important;
@@ -1266,50 +1327,88 @@ body.eco-portal-sabway--account table.woocommerce-orders-table {
 }
 
 body.eco-portal-sabway--account table.woocommerce-orders-table thead th {
-    background: #0B0E14 !important;
+    background: rgba(9, 11, 16, 0.9) !important;
     color: var(--sab-muted) !important;
     font-size: 11px !important;
     font-weight: 600 !important;
     letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
-    padding: 14px 18px !important;
+    padding: 14px 20px !important;
+    border: 0 !important;
     border-bottom: 1px solid var(--sab-hairline) !important;
     text-align: left !important;
 }
 
+/* Note: WooCommerce renders Order Number cell as <th scope="row"> inside <tbody>! */
+body.eco-portal-sabway--account table.woocommerce-orders-table tbody th,
 body.eco-portal-sabway--account table.woocommerce-orders-table tbody td {
     background: transparent !important;
     color: var(--sab-text-2) !important;
     font-size: 13.5px !important;
-    padding: 16px 18px !important;
+    font-weight: 400 !important;
+    padding: 17px 20px !important;
+    border: 0 !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
     vertical-align: middle !important;
+    text-align: left !important;
     font-variant-numeric: tabular-nums;
 }
 
+body.eco-portal-sabway--account table.woocommerce-orders-table tbody tr:last-child th,
 body.eco-portal-sabway--account table.woocommerce-orders-table tbody tr:last-child td {
     border-bottom: 0 !important;
 }
 
+body.eco-portal-sabway--account table.woocommerce-orders-table tbody tr:hover th,
 body.eco-portal-sabway--account table.woocommerce-orders-table tbody tr:hover td {
-    background: rgba(255, 255, 255, 0.02) !important;
+    background: rgba(255, 255, 255, 0.025) !important;
 }
 
-body.eco-portal-sabway--account a[href*="view-order"],
-body.eco-portal-sabway--account .elementor-2117 .eco-account-root-sabway .elementor-widget-woocommerce-my-account table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-number a,
-body.eco-portal-sabway--account .eco-account-root-sabway .woocommerce table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a,
-body.eco-portal-sabway--account table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a {
+body.eco-portal-sabway--account .woocommerce-orders-table tbody th.woocommerce-orders-table__cell-order-number a,
+body.eco-portal-sabway--account .woocommerce-orders-table tbody td.woocommerce-orders-table__cell-order-number a {
     color: #FFFFFF !important;
     font-weight: 600 !important;
     text-decoration: none !important;
-    text-decoration-line: none !important;
     border-bottom: 0 !important;
 }
 
-body.eco-portal-sabway--account .elementor-2117 .eco-account-root-sabway .elementor-widget-woocommerce-my-account table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-number a:hover,
-body.eco-portal-sabway--account .eco-account-root-sabway .woocommerce table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a:hover,
-body.eco-portal-sabway--account table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a:hover {
+body.eco-portal-sabway--account .woocommerce-orders-table tbody th.woocommerce-orders-table__cell-order-number a:hover,
+body.eco-portal-sabway--account .woocommerce-orders-table tbody td.woocommerce-orders-table__cell-order-number a:hover {
     color: var(--sab-crimson-hover) !important;
+}
+
+body.eco-portal-sabway--account .eco-sab-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--sab-hairline);
+    font-size: 12px;
+    font-weight: 500;
+    color: #E4E4E7;
+    white-space: nowrap;
+}
+
+body.eco-portal-sabway--account .eco-sab-status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F59E0B;
+}
+
+body.eco-portal-sabway--account .eco-sab-status-badge.is-completed::before {
+    background: #22C55E;
+}
+
+body.eco-portal-sabway--account .eco-sab-status-badge.is-processing::before {
+    background: #38BDF8;
+}
+
+body.eco-portal-sabway--account .eco-sab-status-badge.is-cancelled::before {
+    background: var(--sab-crimson);
 }
 
 body.eco-portal-sabway--account table.woocommerce-orders-table a.woocommerce-button.view::before,
@@ -1323,7 +1422,7 @@ body.eco-portal-sabway--account table.woocommerce-orders-table a.woocommerce-but
     align-items: center !important;
     gap: 6px !important;
     padding: 8px 14px !important;
-    background: rgba(255, 255, 255, 0.04) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid var(--sab-hairline-strong) !important;
     border-radius: 8px !important;
     color: #FFFFFF !important;
@@ -1331,24 +1430,510 @@ body.eco-portal-sabway--account table.woocommerce-orders-table a.woocommerce-but
     font-weight: 500 !important;
     text-decoration: none !important;
     box-shadow: none !important;
+    white-space: nowrap !important;
     transition: border-color 0.18s ease, background-color 0.18s ease !important;
 }
 
 body.eco-portal-sabway--account table.woocommerce-orders-table a.woocommerce-button.view:hover {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
+    background: var(--sab-crimson) !important;
+    border-color: var(--sab-crimson) !important;
+}
+
+/* --- VIEW ORDER DETAIL (/mi-cuenta/view-order/XXXX/) --- */
+body.eco-portal-sabway--account .woocommerce-MyAccount-content-wrapper > p:first-of-type {
+    color: var(--sab-text-2) !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 22px !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content mark {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content mark.order-status {
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: rgba(217, 35, 41, 0.14) !important;
+    border: 1px solid var(--sab-crimson-border) !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-order-details__title,
+body.eco-portal-sabway--account .woocommerce-column__title {
+    font-family: var(--sab-font) !important;
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+    margin: 26px 0 14px !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin: 0 0 28px !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details thead th {
+    background: rgba(9, 11, 16, 0.9) !important;
+    color: var(--sab-muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 14px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--sab-hairline) !important;
+    text-align: left !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details tbody td,
+body.eco-portal-sabway--account table.woocommerce-table--order-details tfoot th,
+body.eco-portal-sabway--account table.woocommerce-table--order-details tfoot td {
+    background: transparent !important;
+    color: #E4E4E7 !important;
+    font-size: 13.5px !important;
+    padding: 15px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    vertical-align: top !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details tfoot tr:last-child th,
+body.eco-portal-sabway--account table.woocommerce-table--order-details tfoot tr:last-child td {
+    border-bottom: 0 !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details td.product-name a {
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details td.product-name a:hover {
+    color: var(--sab-crimson-hover) !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details .product-quantity {
+    color: var(--sab-muted) !important;
+    font-weight: 500 !important;
+    margin-left: 6px !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details ul.wc-item-meta {
+    list-style: none !important;
+    margin: 6px 0 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details ul.wc-item-meta li {
+    color: var(--sab-muted) !important;
+    font-size: 12.5px !important;
+    display: flex !important;
+    gap: 6px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details ul.wc-item-meta li strong {
+    color: #9CA3AF !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway--account table.woocommerce-table--order-details ul.wc-item-meta li p {
+    color: #D4D8E1 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-customer-details address {
+    background: rgba(14, 17, 23, 0.86) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 14px !important;
+    padding: 20px 22px !important;
+    color: var(--sab-text-2) !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+    margin: 0 !important;
+}
+
+/* --- ADDRESSES OVERVIEW (/mi-cuenta/edit-address/) --- */
+body.eco-portal-sabway--account .woocommerce-Addresses.col2-set {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100% !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses.col2-set::before,
+body.eco-portal-sabway--account .woocommerce-Addresses.col2-set::after {
+    display: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 14px !important;
+    padding: 22px 24px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding-bottom: 14px !important;
+    margin: 0 0 16px !important;
+    border-bottom: 1px solid var(--sab-hairline) !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title::before,
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title::after {
+    display: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title h2,
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title h3 {
+    float: none !important;
+    font-family: var(--sab-font) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title a.edit {
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    text-indent: 0 !important;
+    overflow: visible !important;
+    padding: 6px 14px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--sab-hairline-strong) !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    position: static !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title a.edit::before,
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title a.edit::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address-title a.edit:hover {
+    background: var(--sab-crimson) !important;
+    border-color: var(--sab-crimson) !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-Addresses .woocommerce-Address address {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    line-height: 1.75 !important;
+    color: var(--sab-text-2) !important;
+}
+
+/* --- EDIT ADDRESS FORM (/mi-cuenta/edit-address/facturacion|envio/) --- */
+body.eco-portal-sabway--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 16px !important;
+    padding: 28px 30px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) > h2,
+body.eco-portal-sabway--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) > h3 {
+    display: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields,
+body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px 20px !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper .form-row {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-column: 1 / -1 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper .form-row-first {
+    grid-column: 1 / 2 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper .form-row-last {
+    grid-column: 2 / 3 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields .form-row label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #D4D8E1 !important;
+    margin: 0 0 7px !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields .select2-container,
+body.eco-portal-sabway--account .woocommerce-address-fields .select2-container .selection {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields .select2-container--default .select2-selection--single {
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 9px !important;
+    height: 46px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-address-fields > p:last-of-type {
+    margin: 24px 0 0 !important;
+}
+
+/* --- PAYMENT METHODS (/mi-cuenta/payment-methods/ & /add-payment-method/) --- */
+body.eco-portal-sabway--account .woocommerce-MyAccount-content .woocommerce-info,
+body.eco-portal-sabway--account .woocommerce-MyAccount-content .woocommerce-message {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-left: 3px solid var(--sab-crimson) !important;
+    border-radius: 12px !important;
+    color: var(--sab-text-2) !important;
+    font-size: 14px !important;
+    padding: 18px 20px !important;
+    margin: 0 0 22px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content .woocommerce-info::before,
+body.eco-portal-sabway--account .woocommerce-MyAccount-content .woocommerce-message::before {
+    position: static !important;
+    color: var(--sab-crimson-hover) !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content > .woocommerce-MyAccount-content-wrapper > a.button,
+body.eco-portal-sabway--account .woocommerce-MyAccount-content a.button[href*="add-payment-method"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: var(--sab-crimson) !important;
+    color: #FFFFFF !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 12px 22px !important;
+    font-family: var(--sab-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-sabway--account .woocommerce-MyAccount-content a.button[href*="add-payment-method"]:hover {
+    background: var(--sab-crimson-hover) !important;
+}
+
+body.eco-portal-sabway--account #add_payment_method #payment {
+    background: rgba(14, 17, 23, 0.86) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 14px !important;
+    padding: 24px !important;
+}
+
+/* --- EDIT ACCOUNT FORM (/mi-cuenta/edit-account/) --- */
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--sab-hairline) !important;
+    border-radius: 16px !important;
+    padding: 28px 30px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px 20px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm .clear {
+    display: none !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm > p,
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm > fieldset {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-column: 1 / -1 !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm > p.form-row-first {
+    grid-column: 1 / 2 !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm > p.form-row-last {
+    grid-column: 2 / 3 !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #D4D8E1 !important;
+    margin: 0 0 7px !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm label .required {
+    color: var(--sab-crimson-hover) !important;
+    text-decoration: none !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm #account_display_name_description {
+    display: block !important;
+    margin-top: 6px !important;
+    font-size: 12px !important;
+    color: var(--sab-muted) !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm #account_display_name_description em {
+    font-style: normal !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm fieldset {
+    border: 0 !important;
+    border-top: 1px solid var(--sab-hairline) !important;
+    margin-top: 10px !important;
+    padding-top: 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    background: transparent !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm fieldset legend {
+    font-family: var(--sab-font) !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    padding: 0 0 8px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    background: transparent !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm fieldset p {
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm .password-input {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm .password-input input {
+    padding-right: 46px !important;
+}
+
+body.eco-portal-sabway--account .woocommerce form.woocommerce-EditAccountForm .password-input button.show-password-input,
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm .show-password-input {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 34px !important;
+    height: 34px !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    border-radius: 7px !important;
+    color: #8A93A2 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-sabway--account form.woocommerce-EditAccountForm .show-password-input:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.05) !important;
 }
 
 body.eco-portal-sabway--account .woocommerce-MyAccount-content input[type="text"],
 body.eco-portal-sabway--account .woocommerce-MyAccount-content input[type="email"],
 body.eco-portal-sabway--account .woocommerce-MyAccount-content input[type="password"],
 body.eco-portal-sabway--account .woocommerce-MyAccount-content input[type="tel"] {
+    width: 100% !important;
+    height: 46px !important;
     background: #06080B !important;
     border: 1px solid #242936 !important;
     border-radius: 9px !important;
     color: #FFFFFF !important;
-    padding: 11px 14px !important;
+    font-family: var(--sab-font) !important;
+    font-size: 14px !important;
+    padding: 0 14px !important;
     box-shadow: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.16s ease !important;
 }
 
 body.eco-portal-sabway--account .woocommerce-MyAccount-content input:focus {
@@ -1361,9 +1946,13 @@ body.eco-portal-sabway--account .woocommerce-MyAccount-content button[type="subm
     color: #FFFFFF !important;
     border: 0 !important;
     border-radius: 9px !important;
-    padding: 12px 24px !important;
+    padding: 12px 26px !important;
+    font-family: var(--sab-font) !important;
+    font-size: 14px !important;
     font-weight: 600 !important;
     box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease !important;
 }
 
 body.eco-portal-sabway--account .woocommerce-MyAccount-content button[type="submit"]:hover {
@@ -3648,7 +4237,38 @@ body.eco-portal-sabway--cart .elementor-2115 a.checkout-button:hover {
     }
 }
 
+/* Let volumetric crimson smoke drift naturally through all Sabway page containers */
+body.eco-portal-sabway--medida .elementor-3458,
+body.eco-portal-sabway--medida .eco-sab-medida-masthead,
+body.eco-portal-sabway--medida .elementor-3458 .elementor-element-e4d4f17,
+body.eco-portal-sabway--medida .elementor-3458 .elementor-element-7d1bb1f4,
+body.eco-portal-sabway--shop .elementor-3069,
+body.eco-portal-sabway--shop .elementor-3069 .elementor-element-13142ec5,
+body.eco-portal-sabway--pdp .elementor-2553,
+body.eco-portal-sabway--reparaciones .elementor-2846,
+body.eco-portal-sabway--reparaciones .eco-repara-root-sabway,
+body.eco-portal-sabway--cart .elementor-2115 {
+    background-color: transparent !important;
+}
+
 @media (max-width: 767px) {
+    body.eco-portal-sabway--account .woocommerce-Addresses.col2-set,
+    body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper,
+    body.eco-portal-sabway--account form.woocommerce-EditAccountForm {
+        grid-template-columns: 1fr !important;
+    }
+
+    body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper .form-row-first,
+    body.eco-portal-sabway--account .woocommerce-address-fields__field-wrapper .form-row-last,
+    body.eco-portal-sabway--account form.woocommerce-EditAccountForm > p.form-row-first,
+    body.eco-portal-sabway--account form.woocommerce-EditAccountForm > p.form-row-last {
+        grid-column: 1 / -1 !important;
+    }
+
+    body.eco-portal-sabway--account form.woocommerce-EditAccountForm,
+    body.eco-portal-sabway--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) {
+        padding: 20px 16px !important;
+    }
     body.eco-portal-sabway .eco-sab-wrap,
     body.eco-portal-sabway .elementor-2540 .eco-b2b-topbar-sabway > .e-con-inner,
     body.eco-portal-sabway .elementor-2540 .eco-b2b-header-sabway > .e-con-inner,
