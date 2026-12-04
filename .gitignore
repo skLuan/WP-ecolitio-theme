@@ -22,3 +22,6 @@ themes/astra/
 themes/ecolitio-theme.*
 vendor/
 dist/
+# Snapshots de servidores (scripts/snapshot-servidor.sh) y su configuración
+_snapshots/
+scripts/snapshot.*.env
