@@ -44,6 +44,16 @@ La BD local es una **copia de staging** con datos reales: no se comparte. El mu-
 
 `<tienda>` es `ecolitio` o `ecolifescooters`. Las dos tiendas pueden correr a la vez.
 
+## Documentación
+
+| Para | Lee |
+|---|---|
+| Entender cómo funciona el monorepo (devs nuevos) | [`docs/MONOREPO.md`](docs/MONOREPO.md) |
+| Agentes de IA (Codex, Cursor, Kilo Code, Kimi…) | [`AGENTS.md`](AGENTS.md) · Claude Code: [`CLAUDE.md`](CLAUDE.md) · índice: [`llms.txt`](llms.txt) |
+| IAs de chat sin acceso al repo (Kimi Chat, ChatGPT…) | Pega [`AGENTS.md`](AGENTS.md) y las últimas entradas de [`Journal.md`](Journal.md) |
+| Qué se hizo en cada sesión, qué funcionó y qué no | [`Journal.md`](Journal.md) (añade tu entrada al terminar) |
+| Por qué se decidió cada cosa, contratos y seguridad | [`docs/AUDITORIA-MONOREPO.md`](docs/AUDITORIA-MONOREPO.md) |
+
 ## Flujo de trabajo
 
 - Ramas desde `develop`: `feat/<tienda>-<tema>`, `fix/…`, `chore/…`. Un PR por cambio, contra `develop`.
