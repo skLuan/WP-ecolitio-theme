@@ -1,0 +1,704 @@
+/**
+ * EcoLitio Standard Batteries Archive & 4-Step Visual Configurator
+ *
+ * Conditionally enqueued ONLY on /categoria-producto/baterias/ and standard battery PDPs
+ * (IDs 2317, 2329, 2340, 2351, 2362) for public shoppers.
+ *
+ * @package Ecolitio
+ * @since   1.1.0
+ */
+
+/* ============================================================================
+   1. /categoria-producto/baterias/ — ARCHITECTURAL HEADER, FILTER & CARDS
+   ============================================================================ */
+body.eco-baterias-archive .elementor-2481 .elementor-element-57e07be {
+    max-width: 1380px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 36px 24px 64px !important;
+    box-sizing: border-box !important;
+}
+
+.eco-bat-arch-header {
+    width: 100%;
+    font-family: "Poppins", sans-serif;
+    margin-bottom: 32px;
+}
+
+.eco-bat-arch-header__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #1F1F24;
+}
+
+.eco-bat-arch-kicker {
+    color: #71717A;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+.eco-bat-arch-title {
+    color: #FFFFFF;
+    font-size: clamp(2rem, 3.3vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0 0 10px;
+}
+
+.eco-bat-arch-lead {
+    color: #A1A1AA;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    max-width: 660px;
+    margin: 0;
+}
+
+.eco-bat-arch-custom-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 20px;
+    background: transparent;
+    border: 1px solid #3A3A44;
+    border-radius: 8px;
+    color: #FFFFFF !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.eco-bat-arch-custom-cta:hover {
+    border-color: #B6E925;
+    color: #B6E925 !important;
+}
+
+.eco-bat-arch-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid #1F1F24;
+}
+
+.eco-bat-arch-specs strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.eco-bat-arch-specs span {
+    display: block;
+    color: #71717A;
+    font-size: 12.5px;
+}
+
+.eco-bat-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 22px;
+}
+
+.eco-bat-filter-btn {
+    margin: 0 !important;
+    background: #0F0F13 !important;
+    border: 1px solid #26262E !important;
+    border-radius: 8px !important;
+    color: #D4D4D8 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    padding: 9px 16px !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+.eco-bat-filter-btn:hover {
+    border-color: #52525B !important;
+    color: #FFFFFF !important;
+}
+
+.eco-bat-filter-btn.is-active {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
+.eco-card-volt-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    background: rgba(12, 12, 15, 0.92);
+    border: 1px solid #2E2E38;
+    color: #B6E925;
+    font-family: "Poppins", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.eco-card-volt-badge.is-custom {
+    background: #B6E925;
+    border-color: #B6E925;
+    color: #000000;
+}
+
+.eco-card-is-custom {
+    border-color: rgba(182, 233, 37, 0.32) !important;
+}
+
+body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+    min-height: auto !important;
+}
+
+.eco-card-micro-spec {
+    color: #71717A;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.eco-bat-arch-footer-cta {
+    margin-top: 44px;
+    padding: 32px 36px;
+    background: #0C0C0F;
+    border: 1px solid #1F1F24;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-bat-arch-footer-cta__copy h3 {
+    color: #FFFFFF;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.eco-bat-arch-footer-cta__copy p {
+    color: #A1A1AA;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    max-width: 600px;
+    margin: 0;
+}
+
+.eco-bat-arch-footer-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ============================================================================
+   2. STANDARD BATTERY PDP ('ELEGIR OPCIONES') — 4-STEP VISUAL CONFIGURATOR
+   ============================================================================ */
+body.eco-std-battery-pdp .eco-sr-select-host {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+body.eco-std-battery-pdp .woocommerce-variation-price {
+    display: none !important;
+}
+
+.eco-cfg-block {
+    width: 100%;
+    margin-bottom: 18px;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-cfg-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.eco-cfg-label {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.eco-cfg-sub {
+    color: #71717A;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.eco-cfg-sub.is-active {
+    color: #B6E925;
+    font-weight: 600;
+}
+
+/* Step 1: Voltage Quick-Switcher Strip */
+.eco-cfg-volt-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.eco-cfg-volt-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    background: #121217;
+    border: 1px solid #26262E;
+    border-radius: 8px;
+    color: #D4D4D8 !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.18s ease;
+}
+
+.eco-cfg-volt-pill:hover {
+    border-color: #52525B;
+    color: #FFFFFF !important;
+}
+
+.eco-cfg-volt-pill.is-active {
+    background: #B6E925;
+    border-color: #B6E925;
+    color: #000000 !important;
+    font-weight: 700;
+}
+
+.eco-cfg-volt-pill--custom {
+    margin-left: auto;
+    color: #A1A1AA !important;
+    font-weight: 500;
+}
+
+.eco-cfg-volt-pill--custom:hover {
+    border-color: #B6E925;
+    color: #B6E925 !important;
+}
+
+/* Step 2: Capacity (Amperios) Grid */
+.eco-cfg-cap-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.eco-cfg-cap-grid > *,
+.eco-cfg-cap-btn,
+form.cart .eco-cfg-cap-btn {
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 12px 13px !important;
+    background: #121217 !important;
+    border: 1px solid #26262E !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease !important;
+}
+
+.eco-cfg-cap-btn:hover,
+form.cart .eco-cfg-cap-btn:hover {
+    border-color: #52525B !important;
+    background: #17171E !important;
+}
+
+.eco-cfg-cap-btn.is-selected,
+form.cart .eco-cfg-cap-btn.is-selected {
+    background: rgba(182, 233, 37, 0.08) !important;
+    border: 1.5px solid #B6E925 !important;
+}
+
+.eco-cap-val {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.eco-cfg-cap-btn.is-selected .eco-cap-val {
+    color: #B6E925;
+}
+
+.eco-cap-price {
+    color: #A1A1AA;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.eco-cfg-cap-btn.is-selected .eco-cap-price {
+    color: #FFFFFF;
+}
+
+.eco-cap-price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 11.5px;
+}
+
+.eco-cap-price-wrap del {
+    color: #71717A;
+    font-size: 11px;
+}
+
+.eco-cap-price-wrap ins {
+    background: transparent;
+    color: #B6E925;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Steps 3 & 4: Optional Bolsa & Cable Cards */
+.eco-cfg-addon-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.eco-cfg-addon-grid > *,
+.eco-cfg-addon-btn,
+form.cart .eco-cfg-addon-btn {
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 11px 13px !important;
+    background: #121217 !important;
+    border: 1px solid #26262E !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease !important;
+}
+
+.eco-cfg-addon-btn:hover,
+form.cart .eco-cfg-addon-btn:hover {
+    border-color: #52525B !important;
+    background: #17171E !important;
+}
+
+.eco-cfg-addon-btn.is-selected,
+form.cart .eco-cfg-addon-btn.is-selected {
+    background: rgba(182, 233, 37, 0.08) !important;
+    border: 1.5px solid #B6E925 !important;
+}
+
+.eco-addon-main {
+    color: #E4E4E7;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.eco-cfg-addon-btn.is-selected .eco-addon-main {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.eco-addon-fee {
+    color: #B6E925;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.eco-addon-fee.is-muted {
+    color: #71717A;
+    font-weight: 400;
+}
+
+/* Live Configuration Summary Strip */
+.eco-cfg-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 18px;
+    background: #111115;
+    border: 1px solid #24242C;
+    border-radius: 10px;
+    margin: 4px 0 8px;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-cfg-summary.is-ready {
+    border-color: rgba(182, 233, 37, 0.35);
+}
+
+.eco-cfg-summary__left strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.eco-cfg-summary__left span {
+    display: block;
+    color: #A1A1AA;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.eco-cfg-summary__right {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.eco-cfg-sum-tag {
+    display: block;
+    color: #71717A;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.eco-cfg-sum-price {
+    display: block;
+    color: #B6E925;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.eco-sum-del {
+    color: #71717A;
+    font-size: 14px;
+    font-weight: 400;
+    margin-right: 4px;
+}
+
+/* Right Showcase Card Technical Highlights Strip */
+.eco-pdp-media-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #1F1F24;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-pdp-media-specs strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.eco-pdp-media-specs span {
+    display: block;
+    color: #71717A;
+    font-size: 11.5px;
+}
+
+/* Crisp Dark Technical Spec Table inside Description (#eco-col-description) */
+.elementor-2553 #eco-col-description p {
+    color: #A1A1AA !important;
+    font-size: 0.94rem !important;
+    line-height: 1.68 !important;
+}
+
+.elementor-2553 #eco-col-description strong {
+    color: #F4F4F5 !important;
+}
+
+.elementor-2553 #eco-col-description table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 22px !important;
+    border: 1px solid #1F1F24 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    font-family: "Poppins", sans-serif !important;
+}
+
+.elementor-2553 #eco-col-description table th {
+    background: #121217 !important;
+    color: #71717A !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #1F1F24 !important;
+    text-align: left !important;
+}
+
+.elementor-2553 #eco-col-description table td {
+    padding: 12px 16px !important;
+    font-size: 13.5px !important;
+    color: #E4E4E7 !important;
+    border-bottom: 1px solid #18181E !important;
+    background: transparent !important;
+}
+
+.elementor-2553 #eco-col-description table td:first-child {
+    color: #A1A1AA !important;
+    font-weight: 500 !important;
+}
+
+.elementor-2553 #eco-col-description table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+.elementor-2553 #eco-col-description table tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+@media (max-width: 767px) {
+    body.eco-baterias-archive .elementor-2481 .elementor-element-57e07be {
+        padding: 20px 14px 48px !important;
+    }
+
+    .eco-bat-arch-specs {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .eco-bat-filter-bar {
+        gap: 6px;
+    }
+
+    .eco-bat-filter-btn {
+        padding: 7px 12px !important;
+        font-size: 12px !important;
+    }
+
+    .eco-card-volt-badge {
+        top: 8px;
+        right: 8px;
+        font-size: 10px;
+        padding: 3px 7px;
+    }
+
+    .eco-card-micro-spec {
+        font-size: 11px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .eco-bat-arch-footer-cta {
+        padding: 22px 18px;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-777723e {
+        padding: 11px 11px 8px !important;
+        gap: 6px !important;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-84441c3 {
+        padding: 0 11px 11px !important;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-eco9prc .price {
+        gap: 2px 4px !important;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-eco9prc .price,
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+    body.eco-baterias-archive .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+        font-size: 12.5px !important;
+        line-height: 1.28 !important;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .eco-card-action-btn {
+        padding: 9px 10px !important;
+        font-size: 12px !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+    }
+
+    body.eco-baterias-archive .elementor-2484 .eco-card-action-btn svg {
+        width: 13px !important;
+        height: 13px !important;
+    }
+
+    .eco-cfg-cap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .eco-cfg-addon-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .eco-cfg-volt-pill {
+        margin: 0 !important;
+        padding: 7px 11px;
+        font-size: 12.5px;
+    }
+
+    .eco-cfg-volt-pill--custom {
+        margin-left: 0 !important;
+    }
+
+    .eco-cfg-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .eco-cfg-summary__right {
+        text-align: left;
+    }
+
+    .eco-pdp-media-specs {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+    }
+}

@@ -298,7 +298,8 @@ function ecolitio_sabway_submit_form() {
         $form_data['connector_type'] = sanitize_text_field($_POST['connector_type'] ?? '');
         $form_data['charging_connector_type'] = sanitize_text_field($_POST['charging_connector_type'] ?? '');
         $form_data['product_id'] = intval($_POST['product_id'] ?? 0);
-        $form_data['cantidad_motores'] = intval($_POST['cantidad_motores'] ?? 1);
+        $raw_motores = sanitize_text_field($_POST['cantidad_motores'] ?? '1');
+        $form_data['cantidad_motores'] = (stripos($raw_motores, 'dual') !== false || intval($raw_motores) === 2) ? 2 : 1;
 
         // Validate required fields
         $validation_errors = validate_sabway_form_data($form_data);
@@ -541,7 +542,8 @@ function ecolitio_custom_batery_add_to_cart() {
          $form_data['height_cm'] = floatval($_POST['height_cm'] ?? 0);
          $form_data['width_cm'] = floatval($_POST['width_cm'] ?? 0);
          $form_data['length_cm'] = floatval($_POST['length_cm'] ?? 0);
-         $form_data['cantidad_motores'] = intval($_POST['cantidad_motores'] ?? 1);
+         $raw_motores = sanitize_text_field($_POST['cantidad_motores'] ?? '1');
+        $form_data['cantidad_motores'] = (stripos($raw_motores, 'dual') !== false || intval($raw_motores) === 2) ? 2 : 1;
          
          // Other specifications
          $form_data['scooter_model'] = sanitize_text_field($_POST['scooter_model'] ?? '');
@@ -908,12 +910,12 @@ function validate_sabway_form_data($data) {
      }
      
      // Numeric validations
-     if ($data['distance_range_km'] < 10 || $data['distance_range_km'] > 100) {
-         $errors[] = __('Rango de distancia debe estar entre 10 y 100 km', 'ecolitio-theme');
+     if ($data['distance_range_km'] < 1 || $data['distance_range_km'] > 500) {
+         $errors[] = __('Rango de distancia debe estar entre 1 y 500 km', 'ecolitio-theme');
      }
      
      // Validate physical dimensions only for internal batteries
-     $is_external_battery = isset($data['battery_location']) && $data['battery_location'] === 'Externa';
+     $is_external_battery = isset($data['battery_location']) && strtolower(trim($data['battery_location'])) === 'externa';
      if (!$is_external_battery) {
          if (empty($data['height_cm']) || empty($data['width_cm']) || empty($data['length_cm'])) {
              $errors[] = __('Se requieren las dimensiones (alto, ancho, largo)', 'ecolitio-theme');

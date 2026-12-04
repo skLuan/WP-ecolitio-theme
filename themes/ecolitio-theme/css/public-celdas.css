@@ -1,0 +1,369 @@
+/**
+ * EcoLitio Public Celdas PowerCycle (/categoria-producto/celdas/, Template 2481)
+ *
+ * Ultra-clean, quiet minimalist showcase strictly scoped to `body.eco-public-celdas`.
+ * Generous negative space, pure typography, zero cluttered boxes or redundant controls.
+ *
+ * @package Ecolitio
+ * @since   1.2.1
+ */
+
+/* ============================================================================
+   1. CANVAS & HIDE DEFAULT UNSTYLED HEADING / BREADCRUMBS
+   ============================================================================ */
+body.eco-public-celdas {
+    background-color: #0A0C10 !important;
+    color: #F4F5F7;
+}
+
+body.eco-public-celdas .elementor-2481 .elementor-element-3076e35,
+body.eco-public-celdas .woocommerce-breadcrumb,
+body.eco-public-celdas .storefront-breadcrumb {
+    display: none !important;
+}
+
+body.eco-public-celdas .elementor-2481 .elementor-element-57e07be {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 36px 28px 84px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-public-celdas .elementor-2481 .elementor-element-57e07be > .e-con-inner {
+    max-width: 100% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+body.eco-public-celdas .elementor-2481 .elementor-element-9f02267 {
+    width: 100% !important;
+}
+
+body.eco-public-celdas .eco-lime-text {
+    color: #B6E925;
+}
+
+/* ============================================================================
+   2. OPEN EDITORIAL INTRO (BORDERLESS, SEAMLESS STUDIO STAGE)
+   ============================================================================ */
+.eco-celdas-intro {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 44px;
+    padding: 8px 0 42px;
+    margin-bottom: 44px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-celdas-intro__title {
+    font-family: "Poppins", sans-serif !important;
+    font-size: clamp(2.35rem, 3.6vw, 3.25rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.06 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 16px !important;
+}
+
+.eco-celdas-intro__lead {
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: #A1A8B5;
+    max-width: 540px;
+    margin: 0 0 20px;
+}
+
+.eco-celdas-intro__meta {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6E7685;
+    margin: 0;
+}
+
+.eco-celdas-intro__meta span {
+    color: #B6E925;
+    margin: 0 8px;
+}
+
+.eco-celdas-intro__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.eco-celdas-intro__media img {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000000 38%, rgba(0, 0, 0, 0.55) 68%, transparent 96%);
+    mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000000 38%, rgba(0, 0, 0, 0.55) 68%, transparent 96%);
+}
+
+/* ============================================================================
+   3. SPACIOUS 4-COLUMN GALLERY & CLEAN MINIMALIST CARDS
+   ============================================================================ */
+body.eco-public-celdas .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+    width: 100% !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-66b5993 {
+    background-color: #0E1117 !important;
+    border: 1px solid rgba(255, 255, 255, 0.065) !important;
+    border-radius: 16px !important;
+    transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-66b5993:hover {
+    border-color: rgba(182, 233, 37, 0.32) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-9a29317 {
+    position: relative !important;
+    background: radial-gradient(circle at 50% 52%, #131824 0%, #090B10 76%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 34px 28px 26px !important;
+}
+
+/* Single Whisper-Quiet Format Tag */
+.eco-celda-fmt {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 5;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #9CA3AF;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 6px;
+    padding: 3px 9px;
+    line-height: 1.25;
+    pointer-events: none;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-777723e {
+    padding: 20px 22px 16px !important;
+    gap: 6px !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    font-size: 16.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.32 !important;
+    min-height: 0 !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+.eco-celda-spec-line {
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #8B93A1;
+    margin: 0 0 10px;
+}
+
+body.eco-public-celdas .elementor-2484 .eco-card-price .price,
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price {
+    font-size: 19.5px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+    font-size: 19.5px !important;
+    font-weight: 600 !important;
+}
+
+.eco-celda-unit-suffix {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #6E7685 !important;
+    margin-left: 3px;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-84441c3 {
+    padding: 0 22px 22px !important;
+}
+
+body.eco-public-celdas .eco-card-action-btn {
+    background: #12161F !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+    padding: 11px 16px !important;
+    font-size: 13.5px !important;
+    color: #E5E7EB !important;
+}
+
+body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-66b5993:hover .eco-card-action-btn,
+body.eco-public-celdas .eco-card-action-btn:hover {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #0A0C10 !important;
+}
+
+/* ============================================================================
+   4. QUIET 3-COLUMN ARCHITECTURAL FOOTER STRIP (BORDERLESS, AIRY)
+   ============================================================================ */
+.eco-celdas-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 64px;
+    padding-top: 36px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-celdas-foot__item strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+}
+
+.eco-celdas-foot__item p {
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #8B93A1;
+    margin: 0;
+}
+
+.eco-celdas-foot__link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #B6E925 !important;
+    text-decoration: none !important;
+    transition: opacity 0.18s ease;
+}
+
+.eco-celdas-foot__link:hover {
+    opacity: 0.85;
+    text-decoration: underline !important;
+}
+
+/* ============================================================================
+   5. RESPONSIVE BREAKPOINTS (TABLET & MOBILE 390px)
+   ============================================================================ */
+@media (max-width: 1080px) {
+    body.eco-public-celdas .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+    }
+}
+
+@media (max-width: 860px) {
+    .eco-celdas-intro {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 4px 0 32px;
+        margin-bottom: 32px;
+    }
+
+    .eco-celdas-intro__media img {
+        max-width: 100%;
+        max-height: 240px;
+    }
+
+    .eco-celdas-foot {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    body.eco-public-celdas .elementor-2481 .elementor-element-57e07be {
+        padding: 20px 16px 60px !important;
+    }
+
+    .eco-celdas-intro__lead {
+        font-size: 0.94rem;
+        margin-bottom: 14px;
+    }
+
+    .eco-celdas-intro__meta {
+        font-size: 12px;
+    }
+
+    body.eco-public-celdas .elementor-2481 .elementor-element-9f02267 .elementor-loop-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-9a29317 {
+        padding: 28px 14px 16px !important;
+    }
+
+    .eco-celda-fmt {
+        top: 9px;
+        left: 9px;
+        font-size: 10px;
+        padding: 2px 7px;
+    }
+
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-777723e {
+        padding: 14px 13px 12px !important;
+        gap: 5px !important;
+    }
+
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+        font-size: 13.5px !important;
+        line-height: 1.32 !important;
+    }
+
+    .eco-celda-spec-line {
+        font-size: 11.5px;
+        line-height: 1.38;
+        margin-bottom: 6px;
+    }
+
+    body.eco-public-celdas .elementor-2484 .eco-card-price .price,
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price,
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+        font-size: 16.5px !important;
+    }
+
+    .eco-celda-unit-suffix {
+        font-size: 11.5px !important;
+    }
+
+    body.eco-public-celdas .elementor-2484 .elementor-element.elementor-element-84441c3 {
+        padding: 0 13px 14px !important;
+    }
+
+    body.eco-public-celdas .eco-card-action-btn {
+        padding: 9px 12px !important;
+        font-size: 12.5px !important;
+    }
+}

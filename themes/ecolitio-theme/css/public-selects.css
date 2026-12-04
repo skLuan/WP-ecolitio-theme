@@ -1,0 +1,263 @@
+/**
+ * EcoLitio Public Custom Select Dropdowns (Global Storefront)
+ *
+ * Replaces harsh OS/browser native <select> popups (Windows baby-blue highlights,
+ * square borders) with a cohesive, accessible dark studio dropdown matching
+ * EcoLitio's minimalist palette (#0D0F14, #0E1117, #262C3A, #B6E925).
+ *
+ * Works across PDP variations, Product Add-Ons, Shop sorting, and Cart/Account
+ * selects while keeping native <select> elements 100% synced for WooCommerce.
+ *
+ * @package Ecolitio
+ * @since   1.3.3
+ */
+
+.eco-cselect {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    font-family: "Poppins", sans-serif !important;
+    box-sizing: border-box !important;
+}
+
+.eco-cselect.is-open {
+    z-index: 950 !important;
+}
+
+/* Keep native <select> in DOM for WooCommerce & form submission without visible OS chrome */
+.eco-cselect > select.eco-cselect__native {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+
+/* Trigger Button */
+.eco-cselect__trigger {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    background-color: #0D0F14 !important;
+    border: 1px solid #262C3A !important;
+    border-radius: 9px !important;
+    color: #FFFFFF !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.eco-cselect__trigger:hover {
+    border-color: #3B4458 !important;
+    background-color: #11141C !important;
+}
+
+.eco-cselect.is-open .eco-cselect__trigger,
+.eco-cselect__trigger:focus-visible {
+    border-color: #B6E925 !important;
+    background-color: #11141C !important;
+    box-shadow: 0 0 0 2px rgba(182, 233, 37, 0.14) !important;
+    outline: none !important;
+}
+
+.eco-cselect__value {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.eco-cselect__value.is-placeholder {
+    color: #8B93A1 !important;
+}
+
+.eco-cselect__chevron {
+    width: 15px !important;
+    height: 15px !important;
+    color: #B6E925 !important;
+    flex-shrink: 0 !important;
+    transition: transform 0.18s ease !important;
+}
+
+.eco-cselect.is-open .eco-cselect__chevron {
+    transform: rotate(180deg) !important;
+}
+
+/* Dropdown Panel */
+.eco-cselect__menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    list-style: none !important;
+    background-color: #0E1117 !important;
+    border: 1px solid #283040 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65) !important;
+    max-height: 260px !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin;
+    scrollbar-color: #2B3344 transparent;
+}
+
+.eco-cselect.is-dropup .eco-cselect__menu {
+    top: auto !important;
+    bottom: calc(100% + 6px) !important;
+}
+
+.eco-cselect__menu[hidden] {
+    display: none !important;
+}
+
+.eco-cselect__menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.eco-cselect__menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.eco-cselect__menu::-webkit-scrollbar-thumb {
+    background-color: #2B3344;
+    border-radius: 999px;
+}
+
+/* Option Items */
+.eco-cselect__option {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    color: #E5E7EB !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+.eco-cselect__option-main {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+}
+
+.eco-cselect__option.is-placeholder {
+    color: #7B8494 !important;
+}
+
+.eco-cselect__option:hover:not(.is-disabled),
+.eco-cselect__option.is-focused:not(.is-disabled) {
+    background-color: #171C27 !important;
+    color: #FFFFFF !important;
+}
+
+.eco-cselect__option.is-selected {
+    background-color: rgba(182, 233, 37, 0.12) !important;
+    color: #B6E925 !important;
+    font-weight: 500 !important;
+}
+
+.eco-cselect__option.is-selected.is-placeholder {
+    background-color: #151923 !important;
+    color: #9CA3AF !important;
+    font-weight: 400 !important;
+}
+
+.eco-cselect__option.is-disabled {
+    opacity: 0.36 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+}
+
+.eco-cselect__check {
+    width: 15px !important;
+    height: 15px !important;
+    color: #B6E925 !important;
+    flex-shrink: 0 !important;
+    opacity: 0 !important;
+}
+
+.eco-cselect__option.is-selected:not(.is-placeholder) .eco-cselect__check {
+    opacity: 1 !important;
+}
+
+/* Subtle color indicator dot when selecting color attributes (Negro, Rojo, etc.) */
+.eco-cselect__swatch {
+    width: 11px !important;
+    height: 11px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+}
+
+/* Compact variant (e.g. /tienda/ sorting bar) */
+.eco-cselect.is-compact {
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 218px !important;
+}
+
+.eco-cselect.is-compact .eco-cselect__trigger {
+    min-height: 40px !important;
+    padding: 8px 13px !important;
+    font-size: 13.5px !important;
+}
+
+.eco-cselect.is-compact .eco-cselect__option {
+    padding: 8px 11px !important;
+    font-size: 13.5px !important;
+}
+
+/* Prevent parent containers from clipping open dropdown menus on PDP variations */
+body.ecolitio-theme .variations,
+body.ecolitio-theme .variations td.value,
+body.ecolitio-theme .wc-pao-addons-container .wc-pao-addon-wrap {
+    overflow: visible !important;
+}
+
+/* Clean "Limpiar" (reset variations) link alignment */
+body.ecolitio-theme .variations a.reset_variations {
+    display: inline-block !important;
+    margin-top: 8px !important;
+    font-size: 12.5px !important;
+    color: #8B93A1 !important;
+    text-decoration: none !important;
+}
+
+body.ecolitio-theme .variations a.reset_variations:hover {
+    color: #B6E925 !important;
+    text-decoration: underline !important;
+}
