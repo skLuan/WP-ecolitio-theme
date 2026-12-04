@@ -36,3 +36,12 @@ object-cache.php
 *.zip
 *.sql
 .DS_Store
+themes/twenty*/
+themes/astra/
+themes/ecolitio-theme.*
+vendor/
+dist/
+
+# Snapshots de servidores (scripts/snapshot-servidor.sh) y su configuración
+_snapshots/
+scripts/snapshot.*.env

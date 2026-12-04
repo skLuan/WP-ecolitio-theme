@@ -241,7 +241,7 @@ bash scripts/snapshot-servidor.sh ecolifescooters
 Comparar un snapshot con el repo (ejemplo para Ecolitio):
 
 ```bash
-git diff --no-index --stat -- sites/ecolitio/themes/ecolitio-theme _snapshots/ecolitio-<fecha>/wp-content/themes/ecolitio-theme
+git diff --no-index --stat -- themes/ecolitio-theme _snapshots/ecolitio-<fecha>/wp-content/themes/ecolitio-theme
 ```
 
 Para Bridge, compara con el paquete oficial descomprimido (fuera del repo), excluyendo los `.zip` de `bridge/plugins/`, que el script no descarga.
