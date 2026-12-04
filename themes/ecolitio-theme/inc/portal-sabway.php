@@ -484,3 +484,122 @@ function ecolitio_sabway_stripe_upe_dark_appearance($appearance, $location = '')
 
     return $appearance;
 }
+
+/**
+ * Determine whether payment method restrictions apply for an authenticated Sabway B2B session.
+ * Never alters WP Admin settings pages or other portals/public storefront.
+ *
+ * @return bool
+ */
+function ecolitio_is_sabway_payment_restricted_context()
+{
+    if (is_admin() && !wp_doing_ajax()) {
+        return false;
+    }
+
+    if (!function_exists('user_has_taller_role')) {
+        return false;
+    }
+
+    if (!did_action('set_current_user') && !did_action('init')) {
+        return false;
+    }
+
+    return user_has_taller_role('taller_sabway');
+}
+
+/**
+ * Sabway B2B Payments: allow ONLY Direct Bank Transfer (`bacs`) and Credit/Debit Card (`stripe`).
+ * Removes ViaBill (`viabill_official`), Klarna (`stripe_klarna`), Link (`stripe_link`), etc. server-side.
+ */
+add_filter('woocommerce_available_payment_gateways', 'ecolitio_sabway_filter_payment_gateways', 999);
+function ecolitio_sabway_filter_payment_gateways($gateways)
+{
+    if (!ecolitio_is_sabway_payment_restricted_context() || !is_array($gateways)) {
+        return $gateways;
+    }
+
+    $allowed = array('bacs', 'stripe');
+    foreach (array_keys($gateways) as $gateway_id) {
+        if (!in_array($gateway_id, $allowed, true)) {
+            unset($gateways[$gateway_id]);
+        }
+    }
+
+    return $gateways;
+}
+
+/**
+ * Disable Stripe Optimized Checkout Element (which bundles Klarna & shows "Payment options")
+ * for Sabway users so Stripe renders strictly as "Tarjeta de Crédito / Débito" (card only).
+ */
+add_filter('wc_stripe_is_optimized_checkout_available', 'ecolitio_sabway_disable_stripe_oce', 999);
+function ecolitio_sabway_disable_stripe_oce($is_available)
+{
+    if (ecolitio_is_sabway_payment_restricted_context()) {
+        return false;
+    }
+    return $is_available;
+}
+
+/**
+ * Restrict Stripe accepted UPE methods to `card` only for Sabway users (no Klarna / Link).
+ */
+add_filter('option_woocommerce_stripe_settings', 'ecolitio_sabway_filter_stripe_settings', 999);
+function ecolitio_sabway_filter_stripe_settings($settings)
+{
+    if (!ecolitio_is_sabway_payment_restricted_context() || !is_array($settings)) {
+        return $settings;
+    }
+
+    $settings['optimized_checkout_element'] = 'no';
+    $settings['upe_checkout_experience_accepted_payments'] = array('card');
+
+    return $settings;
+}
+
+/**
+ * Ensure client-side Stripe UPE params expose only `card` (strip Klarna/Link) for Sabway users.
+ */
+add_filter('wc_stripe_upe_params', 'ecolitio_sabway_filter_stripe_upe_params', 999);
+function ecolitio_sabway_filter_stripe_upe_params($params)
+{
+    if (!ecolitio_is_sabway_payment_restricted_context() || !is_array($params)) {
+        return $params;
+    }
+
+    $params['isOCEnabled']                 = false;
+    $params['shouldShowOptimizedCheckout'] = false;
+
+    if (isset($params['paymentMethodsConfig']) && is_array($params['paymentMethodsConfig'])) {
+        $params['paymentMethodsConfig'] = array_intersect_key(
+            $params['paymentMethodsConfig'],
+            array('card' => true)
+        );
+    }
+
+    if (isset($params['enabledPaymentMethods']) && is_array($params['enabledPaymentMethods'])) {
+        $params['enabledPaymentMethods'] = array_values(array_intersect($params['enabledPaymentMethods'], array('card')));
+    }
+
+    return $params;
+}
+
+/**
+ * Disable ViaBill gateway & pricetag widgets completely for Sabway users.
+ */
+add_filter('option_woocommerce_viabill_official_settings', 'ecolitio_sabway_disable_viabill_settings', 999);
+function ecolitio_sabway_disable_viabill_settings($settings)
+{
+    if (!ecolitio_is_sabway_payment_restricted_context() || !is_array($settings)) {
+        return $settings;
+    }
+
+    $settings['enabled']              = 'no';
+    $settings['pricetag-enabled']     = 'no';
+    $settings['pricetag-on-product']  = 'no';
+    $settings['pricetag-on-cart']     = 'no';
+    $settings['pricetag-on-checkout'] = 'no';
+
+    return $settings;
+}

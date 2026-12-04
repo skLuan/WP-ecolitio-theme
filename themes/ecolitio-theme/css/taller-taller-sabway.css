@@ -4920,6 +4920,10 @@ body.eco-portal-sabway--checkout .elementor-2116 #wc-stripe-express-checkout-but
     margin: 14px 0 26px !important;
 }
 
+body.eco-portal-sabway--checkout .elementor-2116 #wc-stripe-express-checkout-button-separator[data-eco-empty="1"] {
+    display: none !important;
+}
+
 /* WooCommerce validation notices & alerts */
 body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-NoticeGroup-checkout,
 body.eco-portal-sabway--checkout .elementor-2116 ul.woocommerce-error,
@@ -5385,6 +5389,12 @@ body.eco-portal-sabway--checkout .elementor-2116 #payment ul.wc_payment_methods 
     width: auto !important;
     margin: 0 !important;
     vertical-align: middle !important;
+    border-radius: 4px !important;
+}
+
+body.eco-portal-sabway .viabill-pricetag,
+body.eco-portal-sabway [class*="viabill-pricetag"] {
+    display: none !important;
 }
 
 body.eco-portal-sabway--checkout .elementor-2116 #payment ul.wc_payment_methods > li.payment_method_viabill_official > label img {
@@ -5501,6 +5511,31 @@ body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_t
     background: transparent !important;
 }
 
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_table td a {
+    color: #F4F6FA !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_table td a:hover {
+    color: #FFFFFF !important;
+    text-decoration: underline !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta li,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta p {
+    color: #C4CCD8 !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta .wc-item-meta-label,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta strong {
+    color: #8E99AC !important;
+    font-weight: 500 !important;
+}
+
 /* ============================================================================
    9. RESPONSIVE (Tablet <= 1024px & Mobile <= 767px — Zero Horizontal Overflow)
    ============================================================================ */
@@ -5606,6 +5641,22 @@ body.eco-portal-sabway--checkout .elementor-2116 {
     body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-checkout .e-checkout__order_review,
     body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-checkout #payment {
         padding: 20px 16px !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation {
+        grid-template-columns: 1fr !important;
+        gap: 2px !important;
+        padding: 10px 12px !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation dd {
+        margin-bottom: 6px !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation dd:last-child {
+        margin-bottom: 0 !important;
     }
 
     body.eco-portal-sabway .eco-sab-topbar-brand {

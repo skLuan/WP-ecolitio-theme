@@ -1410,6 +1410,44 @@
         }
     }
 
+    /* ========================================================================
+       9B. CHECKOUT — Hide orphan Stripe Express "— O —" when no Express buttons render
+       ======================================================================== */
+    function enhanceCheckoutPage() {
+        if (!document.body.classList.contains('eco-portal-sabway--checkout')) return;
+
+        function syncExpressSeparator() {
+            var sep = document.getElementById('wc-stripe-express-checkout-button-separator');
+            var el = document.getElementById('wc-stripe-express-checkout-element');
+            if (!sep) return;
+            var iframes = el ? el.querySelectorAll('iframe') : [];
+            var maxIframeH = 0;
+            for (var i = 0; i < iframes.length; i++) {
+                var h = iframes[i].getBoundingClientRect().height || 0;
+                if (h > maxIframeH) maxIframeH = h;
+            }
+            var hasVisibleBtn = maxIframeH >= 20;
+            sep.setAttribute('data-eco-empty', hasVisibleBtn ? '0' : '1');
+        }
+
+        syncExpressSeparator();
+        setTimeout(syncExpressSeparator, 600);
+        setTimeout(syncExpressSeparator, 1800);
+        setTimeout(syncExpressSeparator, 3500);
+
+        var el = document.getElementById('wc-stripe-express-checkout-element');
+        if (el && typeof ResizeObserver !== 'undefined') {
+            try {
+                new ResizeObserver(syncExpressSeparator).observe(el);
+            } catch (e) {}
+        }
+        if (window.jQuery) {
+            window.jQuery(document.body).on('updated_checkout', function () {
+                setTimeout(syncExpressSeparator, 250);
+            });
+        }
+    }
+
     function init() {
         enhanceHeader();
         enhanceMiniCart();
@@ -1420,6 +1458,7 @@
         enhanceStandardPdp();
         enhanceReparacionesPage();
         enhanceCartPage();
+        enhanceCheckoutPage();
     }
 
     if (document.readyState === 'loading') {
