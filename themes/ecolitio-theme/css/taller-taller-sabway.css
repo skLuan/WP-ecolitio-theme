@@ -400,6 +400,10 @@ body.eco-portal-sabway .eco-b2b-header-sabway .elementor-element-47b7e56 img {
     body.eco-portal-sabway .eco-b2b-header-sabway .elementor-element-82c199c {
         display: none !important;
     }
+    body.eco-portal-sabway .eco-b2b-header-sabway .elementor-element-84650d4 {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
 }
 
 body.eco-portal-sabway .eco-b2b-header-sabway .elementor-element-1ba3ca4 {
@@ -533,6 +537,8 @@ body.eco-portal-sabway .eco-b2b-header-sabway button.e-search-submit:hover svg {
 
 /* Mobile burger */
 body.eco-portal-sabway .eco-b2b-header-sabway .elementor-element-f63348a {
+    width: auto !important;
+    flex: 0 0 auto !important;
     margin-left: auto !important;
 }
 

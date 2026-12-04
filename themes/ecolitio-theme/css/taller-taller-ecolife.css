@@ -1,19 +1,4222 @@
 /**
- * Taller EcoLife — Dedicated B2B Portal Stylesheet (`taller-taller-ecolife.css`)
+ * EcoLife Scooters — Minimalist Architectural B2B Portal (`taller-taller-ecolife.css`)
  *
  * Strictly scoped to `body.eco-portal-ecolife`.
- * Zero cross-impact on Public Storefront or the other B2B workshops.
+ * Quiet-luxury obsidian palette accented with #CEFF00 + layered volumetric brand smoke.
+ * Zero cross-impact on Public Storefront or sibling B2B partner portals.
  *
- * Dedicated Elementor hooks available for Taller EcoLife:
- *   - Body class:            `body.eco-portal-ecolife`
- *   - Login page class:      `body.eco-portal-ecolife--login` (Page ID 4405)
- *   - Top bar container:     `.eco-b2b-topbar-ecolife`
- *   - Header container:      `.eco-b2b-header-ecolife`
- *   - Mi Cuenta root:        `.eco-account-root-ecolife` (Welcome ID 4380)
- *   - Reparaciones root:     `.eco-repara-root-ecolife`
- *   - Custom battery form:   `.eco-b2b-battery-form--ecolife`
+ * @package Ecolitio
+ * @since   2.0.0
  */
 
 body.eco-portal-ecolife {
-    --eco-partner-accent: #93E12D;
+    --eco-bg: #080A0D;
+    --eco-bg-deep: #05070A;
+    --eco-surface: #0D1117;
+    --eco-surface-2: #131922;
+    --eco-surface-3: #1A222E;
+    --eco-hairline: rgba(255, 255, 255, 0.08);
+    --eco-hairline-strong: rgba(255, 255, 255, 0.15);
+    --eco-text: #FFFFFF;
+    --eco-text-2: #D4D8E1;
+    --eco-muted: #8A93A2;
+    --eco-subtle: #5C6575;
+    --eco-accent: #CEFF00;
+    --eco-accent-hover: #DCFF47;
+    --eco-accent-soft: rgba(206, 255, 0, 0.10);
+    --eco-accent-border: rgba(206, 255, 0, 0.36);
+    --eco-accent-ink: #090B0E;
+    --eco-font: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --eco-partner-accent: #CEFF00;
+}
+
+/* ============================================================================
+   0. BASE CANVAS, VOLUMETRIC BRAND SMOKE ATMOSPHERE & STOREFRONT RESET
+   ============================================================================ */
+body.eco-portal-ecolife {
+    position: relative !important;
+    background-color: #07090C !important;
+    background-image:
+        radial-gradient(ellipse 62% 48% at 86% 10%, rgba(206, 255, 0, 0.16) 0%, rgba(132, 184, 14, 0.075) 38%, transparent 72%),
+        radial-gradient(ellipse 52% 56% at 10% 46%, rgba(164, 218, 12, 0.13) 0%, rgba(88, 132, 16, 0.055) 44%, transparent 75%),
+        radial-gradient(ellipse 68% 42% at 64% 94%, rgba(206, 255, 0, 0.12) 0%, rgba(108, 152, 12, 0.045) 45%, transparent 76%),
+        radial-gradient(ellipse 44% 34% at 48% 24%, rgba(206, 255, 0, 0.055) 0%, transparent 70%) !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+    color: var(--eco-text) !important;
+    font-family: var(--eco-font) !important;
+    overflow-x: clip !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Soft organic drifting volumetric brand smoke layer (pure CSS, zero layout impact) */
+body.eco-portal-ecolife::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+    background-image:
+        radial-gradient(circle at 22% 28%, rgba(206, 255, 0, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 78% 64%, rgba(138, 194, 16, 0.13) 0%, transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0065' numOctaves='4' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0.82%200%200%200%200.13%20%200%201.02%200%200%200.16%20%200%200%200.08%200%200%20%200%200%200%200.50%20-0.18'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23s)'/%3E%3C/svg%3E");
+    background-size: cover, cover, cover;
+    mix-blend-mode: screen;
+}
+
+body.eco-portal-ecolife #page,
+body.eco-portal-ecolife .site,
+body.eco-portal-ecolife .elementor-location-single,
+body.eco-portal-ecolife .elementor-location-archive,
+body.eco-portal-ecolife .elementor-4405,
+body.eco-portal-ecolife .elementor-2117,
+body.eco-portal-ecolife .elementor-4393,
+body.eco-portal-ecolife .elementor-4394,
+body.eco-portal-ecolife .elementor-2553,
+body.eco-portal-ecolife .elementor-2846,
+body.eco-portal-ecolife .elementor-2115 {
+    position: relative;
+    z-index: 1;
+}
+
+body.eco-portal-ecolife .entry-header,
+body.eco-portal-ecolife .storefront-breadcrumb,
+body.eco-portal-ecolife .woocommerce-breadcrumb,
+body.eco-portal-ecolife .eco-eco-hidden-legacy {
+    display: none !important;
+}
+
+/* Strip all legacy muddy Vector glow overlays across partner views */
+body.eco-portal-ecolife img[src*="Vector-1"],
+body.eco-portal-ecolife img[src*="Vector.png"],
+body.eco-portal-ecolife .elementor-element-3240,
+body.eco-portal-ecolife .elementor-element-6cd3736 {
+    display: none !important;
+}
+
+body.eco-portal-ecolife #content,
+body.eco-portal-ecolife .site-content,
+body.eco-portal-ecolife .site-content > .col-full,
+body.eco-portal-ecolife #primary,
+body.eco-portal-ecolife #main,
+body.eco-portal-ecolife .site-main,
+body.eco-portal-ecolife article.page,
+body.eco-portal-ecolife .entry-content {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife .eco-eco-wrap {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 28px;
+    box-sizing: border-box;
+}
+
+body.eco-portal-ecolife .eco-eco-accent {
+    color: var(--eco-accent);
+}
+
+body.eco-portal-ecolife .eco-eco-kicker-bar {
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    background: var(--eco-accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+/* Global partner <select> styling */
+body.eco-portal-ecolife.ecolitio-theme select,
+body.eco-portal-ecolife select,
+body.eco-portal-ecolife .variations select,
+body.eco-portal-ecolife .wc-pao-addons-container select,
+body.eco-portal-ecolife .wc-pao-addons-container select.wc-pao-addon-select {
+    background-color: #0B0E14 !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 9px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+}
+
+body.eco-portal-ecolife select:focus,
+body.eco-portal-ecolife .variations select:focus,
+body.eco-portal-ecolife .wc-pao-addons-container select:focus {
+    border-color: var(--eco-accent) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+body.eco-portal-ecolife select option:checked,
+body.eco-portal-ecolife select option:hover {
+    background-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+}
+
+/* Exact fixed-header clearance on all authenticated partner pages */
+body.eco-portal-ecolife:not(body.eco-portal-ecolife--login) #content {
+    padding-top: 102px !important;
+}
+
+/* ============================================================================
+   1. ARCHITECTURAL HEADER (Header 2540 — Top Utility Strip + Frosted Main Bar)
+   ============================================================================ */
+body.eco-portal-ecolife .elementor-2540 {
+    position: relative !important;
+    z-index: 200 !important;
+    width: 100% !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife .elementor-2540 .elementor-element-1ddc836 {
+    display: none !important;
+}
+
+/* 1A. Quiet Matte Top Utility Strip (34px) */
+body.eco-portal-ecolife .elementor-2540 .eco-b2b-topbar-ecolife {
+    background: var(--eco-bg-deep) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife .elementor-2540 .eco-b2b-topbar-ecolife > .e-con-inner {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 28px !important;
+    min-height: 34px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 18px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-element-75dd27c {
+    order: 1 !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-element-ed06df2 {
+    order: 2 !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-element-5befe2e {
+    order: 3 !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-element-58592da,
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-element-346c18d {
+    display: none !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-heading-title,
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-heading-title a {
+    font-family: var(--eco-font) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #9CA3AF !important;
+    text-decoration: none !important;
+    line-height: 1 !important;
+    transition: color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-heading-title a:hover {
+    color: #FFFFFF !important;
+}
+
+/* Topbar Mini-Cart Trigger */
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-menu-cart__toggle_button {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 2px 4px !important;
+    color: #D4D8E1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-menu-cart__toggle_button svg,
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-menu-cart__toggle_button i {
+    color: #D4D8E1 !important;
+    fill: #D4D8E1 !important;
+    width: 17px !important;
+    height: 17px !important;
+    font-size: 17px !important;
+    transition: color 0.18s ease, fill 0.18s ease !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-menu-cart__toggle_button:hover svg,
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-menu-cart__toggle_button:hover i {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-topbar-ecolife .elementor-button-icon-qty {
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    min-width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
+}
+
+/* 1B. Frosted Obsidian Main Nav Bar (66px) */
+body.eco-portal-ecolife .elementor-2540 .eco-b2b-header-ecolife {
+    position: relative !important;
+    background: rgba(9, 11, 14, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+    min-height: 66px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+body.eco-portal-ecolife.eco-scrolled .elementor-2540 .eco-b2b-header-ecolife {
+    background: rgba(9, 11, 14, 0.98) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.eco-portal-ecolife .elementor-2540 .eco-b2b-header-ecolife > .e-con-inner {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 28px !important;
+    min-height: 66px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 24px !important;
+    box-sizing: border-box !important;
+}
+
+/* Left Co-Brand Lockup (Partner | EcoLitio) */
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f48704f {
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-ef8f3af {
+    width: auto !important;
+    margin: 0 !important;
+    padding-right: 16px !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-ef8f3af img {
+    height: 19px !important;
+    width: auto !important;
+    max-width: 172px !important;
+    object-fit: contain !important;
+    display: block !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-61648c2 {
+    width: auto !important;
+    margin: 0 !important;
+    padding-left: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-61648c2 img {
+    height: 18px !important;
+    width: auto !important;
+    max-width: 126px !important;
+    object-fit: contain !important;
+    display: block !important;
+}
+
+/* Center Nav + Right Search Container (Desktop ONLY — prevents double burger on mobile) */
+@media (min-width: 1025px) {
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-81eed1b {
+        width: auto !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 28px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-81eed1b {
+        display: none !important;
+    }
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f48704f {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-81ad255 {
+    order: 1 !important;
+    width: auto !important;
+    margin: 0 auto !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu {
+    display: flex !important;
+    align-items: center !important;
+    gap: 28px !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item {
+    position: relative !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 8px 2px !important;
+    margin: 0 !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.005em !important;
+    color: #9CA3AF !important;
+    line-height: 1.2 !important;
+    transition: color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item:hover,
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item.elementor-item-active,
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item.eco-eco-nav-active {
+    background: transparent !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item::before {
+    display: none !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 1.5px !important;
+    background-color: var(--eco-accent) !important;
+    opacity: 0 !important;
+    transform: scaleX(0.35) !important;
+    transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item:hover::after,
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item.elementor-item-active::after,
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-nav-menu a.elementor-item.eco-eco-nav-active::after {
+    opacity: 1 !important;
+    transform: scaleX(1) !important;
+}
+
+/* Compact Understated Search Bar */
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-201f9a5 {
+    order: 2 !important;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    width: 215px !important;
+    max-width: 215px !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .e-search-form {
+    display: flex !important;
+    align-items: center !important;
+    background: #0F1219 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 8px !important;
+    height: 36px !important;
+    overflow: hidden !important;
+    transition: border-color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .e-search-form:focus-within {
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .e-search-input-wrapper {
+    flex: 1 1 auto !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife input.e-search-input {
+    background: transparent !important;
+    border: 0 !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 12.5px !important;
+    height: 34px !important;
+    padding: 0 10px 0 12px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife input.e-search-input::placeholder {
+    color: #6B7280 !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife button.e-search-submit {
+    background: transparent !important;
+    border: 0 !important;
+    color: #8A93A2 !important;
+    padding: 0 11px !important;
+    height: 34px !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife button.e-search-submit svg {
+    fill: #8A93A2 !important;
+    width: 14px !important;
+    height: 14px !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife button.e-search-submit:hover svg {
+    fill: #FFFFFF !important;
+}
+
+/* Mobile burger */
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f3428cd {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f3428cd .elementor-button {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 8px !important;
+    padding: 7px 10px !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f3428cd svg,
+body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-f3428cd i {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+/* Slide-Out Mini-Cart Drawer (Dead-Centered X + Quiet Obsidian) */
+body.eco-portal-ecolife .elementor-menu-cart__main {
+    background: #0C0F15 !important;
+    border-left: 1px solid var(--eco-hairline) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__close-button {
+    position: relative !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__close-button::before,
+body.eco-portal-ecolife .elementor-menu-cart__close-button::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 14px !important;
+    height: 1.5px !important;
+    background: #D4D8E1 !important;
+    border-radius: 2px !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__close-button::before {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__close-button::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__footer-buttons .elementor-button--checkout {
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+}
+
+body.eco-portal-ecolife .elementor-menu-cart__footer-buttons .elementor-button--view-cart {
+    background: transparent !important;
+    color: #E4E4E7 !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 9px !important;
+}
+
+/* ============================================================================
+   2. OPEN MINIMALIST LOGIN (Page 4405)
+   ============================================================================ */
+body.eco-portal-ecolife--login .elementor-4405,
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-033de84 {
+    background: transparent !important;
+    background-image: none !important;
+    min-height: calc(100vh - 180px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 118px 20px 84px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-033de84 > .e-con-inner {
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-f3eff8a {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-8ab5e62,
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-f08cc6f,
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-186f537 {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-186f537 {
+    order: 1 !important;
+    text-align: center !important;
+    margin: 0 0 22px !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-186f537 img,
+body.eco-portal-ecolife--login .eco-eco-login-wordmark {
+    height: 28px !important;
+    width: auto !important;
+    max-width: 270px !important;
+    margin: 0 auto !important;
+    display: block !important;
+    object-fit: contain !important;
+    filter: none !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-f08cc6f {
+    order: 2 !important;
+    margin: 0 0 10px !important;
+    text-align: center !important;
+}
+
+body.eco-portal-ecolife--login .elementor-4405 .elementor-element-f08cc6f .elementor-heading-title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(1.75rem, 2.6vw, 2.15rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.18 !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-login-subtitle {
+    order: 3 !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    color: var(--eco-muted) !important;
+    text-align: center !important;
+    margin: 0 0 32px !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login .elementor-form-fields-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login .elementor-field-group {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login label.elementor-field-label {
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 400 !important;
+    color: #E5E7EB !important;
+    margin: 0 0 8px !important;
+    display: block !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-label-row {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 8px !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-label-row label.elementor-field-label {
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-lost-pass {
+    font-size: 12.5px !important;
+    color: var(--eco-muted) !important;
+    text-decoration: none !important;
+    transition: color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-lost-pass:hover {
+    color: #FFFFFF !important;
+    text-decoration: underline !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login input.elementor-field {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 16px !important;
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 9px !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14.5px !important;
+    box-shadow: none !important;
+    transition: border-color 0.18s ease !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login input.elementor-field::placeholder {
+    color: #555D6D !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login input.elementor-field:focus {
+    border-color: var(--eco-accent) !important;
+    background: #080A0F !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-pass-wrap {
+    position: relative !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-pass-wrap input.elementor-field {
+    padding-right: 46px !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-pass-toggle {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 36px !important;
+    height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #7E8694 !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-pass-toggle:hover,
+body.eco-portal-ecolife--login .eco-eco-pass-toggle.is-visible {
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--login .elementor-remember-me label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    font-size: 13.5px !important;
+    color: #A1A9B8 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--login .elementor-remember-me input[type="checkbox"] {
+    accent-color: var(--eco-accent) !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login button[type="submit"] {
+    width: 100% !important;
+    height: 48px !important;
+    background: var(--eco-accent) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.18s ease, transform 0.15s ease !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login button[type="submit"] .elementor-button-text {
+    color: var(--eco-accent-ink) !important;
+}
+
+body.eco-portal-ecolife--login .elementor-login button[type="submit"]:hover {
+    background: var(--eco-accent-hover) !important;
+    transform: translateY(-1px) !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-login-back {
+    margin-top: 26px !important;
+    padding-top: 20px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    text-align: center !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-login-back a {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    font-size: 13px !important;
+    color: var(--eco-muted) !important;
+    text-decoration: none !important;
+    transition: color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife--login .eco-eco-login-back a:hover {
+    color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   3. MI CUENTA & ALL SUBPAGES (Page 2117)
+      Elevated Left Sidebar + Open Frosted Workspace + Original 3D Cards
+   ============================================================================ */
+body.eco-portal-ecolife--account .elementor-2117,
+body.eco-portal-ecolife--account .eco-account-root-ecolife,
+body.eco-portal-ecolife--account .eco-account-root-ecolife::before {
+    background: transparent !important;
+    background-image: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife > .e-con-inner {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 146px 28px 80px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife .elementor-widget-woocommerce-my-account,
+body.eco-portal-ecolife--account .eco-account-root-ecolife .elementor-widget-container,
+body.eco-portal-ecolife--account .eco-account-root-ecolife .e-my-account-tab {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+/* Proper 2-column grid on `.e-my-account-tab > .woocommerce` */
+body.eco-portal-ecolife--account .eco-account-root-ecolife .e-my-account-tab > .woocommerce {
+    display: grid !important;
+    grid-template-columns: 262px minmax(0, 1fr) !important;
+    gap: 40px !important;
+    align-items: start !important;
+    width: 100% !important;
+}
+
+/* 3A. ELEVATED LEFT NAVIGATION SIDEBAR */
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 16px 12px 14px !important;
+    background: rgba(14, 17, 23, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    position: sticky !important;
+    top: 120px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation ul {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    border: 0 !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li a {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 11px !important;
+    text-align: left !important;
+    width: 100% !important;
+    padding: 10px 12px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #9CA3AF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease, color 0.16s ease !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li a::before,
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li a::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-nav-ico {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #6B7280 !important;
+    flex-shrink: 0 !important;
+    transition: color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li a:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li a:hover .eco-eco-nav-ico {
+    color: #D4D8E1 !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li.is-active a {
+    background: #161B26 !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    box-shadow: inset 2.5px 0 0 var(--eco-accent) !important;
+}
+
+body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation li.is-active a .eco-eco-nav-ico {
+    color: var(--eco-accent) !important;
+}
+
+/* 3B. RIGHT CONTENT AREA (Unboxed Workspace + Faithful Original 3D Tiles) */
+body.eco-portal-ecolife--account .eco-account-root-ecolife .woocommerce-MyAccount-content,
+body.eco-portal-ecolife--account .eco-account-root-ecolife .woocommerce-MyAccount-content-wrapper {
+    float: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash__header {
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash__logo {
+    height: 20px !important;
+    width: auto !important;
+    max-width: 220px !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 0 14px !important;
+}
+
+body.eco-portal-ecolife .eco-eco-dash__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--eco-muted);
+    margin: 0 0 12px;
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash__title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(1.8rem, 2.6vw, 2.3rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.14 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 6px !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash__lead {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    color: var(--eco-muted) !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-dash__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile {
+    display: flex;
+    flex-direction: column;
+    background: rgba(14, 17, 23, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--eco-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none !important;
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    box-sizing: border-box;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile:hover {
+    background: rgba(20, 24, 34, 0.92);
+    border-color: var(--eco-accent-border);
+    transform: translateY(-2px);
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__media {
+    width: 100%;
+    height: 152px;
+    background:
+        radial-gradient(ellipse 74% 68% at 50% 58%, rgba(206, 255, 0, 0.15) 0%, rgba(14, 17, 23, 0) 72%),
+        linear-gradient(180deg, rgba(7, 9, 13, 0.92) 0%, rgba(13, 16, 23, 0.86) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__media img {
+    max-height: 108px !important;
+    max-width: 82% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
+    transition: transform 0.28s ease !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile:hover .eco-eco-tile__media img {
+    transform: scale(1.05) !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__body {
+    flex: 1 1 auto;
+    padding: 20px 22px 16px;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__body h2 {
+    font-family: var(--eco-font) !important;
+    font-size: 16.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.3 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 6px !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__body p {
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+    color: var(--eco-muted) !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 22px 22px;
+    height: 42px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--eco-hairline-strong);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile__btn.is-primary {
+    background: var(--eco-accent);
+    border-color: var(--eco-accent);
+    color: var(--eco-accent-ink);
+    font-weight: 700;
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile:hover .eco-eco-tile__btn:not(.is-primary) {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+body.eco-portal-ecolife--account .eco-eco-tile:hover .eco-eco-tile__btn.is-primary {
+    background: var(--eco-accent-hover);
+    border-color: var(--eco-accent-hover);
+}
+
+/* 3C. Sub-Page Headers, Orders Table, View Order, Addresses, Payment Methods & Edit Account */
+body.eco-portal-ecolife--account .eco-eco-sub-head {
+    margin: 0 0 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--account .eco-eco-sub-head__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--eco-muted) !important;
+    text-decoration: none !important;
+    margin: 0 0 10px;
+    transition: color 0.16s ease;
+}
+
+body.eco-portal-ecolife--account .eco-eco-sub-head__back:hover {
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-sub-head h1 {
+    font-family: var(--eco-font) !important;
+    font-size: 1.65rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    color: #FFFFFF !important;
+    margin: 0 0 6px !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-sub-head p {
+    font-size: 13.5px !important;
+    color: var(--eco-muted) !important;
+    margin: 0 !important;
+}
+
+/* --- ORDERS TABLE (/mi-cuenta/orders/) --- */
+body.eco-portal-ecolife--account table.woocommerce-orders-table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table thead th {
+    background: rgba(9, 11, 16, 0.9) !important;
+    color: var(--eco-muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 14px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+    text-align: left !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody th,
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody td {
+    background: transparent !important;
+    color: var(--eco-text-2) !important;
+    font-size: 13.5px !important;
+    font-weight: 400 !important;
+    padding: 17px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    vertical-align: middle !important;
+    text-align: left !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody tr:last-child th,
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody tr:hover th,
+body.eco-portal-ecolife--account table.woocommerce-orders-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-orders-table tbody th.woocommerce-orders-table__cell-order-number a,
+body.eco-portal-ecolife--account .woocommerce-orders-table tbody td.woocommerce-orders-table__cell-order-number a {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-orders-table tbody th.woocommerce-orders-table__cell-order-number a:hover,
+body.eco-portal-ecolife--account .woocommerce-orders-table tbody td.woocommerce-orders-table__cell-order-number a:hover {
+    color: var(--eco-accent) !important;
+}
+
+body.eco-portal-ecolife--account .eco-eco-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--eco-hairline);
+    font-size: 12px;
+    font-weight: 500;
+    color: #E4E4E7;
+    white-space: nowrap;
+}
+
+body.eco-portal-ecolife--account .eco-eco-status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F59E0B;
+}
+
+body.eco-portal-ecolife--account .eco-eco-status-badge.is-completed::before {
+    background: #22C55E;
+}
+
+body.eco-portal-ecolife--account .eco-eco-status-badge.is-processing::before {
+    background: #38BDF8;
+}
+
+body.eco-portal-ecolife--account .eco-eco-status-badge.is-cancelled::before {
+    background: #EF4444;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table a.woocommerce-button.view::before,
+body.eco-portal-ecolife--account table.woocommerce-orders-table a.woocommerce-button.view::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table a.woocommerce-button.view {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 14px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-orders-table a.woocommerce-button.view:hover {
+    background: var(--eco-accent) !important;
+    border-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+}
+
+/* --- VIEW ORDER DETAIL (/mi-cuenta/view-order/XXXX/) --- */
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content-wrapper > p:first-of-type {
+    color: var(--eco-text-2) !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    margin: 0 0 22px !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content mark {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content mark.order-status {
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: var(--eco-accent-soft) !important;
+    border: 1px solid var(--eco-accent-border) !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-order-details__title,
+body.eco-portal-ecolife--account .woocommerce-column__title {
+    font-family: var(--eco-font) !important;
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+    margin: 26px 0 14px !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin: 0 0 28px !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details thead th {
+    background: rgba(9, 11, 16, 0.9) !important;
+    color: var(--eco-muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 14px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+    text-align: left !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details tbody td,
+body.eco-portal-ecolife--account table.woocommerce-table--order-details tfoot th,
+body.eco-portal-ecolife--account table.woocommerce-table--order-details tfoot td {
+    background: transparent !important;
+    color: #E4E4E7 !important;
+    font-size: 13.5px !important;
+    padding: 15px 20px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    vertical-align: top !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details tfoot tr:last-child th,
+body.eco-portal-ecolife--account table.woocommerce-table--order-details tfoot tr:last-child td {
+    border-bottom: 0 !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details td.product-name a {
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+}
+
+body.eco-portal-ecolife--account table.woocommerce-table--order-details td.product-name a:hover {
+    color: var(--eco-accent) !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-customer-details address {
+    background: rgba(14, 17, 23, 0.86) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    padding: 20px 22px !important;
+    color: var(--eco-text-2) !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    line-height: 1.7 !important;
+    margin: 0 !important;
+}
+
+/* --- ADDRESSES OVERVIEW (/mi-cuenta/edit-address/) --- */
+body.eco-portal-ecolife--account .woocommerce-Addresses.col2-set {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses.col2-set::before,
+body.eco-portal-ecolife--account .woocommerce-Addresses.col2-set::after {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    padding: 22px 24px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding-bottom: 14px !important;
+    margin: 0 0 16px !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title::before,
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title::after {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title h2,
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title h3 {
+    float: none !important;
+    font-family: var(--eco-font) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title a.edit {
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    text-indent: 0 !important;
+    overflow: visible !important;
+    padding: 6px 14px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    position: static !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title a.edit::before,
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title a.edit::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address-title a.edit:hover {
+    background: var(--eco-accent) !important;
+    border-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-Addresses .woocommerce-Address address {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    line-height: 1.75 !important;
+    color: var(--eco-text-2) !important;
+}
+
+/* --- EDIT ADDRESS FORM (/mi-cuenta/edit-address/facturacion|envio/) --- */
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    padding: 28px 30px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) > h2,
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields) > h3 {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields,
+body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px 20px !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper .form-row {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-column: 1 / -1 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper .form-row-first {
+    grid-column: 1 / 2 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper .form-row-last {
+    grid-column: 2 / 3 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields .form-row label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #D4D8E1 !important;
+    margin: 0 0 7px !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields .select2-container,
+body.eco-portal-ecolife--account .woocommerce-address-fields .select2-container .selection {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields .select2-container--default .select2-selection--single {
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 9px !important;
+    height: 46px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-address-fields > p:last-of-type {
+    margin: 24px 0 0 !important;
+}
+
+/* --- PAYMENT METHODS (/mi-cuenta/payment-methods/ & /add-payment-method/) --- */
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-info,
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-message {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-left: 3px solid var(--eco-accent) !important;
+    border-radius: 12px !important;
+    color: var(--eco-text-2) !important;
+    font-size: 14px !important;
+    padding: 18px 20px !important;
+    margin: 0 0 22px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-info::before,
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-message::before {
+    position: static !important;
+    color: var(--eco-accent) !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content > .woocommerce-MyAccount-content-wrapper > a.button,
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content a.button[href*="add-payment-method"],
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-info a.button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 12px 22px !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content a.button[href*="add-payment-method"]:hover,
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content .woocommerce-info a.button:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method #payment {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    padding: 26px 28px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.woocommerce-PaymentMethods,
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods {
+    list-style: none !important;
+    margin: 0 0 24px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li {
+    background: #0A0D13 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    transition: border-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li:has(input[type="radio"]:checked) {
+    border-color: var(--eco-accent-border) !important;
+    background: rgba(14, 17, 23, 0.96) !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li > input.input-radio {
+    display: inline-block !important;
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li > label {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 16px 20px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li > label::before {
+    content: "" !important;
+    position: static !important;
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 50% !important;
+    border: 2px solid #4B5563 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li:has(input[type="radio"]:checked) > label::before {
+    border-color: var(--eco-accent) !important;
+    background: var(--eco-accent) !important;
+    box-shadow: inset 0 0 0 3px #0A0D13 !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method ul.payment_methods > li > label img {
+    margin-left: auto !important;
+    height: 22px !important;
+    width: auto !important;
+    border-radius: 4px !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method div.payment_box,
+body.eco-portal-ecolife--account #add_payment_method div.woocommerce-PaymentBox {
+    background: #0D1017 !important;
+    color: var(--eco-text-2) !important;
+    border: 0 !important;
+    border-top: 1px solid var(--eco-hairline) !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 20px 22px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method div.payment_box::before,
+body.eco-portal-ecolife--account #add_payment_method div.payment_box::after {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method fieldset.wc-payment-form,
+body.eco-portal-ecolife--account #add_payment_method fieldset.wc-upe-form {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method .form-row {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method button#place_order {
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 13px 26px !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account #add_payment_method button#place_order:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* --- EDIT ACCOUNT FORM (/mi-cuenta/edit-account/) --- */
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    padding: 28px 30px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px 20px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm .clear {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > p,
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > fieldset {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    grid-column: 1 / -1 !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > p.form-row-first {
+    grid-column: 1 / 2 !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > p.form-row-last {
+    grid-column: 2 / 3 !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #D4D8E1 !important;
+    margin: 0 0 7px !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm label .required {
+    color: var(--eco-accent) !important;
+    text-decoration: none !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm #account_display_name_description {
+    display: block !important;
+    margin-top: 6px !important;
+    font-size: 12px !important;
+    color: var(--eco-muted) !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm #account_display_name_description em {
+    font-style: normal !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm fieldset {
+    border: 0 !important;
+    border-top: 1px solid var(--eco-hairline) !important;
+    margin-top: 10px !important;
+    padding-top: 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm fieldset legend {
+    font-family: var(--eco-font) !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    padding: 0 0 8px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm fieldset p {
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm .password-input {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm .password-input input {
+    padding-right: 46px !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce form.woocommerce-EditAccountForm .password-input button.show-password-input,
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm .show-password-input {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 34px !important;
+    height: 34px !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    border-radius: 7px !important;
+    color: #8A93A2 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--account form.woocommerce-EditAccountForm .show-password-input:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content input[type="text"],
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content input[type="email"],
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content input[type="password"],
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content input[type="tel"] {
+    width: 100% !important;
+    height: 46px !important;
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 9px !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    padding: 0 14px !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content input:focus {
+    border-color: var(--eco-accent) !important;
+    outline: none !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content button[type="submit"] {
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 12px 26px !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--account .woocommerce-MyAccount-content button[type="submit"]:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* ============================================================================
+   4. CUSTOM BATTERY STUDIO CONFIGURATOR (Template 4394)
+   ============================================================================ */
+body.eco-portal-ecolife--medida .elementor-4394,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277::before {
+    background: transparent !important;
+    background-image: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-6adc6336,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-48f45343,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-4ba1068a,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-659b5d73,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d4edc64,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-116d60ab,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-174d2f77,
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-4568c70e {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-5512bc54 {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+/* 4A. Centered Architectural Masthead + 4-Metric Bar */
+body.eco-portal-ecolife--medida .eco-eco-medida-masthead {
+    width: 100%;
+    padding: 140px 0 28px;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-masthead__head {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-masthead__title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(2rem, 3.2vw, 2.85rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.08 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 12px !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-masthead__lead {
+    font-size: 0.95rem;
+    line-height: 1.62;
+    color: var(--eco-muted);
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: rgba(14, 17, 23, 0.84);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--eco-hairline);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item {
+    padding: 15px 18px;
+    text-align: center;
+    border-right: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item:last-child {
+    border-right: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 2px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item span {
+    display: block;
+    font-size: 12px;
+    color: var(--eco-muted);
+}
+
+/* 4B. Split Studio Workspace (Left Sticky Visual + Spec Ledger | Right Console) */
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277 {
+    padding: 0 0 68px !important;
+    overflow: visible !important;
+}
+
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277 > .e-con-inner {
+    display: grid !important;
+    grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr) !important;
+    gap: 28px !important;
+    align-items: start !important;
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 28px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+
+/* Column 1: Left Sticky Studio Showcase & Live Spec Ledger */
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-3d67949f {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    position: sticky !important;
+    top: 116px !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary {
+    background: rgba(14, 17, 23, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--eco-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #06070A;
+    border-bottom: 1px solid var(--eco-hairline);
+    overflow: hidden;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stage-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stage-img.is-visible {
+    opacity: 1;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stage-hud {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stage-caption {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(9, 11, 14, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #E4E4E7;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stage-caption::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--eco-accent);
+    flex-shrink: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-connector-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-dock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 8px;
+    background: rgba(9, 11, 14, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-dock-chip__thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-dock-chip__thumb.is-dark { background: #06070A; }
+body.eco-portal-ecolife--medida .eco-eco-dock-chip__thumb.is-light { background: #F4F5F7; }
+
+body.eco-portal-ecolife--medida .eco-eco-dock-chip__thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__body {
+    padding: 20px 22px 22px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__price-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__label {
+    display: block;
+    font-size: 12px;
+    color: var(--eco-muted);
+    margin-bottom: 2px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__price {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__price.is-placeholder {
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__step {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--eco-hairline);
+    font-size: 11px;
+    font-weight: 600;
+    color: #D4D8E1;
+    white-space: nowrap;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__price-note {
+    font-size: 11.5px;
+    color: var(--eco-subtle);
+    margin: 0 0 16px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 12.5px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__row dt {
+    color: var(--eco-muted);
+    font-weight: 400;
+    margin: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__row dd {
+    color: #5C6575;
+    font-weight: 500;
+    text-align: right;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__row.is-filled dd {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__foot {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__assurance {
+    font-size: 11px;
+    color: var(--eco-subtle);
+    line-height: 1.5;
+    margin: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__help {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #D4D8E1;
+    text-decoration: none;
+    transition: color 0.18s ease;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-summary__help:hover {
+    color: #FFFFFF;
+}
+
+/* Column 2: Right Interactive Configurator Console */
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-751dffb1 {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form {
+    --battery-color: #CEFF00 !important;
+    --battery-color-rgb: 206, 255, 0 !important;
+    --battery-text-color: rgba(255, 255, 255, 0.14) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 28px 32px 32px !important;
+    margin: 0 !important;
+    color: var(--eco-text-2) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form iconify-icon,
+body.eco-portal-ecolife--medida form.sabway-form .ec-icon,
+body.eco-portal-ecolife--medida form.sabway-form .sab-progress-bar,
+body.eco-portal-ecolife--medida form.sabway-form .progress-bar,
+body.eco-portal-ecolife--medida form.sabway-form .eco-progress-bar,
+body.eco-portal-ecolife--medida form.sabway-form .swiper-slide:first-child .sab-back-button,
+body.eco-portal-ecolife--medida form.sabway-form .swiper-slide:nth-child(2) .sab-back-button,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-4 > ul {
+    display: none !important;
+}
+
+/* Unified 4-Step Minimalist Stepper */
+body.eco-portal-ecolife--medida .eco-eco-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 9px 11px !important;
+    background: #131722 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 9px !important;
+    color: var(--eco-muted) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease !important;
+    min-width: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn:hover {
+    border-color: var(--eco-hairline-strong) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__num {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--eco-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn.is-active {
+    background: var(--eco-accent-soft) !important;
+    border-color: var(--eco-accent-border) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn.is-active .eco-eco-stepper__num {
+    background: var(--eco-accent);
+    color: var(--eco-accent-ink);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn.is-done {
+    color: #D4D8E1 !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-stepper__btn.is-done .eco-eco-stepper__num {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .swiper-sab-batery {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .swiper-slide {
+    box-sizing: border-box !important;
+    padding: 2px 2px 6px !important;
+    overflow: hidden !important;
+    min-width: 0 !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .step {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .step h2,
+body.eco-portal-ecolife--medida form.sabway-form .step h3 {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+/* Price Display Banner inside Step 1 */
+body.eco-portal-ecolife--medida form.sabway-form .price-display-section {
+    background: #131722 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-left: 3px solid var(--eco-accent) !important;
+    border-radius: 12px !important;
+    padding: 15px 18px !important;
+    margin: 0 !important;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .price-display-section h5 {
+    color: #D4D8E1 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .price-display-section #dynamic-price-display {
+    color: #FFFFFF !important;
+    font-size: 1.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+    font-variant-numeric: tabular-nums;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    text-align: right;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .price-display-section #dynamic-price-display.is-placeholder {
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .price-display-section > p {
+    color: var(--eco-muted) !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #sab-form-energy-advanced > p {
+    color: var(--eco-muted) !important;
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    margin: 0 0 20px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .eco-eco-inline-link {
+    color: #FFFFFF !important;
+    font-weight: 500;
+    text-decoration: none !important;
+    border-bottom: 1px solid var(--eco-accent-border);
+    padding-bottom: 1px;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .eco-eco-inline-link:hover {
+    border-bottom-color: var(--eco-accent);
+}
+
+/* Radio Pills (Voltage, Amperage, Location, Motors, No-Charge) */
+body.eco-portal-ecolife--medida form.sabway-form .voltage,
+body.eco-portal-ecolife--medida form.sabway-form .amperage {
+    margin-bottom: 20px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .voltage h5,
+body.eco-portal-ecolife--medida form.sabway-form .amperage h5,
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector h4,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga h4,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 span.font-semibold,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 span.\!font-semibold {
+    color: #FFFFFF !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    display: block !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .label-container,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 .flex.flex-row.gap-4 {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form label {
+    position: relative !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form label > input[type="radio"] {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    z-index: 3 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .voltage label > span,
+body.eco-portal-ecolife--medida form.sabway-form .amperage label > span,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 label > input[type="radio"] + span,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label > input[type="radio"] + span {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 82px !important;
+    padding: 10px 18px !important;
+    border-radius: 9px !important;
+    background: #141822 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #E4E4E7 !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    user-select: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .voltage label:hover > span,
+body.eco-portal-ecolife--medida form.sabway-form .amperage label:hover > span,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 label:hover > input[type="radio"] + span,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label:hover > input[type="radio"] + span {
+    background: #1A202D !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .voltage label > input[type="radio"]:checked + span,
+body.eco-portal-ecolife--medida form.sabway-form .amperage label > input[type="radio"]:checked + span,
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 label > input[type="radio"]:checked + span,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label > input[type="radio"]:checked + span {
+    background: var(--eco-accent) !important;
+    border-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+/* Range Slider */
+body.eco-portal-ecolife--medida form.sabway-form .eco-slider-pack {
+    background: #131722;
+    border: 1px solid var(--eco-hairline);
+    border-radius: 12px;
+    padding: 16px 18px;
+    gap: 8px;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .eco-slider-pack > p:first-child {
+    color: #E4E4E7 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    margin: 0 0 6px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #sab-distance-range.custom-range {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 100% !important;
+    height: 6px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(
+        to right,
+        var(--eco-accent) 0%,
+        var(--eco-accent) var(--eco-range-pct, 15%),
+        #262C3A var(--eco-range-pct, 15%),
+        #262C3A 100%
+    ) !important;
+    cursor: pointer !important;
+    margin: 6px 0 !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #sab-distance-range.custom-range::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 50% !important;
+    background: #FFFFFF !important;
+    border: 3px solid var(--eco-accent) !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #progress-minval,
+body.eco-portal-ecolife--medida form.sabway-form #progress-maxval {
+    color: var(--eco-muted) !important;
+    font-size: 11.5px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .eco-distance-for-slider {
+    color: #FFFFFF !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+}
+
+/* Step 2 — Scooter Preview & Dimensions Inputs */
+body.eco-portal-ecolife--medida form.sabway-form #sab-step-2 > .relative {
+    background: #06070A;
+    border: 1px solid var(--eco-hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 170px;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #image-patinete-interior img,
+body.eco-portal-ecolife--medida form.sabway-form #image-patinete-exterior img {
+    width: 100%;
+    max-height: 225px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #dimensions-container {
+    background: #131722;
+    border: 1px solid var(--eco-hairline);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form #dimensions-container.collapsed {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form input[type="number"],
+body.eco-portal-ecolife--medida form.sabway-form input[type="text"] {
+    width: 100% !important;
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 9px !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    padding: 11px 14px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form input[type="number"]:focus,
+body.eco-portal-ecolife--medida form.sabway-form input[type="text"]:focus {
+    outline: none !important;
+    border-color: var(--eco-accent) !important;
+}
+
+/* Step 3 — Connector Tiles */
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector .label-container,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga .label-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector label,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label:has(figure) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    background: #141822 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 12px !important;
+    padding: 10px 10px 12px !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector label:has(input:checked),
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label:has(figure):has(input:checked) {
+    background: var(--eco-accent-soft) !important;
+    border-color: var(--eco-accent) !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector label figure {
+    width: 100% !important;
+    aspect-ratio: 4 / 3;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: #06070A !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label figure {
+    width: 100% !important;
+    aspect-ratio: 4 / 3;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: #F4F5F7 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector label figure img,
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label figure img {
+    max-width: 100% !important;
+    max-height: 82px !important;
+    object-fit: contain !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label figure img {
+    mix-blend-mode: multiply;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector label > span,
+body.eco-portal-ecolife--medida form.sabway-form .eco-eco-charge-caption {
+    padding: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #E4E4E7 !important;
+    background: transparent !important;
+    border: 0 !important;
+    text-align: center !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .eco-eco-otros-sub {
+    font-size: 11px;
+    color: var(--eco-muted);
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label:not(:has(figure)) {
+    grid-column: 1 / -1;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga label:not(:has(figure)) > span {
+    width: 100% !important;
+}
+
+/* Step 4 Engineering Readiness Panel */
+body.eco-portal-ecolife--medida .eco-eco-step4-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status {
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #131722;
+    border: 1px solid var(--eco-hairline);
+    border-left: 3px solid #F59E0B;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status.is-ready {
+    border-left-color: #22C55E;
+    background: rgba(34, 197, 94, 0.06);
+    border-color: rgba(34, 197, 94, 0.25);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #F59E0B;
+    flex-shrink: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status.is-ready .eco-eco-s4-status__dot {
+    background: #22C55E;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-status__sub {
+    color: var(--eco-muted);
+    font-size: 12.5px;
+    margin: 5px 0 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-missing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-jump {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    color: #E4E4E7 !important;
+    font-size: 12px !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-jump:hover {
+    border-color: var(--eco-accent) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #131722;
+    border: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-card span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--eco-muted);
+    margin-bottom: 4px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-card strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-card small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--eco-subtle);
+    margin-top: 3px;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #131722;
+    border: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-total__label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-total__note {
+    display: block;
+    font-size: 11.5px;
+    color: var(--eco-muted);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-s4-total__amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Step Controls */
+body.eco-portal-ecolife--medida form.sabway-form #sab-form-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin-top: 24px !important;
+    padding-top: 20px !important;
+    border-top: 1px solid var(--eco-hairline) !important;
+    position: relative !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .sab-back-button,
+body.eco-portal-ecolife--medida form.sabway-form #reset-form-button {
+    position: static !important;
+    margin: 0 !important;
+    height: auto !important;
+    width: auto !important;
+    padding: 11px 22px !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    color: #D4D8E1 !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .sab-back-button::after,
+body.eco-portal-ecolife--medida form.sabway-form .sab-next-button::after {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .sab-next-button,
+body.eco-portal-ecolife--medida form.sabway-form #sab-submit-button {
+    position: static !important;
+    margin: 0 0 0 auto !important;
+    height: auto !important;
+    width: auto !important;
+    padding: 12px 28px !important;
+    border-radius: 9px !important;
+    background: var(--eco-accent) !important;
+    border: 0 !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--medida form.sabway-form .sab-next-button:hover,
+body.eco-portal-ecolife--medida form.sabway-form #sab-submit-button:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* 4C. Technical Specs Band below Configurator */
+body.eco-portal-ecolife--medida .eco-eco-specs-band {
+    width: 100%;
+    padding: 56px 0;
+    border-top: 1px solid var(--eco-hairline);
+    background: rgba(11, 14, 20, 0.72);
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-copy h2 {
+    font-family: var(--eco-font) !important;
+    font-size: 1.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    color: #FFFFFF !important;
+    margin: 0 0 12px !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-copy p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--eco-muted);
+    margin: 0;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-table-host .woocommerce-product-details__short-description > p {
+    display: none;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-table-host table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-table-host th {
+    background: #131722 !important;
+    color: var(--eco-muted) !important;
+    font-size: 11px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    padding: 12px 16px !important;
+    text-align: left !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-table-host td {
+    padding: 11px 16px !important;
+    font-size: 13.5px !important;
+    color: #E4E4E7 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    background: transparent !important;
+}
+
+body.eco-portal-ecolife--medida .eco-eco-specs-table-host tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+/* Related Products on Custom Battery Template */
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-20686575 {
+    border-top: 1px solid var(--eco-hairline) !important;
+    background: transparent !important;
+    padding: 56px 0 76px !important;
+}
+
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-20686575 > .e-con-inner {
+    max-width: 1320px !important;
+    padding: 0 28px !important;
+    margin: 0 auto !important;
+}
+
+body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-5718c6dc .elementor-heading-title {
+    font-family: var(--eco-font) !important;
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+    margin-bottom: 24px !important;
+}
+
+/* ============================================================================
+   5. PARTNER SHOP PAGE (Page 4393) + UNIFIED MINIMALIST PRODUCT CARDS (2484)
+   ============================================================================ */
+body.eco-portal-ecolife--shop .elementor-4393,
+body.eco-portal-ecolife--shop .elementor-4393 .elementor-element-13142ec5 {
+    background: transparent !important;
+    background-image: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--shop .elementor-4393 .elementor-element-13142ec5 > .e-con-inner {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 146px 28px 80px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 28px !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+body.eco-portal-ecolife--shop .elementor-4393 .elementor-widget-loop-grid,
+body.eco-portal-ecolife--shop .eco-eco-shop-bridge {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head__title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(2rem, 3.1vw, 2.75rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.08 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 10px !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head__lead {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--eco-muted);
+    max-width: 580px;
+    margin: 0;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--eco-hairline-strong);
+    color: #FFFFFF !important;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-head__cta:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--eco-accent-border);
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    border-top: 1px solid var(--eco-hairline);
+    border-bottom: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-count {
+    font-size: 13px;
+    color: var(--eco-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-volt-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-volt-pill {
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 1px solid var(--eco-hairline) !important;
+    color: var(--eco-muted) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-volt-pill:hover {
+    border-color: var(--eco-hairline-strong) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-volt-pill.is-active {
+    background: var(--eco-accent) !important;
+    border-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    font-weight: 700 !important;
+}
+
+/* Balanced 3-Column Grid on Shop */
+body.eco-portal-ecolife--shop .elementor-4393 .elementor-loop-container.elementor-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+}
+
+/* Unified Minimalist Product Cards (Loop Item 2484) */
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-66b5993 {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, transform 0.2s ease !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484:hover .elementor-element-66b5993 {
+    border-color: var(--eco-accent-border) !important;
+    transform: translateY(-2px) !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-9a29317 {
+    position: relative !important;
+    width: 100% !important;
+    aspect-ratio: 4 / 3 !important;
+    background: #040507 !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+    padding: 18px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-9a29317 img {
+    max-height: 100% !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    transition: transform 0.28s ease !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484:hover .elementor-element-9a29317 img {
+    transform: scale(1.035) !important;
+}
+
+body.eco-portal-ecolife .eco-eco-card-volt {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(14, 17, 23, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    z-index: 2;
+}
+
+body.eco-portal-ecolife .eco-eco-card-volt.is-custom {
+    background: var(--eco-accent-soft);
+    border-color: var(--eco-accent-border);
+    color: var(--eco-accent);
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-777723e {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 20px 20px 18px !important;
+    gap: 8px !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-b8c190b {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-b8c190b .elementor-heading-title,
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-b8c190b a {
+    font-family: var(--eco-font) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.35 !important;
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .eco-eco-card-sub {
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    color: var(--eco-muted) !important;
+    line-height: 1.45 !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-eco9prc {
+    margin-top: 6px !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-eco9prc .price {
+    font-family: var(--eco-font) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+    font-variant-numeric: tabular-nums;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-84441c3 {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484 .elementor-element-eco9cta a {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 9px !important;
+    color: #FFFFFF !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife .e-loop-item.elementor-2484:hover .elementor-element-eco9cta a {
+    background: var(--eco-accent) !important;
+    border-color: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    font-weight: 700 !important;
+}
+
+/* Bottom Bridge Strip on Shop */
+body.eco-portal-ecolife--shop .eco-eco-shop-bridge {
+    margin-top: 16px;
+    padding: 28px 32px;
+    background: rgba(14, 17, 23, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--eco-hairline);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-bridge__copy h2 {
+    font-family: var(--eco-font) !important;
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 6px !important;
+}
+
+body.eco-portal-ecolife--shop .eco-eco-shop-bridge__copy p {
+    font-size: 13.5px;
+    color: var(--eco-muted);
+    margin: 0;
+    max-width: 560px;
+}
+
+body.eco-portal-ecolife .eco-eco-btn-primary {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 12px 22px !important;
+    border-radius: 9px !important;
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife .eco-eco-btn-primary:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* ============================================================================
+   6. STANDARD BATTERY SINGLE PRODUCT PAGE (Template 2553)
+   ============================================================================ */
+body.eco-portal-ecolife--pdp .elementor-2553 {
+    background: transparent !important;
+    background-image: none !important;
+    padding: 36px 0 76px !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 > .elementor-element-7fd609e > .e-con-inner {
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 0 28px !important;
+    gap: 32px !important;
+    align-items: flex-start !important;
+}
+
+body.eco-portal-ecolife--pdp .eco-eco-pdp-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--eco-muted);
+    text-decoration: none;
+    margin-bottom: 14px;
+    transition: color 0.16s ease;
+}
+
+body.eco-portal-ecolife--pdp .eco-eco-pdp-back:hover {
+    color: #FFFFFF;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-4ae3e15,
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-84cb4ae {
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 16px !important;
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: none !important;
+    padding: 28px !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-4447c30,
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-a63fbb4,
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-246c8f8,
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-bef0ecd,
+body.eco-portal-ecolife--pdp .elementor-2553 .elementor-element-e88c185 {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 .woocommerce-product-gallery {
+    background: #040507 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 h1.product_title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    color: #FFFFFF !important;
+    margin: 0 0 8px !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 .price {
+    font-size: 1.6rem !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+    font-variant-numeric: tabular-nums;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 button.single_add_to_cart_button {
+    background: var(--eco-accent) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    padding: 13px 26px !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transition: background-color 0.16s ease, opacity 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 button.single_add_to_cart_button.disabled {
+    opacity: 0.62 !important;
+}
+
+body.eco-portal-ecolife--pdp .elementor-2553 button.single_add_to_cart_button:hover:not(.disabled) {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* ============================================================================
+   7. REPARACIONES (/producto/reparaciones/, .eco-repara-root-ecolife)
+   ============================================================================ */
+body.eco-portal-ecolife--reparaciones .elementor-2846,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife:first-of-type > .e-con-inner {
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 44px 28px 64px !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife h1.elementor-heading-title,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife h2.elementor-heading-title {
+    font-family: var(--eco-font) !important;
+    letter-spacing: -0.03em !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife a.elementor-button,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife button.elementor-button {
+    background: var(--eco-accent) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    color: var(--eco-accent-ink) !important;
+    font-family: var(--eco-font) !important;
+    font-weight: 700 !important;
+    padding: 13px 26px !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife a.elementor-button .elementor-button-text,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife button.elementor-button .elementor-button-text {
+    color: var(--eco-accent-ink) !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife a.elementor-button:hover,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife button.elementor-button:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife textarea.elementor-field,
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife input.elementor-field {
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 10px !important;
+    color: #FFFFFF !important;
+    padding: 14px 16px !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-ecolife--reparaciones .eco-repara-root-ecolife textarea.elementor-field:focus {
+    border-color: var(--eco-accent) !important;
+    outline: none !important;
+}
+
+/* ============================================================================
+   8. PRECISION CART (/carrito/, Page 2115)
+   ============================================================================ */
+body.eco-portal-ecolife--cart .elementor-2115 {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .elementor-element-47f006e > .e-con-inner {
+    max-width: 1280px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 44px 28px 80px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--eco-hairline);
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar__left {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar__title {
+    font-family: var(--eco-font) !important;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    color: #FFFFFF !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar__count {
+    font-size: 13.5px;
+    color: var(--eco-muted);
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--eco-muted);
+    text-decoration: none;
+    transition: color 0.16s ease;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-topbar__back:hover {
+    color: #FFFFFF;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .elementor-element-623582d {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .woocommerce {
+    display: block !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .e-cart__container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr) !important;
+    gap: 28px !important;
+    align-items: start !important;
+    width: 100% !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .e-cart__column {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .e-shop-table,
+body.eco-portal-ecolife--cart .elementor-2115 .e-cart-totals,
+body.eco-portal-ecolife--cart .elementor-2115 .coupon.e-cart-section {
+    background: rgba(14, 17, 23, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .e-shop-table { padding: 20px 22px !important; margin: 0 !important; }
+body.eco-portal-ecolife--cart .elementor-2115 .e-cart-totals { padding: 24px !important; margin: 0 !important; }
+body.eco-portal-ecolife--cart .elementor-2115 .coupon.e-cart-section { margin-top: 16px !important; padding: 15px 20px !important; }
+
+body.eco-portal-ecolife--cart .elementor-2115 form.woocommerce-cart-form,
+body.eco-portal-ecolife--cart .elementor-2115 .cart-collaterals {
+    width: 100% !important;
+    float: none !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart {
+    width: 100% !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart thead th {
+    background: transparent !important;
+    color: var(--eco-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    padding: 0 10px 14px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tbody td {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    padding: 18px 10px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    vertical-align: top !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tbody tr:last-of-type td {
+    border-bottom: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tbody tr:not(.cart_item) td.actions {
+    padding: 0 !important;
+    border: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-thumbnail img {
+    width: 62px !important;
+    height: 62px !important;
+    object-fit: contain !important;
+    background: #06070A !important;
+    border: 1px solid var(--eco-hairline) !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--eco-hairline) !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    text-indent: 0 !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove::before,
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 11px !important;
+    height: 1.5px !important;
+    background: #9CA3AF !important;
+    border-radius: 2px !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove::before { transform: translate(-50%, -50%) rotate(45deg) !important; }
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove::after { transform: translate(-50%, -50%) rotate(-45deg) !important; }
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove:hover {
+    background: var(--eco-accent-soft) !important;
+    border-color: var(--eco-accent-border) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove:hover::before,
+body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart td.product-remove a.remove:hover::after {
+    background: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-link {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    margin-bottom: 8px;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-cart-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-spec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--eco-hairline);
+    font-size: 11.5px;
+    color: #D4D8E1;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-spec-chip.is-primary {
+    background: var(--eco-accent-soft);
+    border-color: var(--eco-accent-border);
+    color: var(--eco-accent);
+    font-weight: 600;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-name dl.variation {
+    display: grid !important;
+    grid-template-columns: max-content minmax(0, 1fr) !important;
+    gap: 6px 16px !important;
+    background: #090C11 !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 10px !important;
+    padding: 11px 14px !important;
+    margin: 8px 0 0 !important;
+    max-width: 350px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-name dl.variation dt {
+    float: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--eco-muted) !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-name dl.variation dd {
+    float: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-name dl.variation dd p { margin: 0 !important; }
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-quantity .quantity {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: #090C11 !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-qty-btn {
+    width: 30px !important;
+    height: 32px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #D4D8E1 !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-qty-btn:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-quantity input.qty {
+    width: 34px !important;
+    height: 32px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #FFFFFF !important;
+    text-align: center !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    -moz-appearance: textfield !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 td.product-quantity input.qty::-webkit-inner-spin-button,
+body.eco-portal-ecolife--cart .elementor-2115 td.product-quantity input.qty::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .coupon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    flex-wrap: wrap !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-coupon-prompt {
+    font-size: 13px;
+    color: var(--eco-muted);
+    margin-right: auto;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .coupon input#coupon_code {
+    width: 190px !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    background: #06080B !important;
+    border: 1px solid #242936 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .coupon button[name="apply_coupon"] {
+    height: 38px !important;
+    padding: 0 18px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid var(--eco-hairline-strong) !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 button[name="update_cart"] { display: none !important; }
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals {
+    width: 100% !important;
+    float: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals h2 {
+    font-family: var(--eco-font) !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+    margin: 0 0 18px !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table {
+    width: 100% !important;
+    border: 0 !important;
+    background: transparent !important;
+    margin: 0 0 18px !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table tr.cart-subtotal,
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table tr.order-total {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 12px 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table tr.woocommerce-shipping-totals {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 14px 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table th,
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table td {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals table.shop_table th {
+    color: var(--eco-muted) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals tr.cart-subtotal td,
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals tr.cart-subtotal .woocommerce-Price-amount,
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals tr.cart-subtotal bdi,
+body.eco-portal-ecolife--cart .elementor-2115 .eco-eco-ship-option__cost,
+body.eco-portal-ecolife--cart .elementor-2115 .eco-eco-ship-option__cost .woocommerce-Price-amount,
+body.eco-portal-ecolife--cart .elementor-2115 .eco-eco-ship-option__cost bdi {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 .cart_totals tr.order-total th {
+    display: block !important;
+    color: #FFFFFF !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 #shipping_method {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 #shipping_method li {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 11px 13px !important;
+    border-radius: 10px !important;
+    background: #090C11 !important;
+    border: 1px solid var(--eco-hairline) !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 #shipping_method li.is-selected {
+    background: var(--eco-accent-soft) !important;
+    border-color: var(--eco-accent-border) !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 #shipping_method input.shipping_method {
+    accent-color: var(--eco-accent) !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 #shipping_method label {
+    flex: 1 1 auto !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-ship-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-ship-option__name { color: #FFFFFF; font-weight: 500; }
+body.eco-portal-ecolife--cart .eco-eco-ship-option__cost.is-free { color: #22C55E !important; }
+
+body.eco-portal-ecolife--cart .elementor-2115 .woocommerce-shipping-destination,
+body.eco-portal-ecolife--cart .elementor-2115 .woocommerce-shipping-calculator {
+    display: none !important;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-total-box { text-align: right; }
+body.eco-portal-ecolife--cart .eco-eco-total-box strong,
+body.eco-portal-ecolife--cart .eco-eco-total-box .woocommerce-Price-amount {
+    font-size: 1.55rem !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-ecolife--cart .eco-eco-tax-note {
+    display: block;
+    font-size: 11.5px;
+    color: var(--eco-muted);
+    margin-top: 2px;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 a.checkout-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 48px !important;
+    background: var(--eco-accent) !important;
+    color: var(--eco-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-family: var(--eco-font) !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.16s ease !important;
+}
+
+body.eco-portal-ecolife--cart .elementor-2115 a.checkout-button:hover {
+    background: var(--eco-accent-hover) !important;
+}
+
+/* ============================================================================
+   9. RESPONSIVE (Tablet <= 1024px & Mobile <= 767px — Zero Horizontal Overflow)
+   ============================================================================ */
+@media (max-width: 1024px) {
+    body.eco-portal-ecolife:not(body.eco-portal-ecolife--login) #content {
+        padding-top: 96px !important;
+    }
+
+    body.eco-portal-ecolife--account .eco-account-root-ecolife .e-my-account-tab > .woocommerce,
+    body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277 > .e-con-inner,
+    body.eco-portal-ecolife--cart .elementor-2115 .e-cart__container,
+    body.eco-portal-ecolife--medida .eco-eco-specs-grid {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+    }
+
+    body.eco-portal-ecolife--account .eco-account-root-ecolife nav.woocommerce-MyAccount-navigation,
+    body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-3d67949f {
+        position: static !important;
+    }
+
+    body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-751dffb1 {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+
+    body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-3d67949f {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+    }
+
+    body.eco-portal-ecolife--account .eco-eco-dash__grid,
+    body.eco-portal-ecolife--shop .elementor-4393 .elementor-loop-container.elementor-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.eco-portal-ecolife--medida .eco-eco-medida-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item:nth-child(2) {
+        border-right: 0;
+    }
+
+    body.eco-portal-ecolife--medida .eco-eco-medida-metrics__item:nth-child(-n+2) {
+        border-bottom: 1px solid var(--eco-hairline);
+    }
+}
+
+@media (max-width: 767px) {
+    body.eco-portal-ecolife--account .woocommerce-Addresses.col2-set,
+    body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper,
+    body.eco-portal-ecolife--account form.woocommerce-EditAccountForm {
+        grid-template-columns: 1fr !important;
+    }
+
+    body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper .form-row-first,
+    body.eco-portal-ecolife--account .woocommerce-address-fields__field-wrapper .form-row-last,
+    body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > p.form-row-first,
+    body.eco-portal-ecolife--account form.woocommerce-EditAccountForm > p.form-row-last {
+        grid-column: 1 / -1 !important;
+    }
+
+    body.eco-portal-ecolife--account form.woocommerce-EditAccountForm,
+    body.eco-portal-ecolife--account .woocommerce-MyAccount-content form:has(.woocommerce-address-fields),
+    body.eco-portal-ecolife--account #add_payment_method #payment {
+        padding: 20px 16px !important;
+    }
+
+    body.eco-portal-ecolife .eco-eco-wrap,
+    body.eco-portal-ecolife .elementor-2540 .eco-b2b-topbar-ecolife > .e-con-inner,
+    body.eco-portal-ecolife .elementor-2540 .eco-b2b-header-ecolife > .e-con-inner,
+    body.eco-portal-ecolife--account .eco-account-root-ecolife > .e-con-inner,
+    body.eco-portal-ecolife--shop .elementor-4393 .elementor-element-13142ec5 > .e-con-inner,
+    body.eco-portal-ecolife--medida .elementor-4394 .elementor-element-d205277 > .e-con-inner,
+    body.eco-portal-ecolife--cart .elementor-2115 .elementor-element-47f006e > .e-con-inner {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    body.eco-portal-ecolife .eco-b2b-header-ecolife > .e-con-inner { gap: 10px !important; }
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-ef8f3af { padding-right: 9px !important; }
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-61648c2 { padding-left: 9px !important; }
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-ef8f3af img { height: 11.5px !important; max-width: 112px !important; }
+    body.eco-portal-ecolife .eco-b2b-header-ecolife .elementor-element-61648c2 img { height: 12px !important; max-width: 92px !important; }
+
+    body.eco-portal-ecolife--account .eco-account-root-ecolife > .e-con-inner,
+    body.eco-portal-ecolife--shop .elementor-4393 .elementor-element-13142ec5 > .e-con-inner {
+        padding-top: 122px !important;
+    }
+
+    body.eco-portal-ecolife--medida .eco-eco-medida-masthead {
+        padding-top: 120px !important;
+    }
+
+    body.eco-portal-ecolife--account .eco-eco-dash__grid,
+    body.eco-portal-ecolife--shop .elementor-4393 .elementor-loop-container.elementor-grid,
+    body.eco-portal-ecolife--medida .eco-eco-s4-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    body.eco-portal-ecolife--medida form.sabway-form { padding: 20px 16px 24px !important; }
+    body.eco-portal-ecolife--medida form.sabway-form .price-display-section {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+    body.eco-portal-ecolife--medida form.sabway-form .price-display-section #dynamic-price-display {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+        text-align: left !important;
+    }
+    body.eco-portal-ecolife--medida .eco-eco-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    body.eco-portal-ecolife--medida form.sabway-form .tipo-de-conector .label-container,
+    body.eco-portal-ecolife--medida form.sabway-form .conector-de-carga .label-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* Compact Mobile Cart Cards */
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart thead { display: none !important; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item {
+        display: grid !important;
+        grid-template-columns: 56px minmax(0, 1fr) auto !important;
+        gap: 10px 12px !important;
+        padding: 16px !important;
+        border-bottom: 1px solid var(--eco-hairline) !important;
+    }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td {
+        display: block !important;
+        padding: 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+    }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td::before { display: none !important; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-thumbnail { grid-column: 1; grid-row: 1; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-name { grid-column: 1 / -1; grid-row: 2; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-remove { grid-column: 3; grid-row: 1; justify-self: end; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-price { display: none !important; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-quantity { grid-column: 2; grid-row: 1; align-self: center; }
+    body.eco-portal-ecolife--cart .elementor-2115 table.shop_table.cart tr.cart_item td.product-subtotal {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        padding-top: 8px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+    body.eco-portal-ecolife--cart .elementor-2115 .coupon { flex-direction: column !important; align-items: stretch !important; }
+    body.eco-portal-ecolife--cart .elementor-2115 .coupon input#coupon_code,
+    body.eco-portal-ecolife--cart .elementor-2115 .coupon button[name="apply_coupon"] { width: 100% !important; }
 }
