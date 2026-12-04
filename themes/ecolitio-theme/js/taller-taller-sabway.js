@@ -51,12 +51,10 @@
             ecoLogoImg.alt = 'EcoLitio';
         }
 
-        var topInner = document.querySelector('.eco-b2b-topbar-sabway > .e-con-inner');
-        if (topInner && !topInner.querySelector('.eco-sab-topbar-brand')) {
-            var brand = document.createElement('div');
-            brand.className = 'eco-sab-topbar-brand';
-            brand.innerHTML = '<span class="eco-sab-topbar-bar" aria-hidden="true"></span><span>Sabway · Portal B2B</span>';
-            topInner.insertBefore(brand, topInner.firstChild);
+        // Keep top utility bar ultra-clean (no invented B2B label on the left)
+        var oldBrand = document.querySelector('.eco-b2b-topbar-sabway .eco-sab-topbar-brand');
+        if (oldBrand) {
+            oldBrand.remove();
         }
 
         var navFix = {
@@ -117,18 +115,12 @@
         if (headingWidget) {
             var h = headingWidget.querySelector('.elementor-heading-title');
             if (h) {
-                h.textContent = 'Acceso franquicias';
-            }
-            if (!root.querySelector('.eco-sab-login-kicker')) {
-                var kicker = document.createElement('p');
-                kicker.className = 'eco-sab-login-kicker';
-                kicker.innerHTML = '<span class="eco-sab-kicker-bar" aria-hidden="true"></span><span>Portal B2B · EcoLitio</span>';
-                headingWidget.insertAdjacentElement('beforebegin', kicker);
+                h.textContent = 'Franquicias Sabway';
             }
             if (!root.querySelector('.eco-sab-login-subtitle')) {
                 var sub = document.createElement('p');
                 sub.className = 'eco-sab-login-subtitle';
-                sub.textContent = 'Introduce las credenciales de tu tienda o taller oficial Sabway.';
+                sub.textContent = 'Inicia sesión para acceder a tu cuenta Sabway.';
                 headingWidget.insertAdjacentElement('afterend', sub);
             }
         }
@@ -223,19 +215,10 @@
         if (nav && !nav.dataset.ecoSidebarUpgraded) {
             nav.dataset.ecoSidebarUpgraded = '1';
 
-            // Quiet brand identity header inside top of the left sidebar
-            var head = document.createElement('div');
-            head.className = 'eco-sab-nav-profile';
-            head.innerHTML = ''
-                + '<img src="' + logoUrl + '" alt="Sabway" class="eco-sab-nav-profile__logo">'
-                + '<div class="eco-sab-nav-profile__name">' + escHtml(userName) + '</div>'
-                + '<div class="eco-sab-nav-profile__meta"><span class="eco-sab-nav-profile__dot"></span>Tarifa franquicia activa</div>';
-            nav.insertBefore(head, nav.firstChild);
-
-            // Clean thin-stroke icons & crisp Spanish labels
+            // Clean thin-stroke icons & crisp Spanish labels on left sidebar (no invented profile/tarifa header)
             var iconMap = {
                 dashboard: {
-                    label: 'Panel principal',
+                    label: 'Mi cuenta',
                     svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>'
                 },
                 orders: {
@@ -292,17 +275,17 @@
             var title = null;
             var subtitle = null;
             if (p.indexOf('/orders') !== -1) {
-                title = 'Historial de pedidos';
-                subtitle = 'Seguimiento de fabricación a medida, reparaciones y envíos de stock Sabway.';
+                title = 'Pedidos';
+                subtitle = 'Consulta el estado y detalle de tus pedidos.';
             } else if (p.indexOf('/edit-address') !== -1) {
-                title = 'Direcciones de envío y facturación';
-                subtitle = 'Gestiona las direcciones habituales de recepción de tu tienda o taller.';
+                title = 'Direcciones';
+                subtitle = 'Gestiona tus direcciones de envío y facturación.';
             } else if (p.indexOf('/payment-methods') !== -1) {
                 title = 'Métodos de pago';
-                subtitle = 'Tarjetas y opciones guardadas para agilizar tus pedidos B2B.';
+                subtitle = 'Tarjetas y opciones guardadas para tus pedidos.';
             } else if (p.indexOf('/edit-account') !== -1) {
                 title = 'Detalles de la cuenta';
-                subtitle = 'Actualiza tus datos de contacto y contraseña de acceso.';
+                subtitle = 'Actualiza tus datos de contacto y contraseña.';
             }
             if (title) {
                 var subHead = document.createElement('header');
@@ -312,7 +295,7 @@
             }
         }
 
-        // Open, minimalist, unboxed architectural dashboard on Template 4694
+        // Faithful minimalist refinement of the original Sabway dashboard (with original 3D images!)
         var dashRoot = document.querySelector('.eco-account-root-sabway .elementor-4694');
         if (dashRoot && !dashRoot.dataset.ecoSabwayMinimal) {
             dashRoot.dataset.ecoSabwayMinimal = '1';
@@ -320,68 +303,47 @@
             var customUrl = cfg.customBatUrl || '/producto/bateria-sabway/';
             var repairUrl = cfg.repairUrl || '/producto/reparaciones/';
             var shopUrl = cfg.shopUrl || '/tienda-sabway/';
-            var ordersUrl = cfg.ordersUrl || '/mi-cuenta/orders/';
+            var imgSpark = '/wp-content/uploads/2026/05/spark.png';
+            var imgTool = '/wp-content/uploads/2026/05/tool.png';
+            var imgStock = '/wp-content/uploads/2026/05/image-4.png';
 
             dashRoot.innerHTML = ''
                 + '<section class="eco-sab-dash" aria-label="Panel principal Sabway">'
                 +   '<header class="eco-sab-dash__header">'
-                +     '<div class="eco-sab-dash__kicker"><span class="eco-sab-kicker-bar" aria-hidden="true"></span><span>Panel de franquicia</span></div>'
-                +     '<h1 class="eco-sab-dash__title">Hola, ' + escHtml(userName) + '.</h1>'
-                +     '<p class="eco-sab-dash__lead">Gestiona fabricación a medida, reparaciones en laboratorio y pedidos de stock oficial Sabway desde un único espacio.</p>'
+                +     '<img src="' + logoUrl + '" alt="Sabway" class="eco-sab-dash__logo">'
+                +     '<h1 class="eco-sab-dash__title">Hola, ' + escHtml(userName) + '</h1>'
+                +     '<p class="eco-sab-dash__lead">Tu energía está al 100%</p>'
                 +   '</header>'
                 +   '<div class="eco-sab-dash__grid">'
                 +     '<a href="' + customUrl + '" class="eco-sab-tile is-featured">'
-                +       '<div class="eco-sab-tile__top">'
-                +         '<span class="eco-sab-tile__icon">'
-                +           '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
-                +         '</span>'
-                +         '<span class="eco-sab-tile__index">01</span>'
+                +       '<div class="eco-sab-tile__media">'
+                +         '<img src="' + imgSpark + '" alt="Fabricar batería" loading="eager" decoding="async">'
                 +       '</div>'
                 +       '<div class="eco-sab-tile__body">'
-                +         '<h2>Batería a medida</h2>'
-                +         '<p>Configura voltaje, amperaje, cajón y conectores en tiempo real con celdas LG 21700.</p>'
+                +         '<h2>Fabricar batería</h2>'
+                +         '<p>Diseña tu batería a medida</p>'
                 +       '</div>'
-                +       '<span class="eco-sab-tile__link"><span>Configurar pack</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>'
+                +       '<span class="eco-sab-tile__btn is-primary">Empezar</span>'
                 +     '</a>'
                 +     '<a href="' + repairUrl + '" class="eco-sab-tile">'
-                +       '<div class="eco-sab-tile__top">'
-                +         '<span class="eco-sab-tile__icon">'
-                +           '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
-                +         '</span>'
-                +         '<span class="eco-sab-tile__index">02</span>'
+                +       '<div class="eco-sab-tile__media">'
+                +         '<img src="' + imgTool + '" alt="Reparar batería" loading="eager" decoding="async">'
                 +       '</div>'
                 +       '<div class="eco-sab-tile__body">'
                 +         '<h2>Reparar batería</h2>'
-                +         '<p>Envío directo a laboratorio EcoLitio con diagnóstico gratuito y retorno sin coste.</p>'
+                +         '<p>Diagnóstico profesional en 24h</p>'
                 +       '</div>'
-                +       '<span class="eco-sab-tile__link"><span>Solicitar diagnóstico</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>'
+                +       '<span class="eco-sab-tile__btn">Solicitar revisión</span>'
                 +     '</a>'
                 +     '<a href="' + shopUrl + '" class="eco-sab-tile">'
-                +       '<div class="eco-sab-tile__top">'
-                +         '<span class="eco-sab-tile__icon">'
-                +           '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/><line x1="14" y1="11" x2="14" y2="13"/></svg>'
-                +         '</span>'
-                +         '<span class="eco-sab-tile__index">03</span>'
+                +       '<div class="eco-sab-tile__media">'
+                +         '<img src="' + imgStock + '" alt="Baterías listas para instalar" loading="eager" decoding="async">'
                 +       '</div>'
                 +       '<div class="eco-sab-tile__body">'
-                +         '<h2>Baterías en stock</h2>'
-                +         '<p>Packs estándar de 12V a 60V listos para instalar con tarifa oficial Sabway.</p>'
+                +         '<h2>Baterías listas para instalar</h2>'
+                +         '<p>Stock estándar de 12V a 60V</p>'
                 +       '</div>'
-                +       '<span class="eco-sab-tile__link"><span>Explorar stock</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>'
-                +     '</a>'
-                +   '</div>'
-                +   '<div class="eco-sab-dash__specs" role="list" aria-label="Garantías técnicas EcoLitio">'
-                +     '<div class="eco-sab-dash__spec" role="listitem">'
-                +       '<strong>Celdas LG 21700</strong>'
-                +       '<span>Emparejadas y verificadas 1 a 1</span>'
-                +     '</div>'
-                +     '<div class="eco-sab-dash__spec" role="listitem">'
-                +       '<strong>Ensamblaje en España</strong>'
-                +       '<span>Soldadura en níquel puro y BMS Daly</span>'
-                +     '</div>'
-                +     '<a href="' + ordersUrl + '" class="eco-sab-dash__spec is-link" role="listitem">'
-                +       '<strong>Historial B2B →</strong>'
-                +       '<span>Consulta el estado de tus pedidos</span>'
+                +       '<span class="eco-sab-tile__btn">Explorar catálogo</span>'
                 +     '</a>'
                 +   '</div>'
                 + '</section>';
@@ -410,22 +372,21 @@
             mainSection.id = 'eco-sab-medida-configurador';
         }
 
-        // 4A. Inject Centered Minimalist Masthead + 4-Metric Spec Strip
+        // 4A. Inject Centered Minimalist Masthead + 4-Metric Spec Strip (clean, zero B2B jargon)
         if (mainSection && !tplRoot.querySelector('.eco-sab-medida-masthead')) {
             var masthead = document.createElement('header');
             masthead.className = 'eco-sab-medida-masthead';
             masthead.innerHTML = ''
                 + '<div class="eco-sab-wrap">'
                 +   '<div class="eco-sab-medida-masthead__head">'
-                +     '<div class="eco-sab-medida-masthead__kicker"><span class="eco-sab-kicker-bar" aria-hidden="true"></span><span>Configurador B2B · Franquicias Sabway</span></div>'
                 +     '<h1 class="eco-sab-medida-masthead__title">Batería Sabway <span class="eco-sab-crimson">a medida.</span></h1>'
-                +     '<p class="eco-sab-medida-masthead__lead">Selecciona voltaje, capacidad, cajón y conectores en tiempo real con tarifa exclusiva de franquicia. Ensamblada en España con celdas LG 21700 y níquel puro.</p>'
+                +     '<p class="eco-sab-medida-masthead__lead">Selecciona voltaje, capacidad, cajón y conectores en tiempo real. Ensamblada en España con celdas LG 21700 y níquel puro.</p>'
                 +   '</div>'
                 +   '<div class="eco-sab-medida-metrics" role="list">'
                 +     '<div class="eco-sab-medida-metrics__item" role="listitem"><strong>12V – 60V</strong><span>Voltajes disponibles</span></div>'
                 +     '<div class="eco-sab-medida-metrics__item" role="listitem"><strong>5 Ah – 40 Ah</strong><span>Capacidad a elección</span></div>'
                 +     '<div class="eco-sab-medida-metrics__item" role="listitem"><strong>LG 21700 · Daly</strong><span>Celda y BMS certificados</span></div>'
-                +     '<div class="eco-sab-medida-metrics__item" role="listitem"><strong>Desde ' + escHtml(minPrice) + '</strong><span>Tarifa franquicia en vivo</span></div>'
+                +     '<div class="eco-sab-medida-metrics__item" role="listitem"><strong>Desde ' + escHtml(minPrice) + '</strong><span>Cálculo en tiempo real</span></div>'
                 +   '</div>'
                 + '</div>';
             mainSection.parentNode.insertBefore(masthead, mainSection);
@@ -452,7 +413,7 @@
                 + '<div class="eco-sab-summary__body">'
                 +   '<div class="eco-sab-summary__price-head">'
                 +     '<div>'
-                +       '<span class="eco-sab-summary__label">Precio franquicia estimado</span>'
+                +       '<span class="eco-sab-summary__label">Precio estimado</span>'
                 +       '<div id="eco-sab-live-price" class="eco-sab-summary__price is-placeholder" data-base-price="' + escHtml(minPrice) + '">Desde ' + escHtml(minPrice) + '</div>'
                 +     '</div>'
                 +     '<span id="eco-sab-live-step-pill" class="eco-sab-summary__step">Paso 1 de 4</span>'
@@ -655,7 +616,7 @@
                 +   '<div class="eco-sab-s4-card"><span>Peso estimado</span><strong id="eco-sab-eng-weight">— kg</strong><small>Celdas + níquel puro + BMS</small></div>'
                 + '</div>'
                 + '<div class="eco-sab-s4-total">'
-                +   '<div><span class="eco-sab-s4-total__label">Importe franquicia del pack</span><span class="eco-sab-s4-total__note">Fabricación bajo pedido · IVA incluido</span></div>'
+                +   '<div><span class="eco-sab-s4-total__label">Importe total del pack</span><span class="eco-sab-s4-total__note">Fabricación bajo pedido · IVA incluido</span></div>'
                 +   '<div id="eco-sab-s4-amount" class="eco-sab-s4-total__amount is-placeholder">Desde ' + escHtml(minPrice) + '</div>'
                 + '</div>';
             if (controls) step4.insertBefore(panel, controls);
@@ -910,7 +871,7 @@
                 } else {
                     liveP.textContent = raw;
                     liveP.classList.remove('is-placeholder');
-                    if (liveNote) liveNote.textContent = 'Tarifa franquicia calculada · IVA incluido';
+                    if (liveNote) liveNote.textContent = 'Precio calculado para tu configuración · IVA incluido';
                     if (s4Amt) { s4Amt.textContent = raw; s4Amt.classList.remove('is-placeholder'); }
                 }
             }
@@ -1112,7 +1073,7 @@
             if (headingWidget && !card.querySelector('.eco-sab-card-sub')) {
                 var sub = document.createElement('p');
                 sub.className = 'eco-sab-card-sub';
-                sub.textContent = 'Celdas LG 21700 · BMS Daly · Tarifa Sabway';
+                sub.textContent = 'Celdas LG 21700 · BMS Daly';
                 headingWidget.insertAdjacentElement('afterend', sub);
             }
 
@@ -1157,9 +1118,8 @@
             head.innerHTML = ''
                 + '<div class="eco-sab-shop-head__top">'
                 +   '<div class="eco-sab-shop-head__copy">'
-                +     '<div class="eco-sab-dash__kicker"><span class="eco-sab-kicker-bar" aria-hidden="true"></span><span>Catálogo B2B · Tarifa franquicia</span></div>'
-                +     '<h1 class="eco-sab-shop-head__title">Baterías estándar <span class="eco-sab-crimson">Sabway.</span></h1>'
-                +     '<p class="eco-sab-shop-head__lead">Packs de litio listos para instalar con celdas LG 21700, electrónica BMS Daly y envío rápido para tu taller.</p>'
+                +     '<h1 class="eco-sab-shop-head__title">Stock <span class="eco-sab-crimson">Sabway.</span></h1>'
+                +     '<p class="eco-sab-shop-head__lead">Baterías de litio estándar listas para instalar con celdas LG 21700 y BMS Daly.</p>'
                 +   '</div>'
                 +   '<a href="' + escHtml(cfg.customBatUrl || '/producto/bateria-sabway/') + '" class="eco-sab-shop-head__cta">'
                 +     '<span>Configurar a medida</span>'
@@ -1240,15 +1200,6 @@
         var sec = document.querySelector('.eco-repara-root-sabway');
         if (!sec) return;
 
-        // Clean hero heading & kicker
-        var mainH = sec.querySelector('h1.elementor-heading-title, h2.elementor-heading-title');
-        if (mainH && !sec.querySelector('.eco-sab-repara-kicker')) {
-            var k = document.createElement('div');
-            k.className = 'eco-sab-repara-kicker';
-            k.innerHTML = '<span class="eco-sab-kicker-bar" aria-hidden="true"></span><span>Laboratorio EcoLitio · Franquicias Sabway</span>';
-            mainH.parentNode.insertBefore(k, mainH);
-        }
-
         // Remove raw legacy tool icon inside button for crisp minimalist button
         sec.querySelectorAll('.elementor-button-icon').forEach(function (ic) {
             ic.style.display = 'none';
@@ -1256,7 +1207,7 @@
 
         var submitBtnText = sec.querySelector('button[type="submit"] .elementor-button-text');
         if (submitBtnText && /^enviar$/i.test(submitBtnText.textContent.trim())) {
-            submitBtnText.textContent = 'Enviar solicitud de diagnóstico';
+            submitBtnText.textContent = 'Enviar solicitud';
         }
     }
 

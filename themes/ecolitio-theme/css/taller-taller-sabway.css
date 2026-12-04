@@ -1029,8 +1029,16 @@ body.eco-portal-sabway--account .eco-sab-dash {
 }
 
 body.eco-portal-sabway--account .eco-sab-dash__header {
-    padding-bottom: 24px;
+    padding-bottom: 22px;
     border-bottom: 1px solid var(--sab-hairline);
+}
+
+body.eco-portal-sabway--account .eco-sab-dash__logo {
+    height: 24px !important;
+    width: auto !important;
+    max-width: 150px !important;
+    display: block !important;
+    margin: 0 0 14px !important;
 }
 
 body.eco-portal-sabway .eco-sab-dash__kicker {
@@ -1047,27 +1055,26 @@ body.eco-portal-sabway .eco-sab-dash__kicker {
 
 body.eco-portal-sabway--account .eco-sab-dash__title {
     font-family: var(--sab-font) !important;
-    font-size: clamp(1.75rem, 2.5vw, 2.25rem) !important;
+    font-size: clamp(1.8rem, 2.6vw, 2.3rem) !important;
     font-weight: 600 !important;
     letter-spacing: -0.03em !important;
-    line-height: 1.15 !important;
+    line-height: 1.14 !important;
     color: #FFFFFF !important;
-    margin: 0 0 10px !important;
+    margin: 0 0 6px !important;
 }
 
 body.eco-portal-sabway--account .eco-sab-dash__lead {
-    font-size: 14.5px !important;
-    line-height: 1.6 !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
     color: var(--sab-muted) !important;
-    max-width: 660px;
     margin: 0 !important;
 }
 
-/* 3-Column Minimalist Architectural Action Tiles */
+/* 3-Column Faithful Minimalist Action Cards (with Original 3D Visuals) */
 body.eco-portal-sabway--account .eco-sab-dash__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 20px;
 }
 
 body.eco-portal-sabway--account .eco-sab-tile {
@@ -1075,63 +1082,49 @@ body.eco-portal-sabway--account .eco-sab-tile {
     flex-direction: column;
     background: var(--sab-surface);
     border: 1px solid var(--sab-hairline);
-    border-radius: 14px;
-    padding: 24px;
+    border-radius: 16px;
+    overflow: hidden;
     text-decoration: none !important;
     transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
     box-sizing: border-box;
-    min-height: 224px;
-}
-
-body.eco-portal-sabway--account .eco-sab-tile.is-featured {
-    border-top: 2px solid var(--sab-crimson);
 }
 
 body.eco-portal-sabway--account .eco-sab-tile:hover {
     background: var(--sab-surface-2);
-    border-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.22);
     transform: translateY(-2px);
 }
 
-body.eco-portal-sabway--account .eco-sab-tile.is-featured:hover {
-    border-top-color: var(--sab-crimson-hover);
-}
-
-body.eco-portal-sabway--account .eco-sab-tile__top {
+body.eco-portal-sabway--account .eco-sab-tile__media {
+    width: 100%;
+    height: 150px;
+    background: linear-gradient(180deg, #07090D 0%, #0D1017 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
-
-body.eco-portal-sabway--account .eco-sab-tile__icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--sab-hairline);
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    color: #D4D8E1;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
-body.eco-portal-sabway--account .eco-sab-tile.is-featured .eco-sab-tile__icon {
-    background: var(--sab-crimson-soft);
-    border-color: var(--sab-crimson-border);
-    color: var(--sab-crimson-hover);
+body.eco-portal-sabway--account .eco-sab-tile__media img {
+    max-height: 108px !important;
+    max-width: 82% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block !important;
+    transition: transform 0.28s ease !important;
 }
 
-body.eco-portal-sabway--account .eco-sab-tile__index {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--sab-subtle);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
+body.eco-portal-sabway--account .eco-sab-tile:hover .eco-sab-tile__media img {
+    transform: scale(1.05) !important;
 }
 
 body.eco-portal-sabway--account .eco-sab-tile__body {
     flex: 1 1 auto;
+    padding: 20px 22px 16px;
 }
 
 body.eco-portal-sabway--account .eco-sab-tile__body h2 {
@@ -1139,28 +1132,47 @@ body.eco-portal-sabway--account .eco-sab-tile__body h2 {
     font-size: 16.5px !important;
     font-weight: 600 !important;
     letter-spacing: -0.015em !important;
+    line-height: 1.3 !important;
     color: #FFFFFF !important;
-    margin: 0 0 8px !important;
+    margin: 0 0 6px !important;
 }
 
 body.eco-portal-sabway--account .eco-sab-tile__body p {
     font-size: 13px !important;
-    line-height: 1.58 !important;
+    line-height: 1.55 !important;
     color: var(--sab-muted) !important;
     margin: 0 !important;
 }
 
-body.eco-portal-sabway--account .eco-sab-tile__link {
-    display: inline-flex;
+body.eco-portal-sabway--account .eco-sab-tile__btn {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    margin-top: 22px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 13px;
+    justify-content: center;
+    margin: 0 22px 22px;
+    height: 42px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--sab-hairline-strong);
+    color: #FFFFFF;
+    font-size: 13.5px;
     font-weight: 500;
-    color: #E4E4E7;
-    transition: color 0.18s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+body.eco-portal-sabway--account .eco-sab-tile__btn.is-primary {
+    background: var(--sab-crimson);
+    border-color: var(--sab-crimson);
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--account .eco-sab-tile:hover .eco-sab-tile__btn:not(.is-primary) {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+body.eco-portal-sabway--account .eco-sab-tile:hover .eco-sab-tile__btn.is-primary {
+    background: var(--sab-crimson-hover);
+    border-color: var(--sab-crimson-hover);
 }
 
 body.eco-portal-sabway--account .eco-sab-tile.is-featured .eco-sab-tile__link {
@@ -1283,6 +1295,7 @@ body.eco-portal-sabway--account table.woocommerce-orders-table tbody tr:hover td
     background: rgba(255, 255, 255, 0.02) !important;
 }
 
+body.eco-portal-sabway--account a[href*="view-order"],
 body.eco-portal-sabway--account .elementor-2117 .eco-account-root-sabway .elementor-widget-woocommerce-my-account table.woocommerce-orders-table tbody tr td.woocommerce-orders-table__cell-order-number a,
 body.eco-portal-sabway--account .eco-account-root-sabway .woocommerce table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a,
 body.eco-portal-sabway--account table.woocommerce-orders-table td.woocommerce-orders-table__cell-order-number a {
