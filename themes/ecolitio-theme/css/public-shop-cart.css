@@ -1,0 +1,1371 @@
+/**
+ * EcoLitio Shop, Product Cards, Single Product, Mini-Cart & Cart/Checkout
+ *
+ * Covers:
+ *  A. Global Dark <select>/<option>/Select2 contrast fix (zero white-on-white options)
+ *  B. Minimalist Product Card (Loop Item 2484) & Category Card (2500) + 2-col mobile grid
+ *  C. Single Product Page (2553) stacked variations, Product Add-Ons & buy box
+ *  D. Unclipped Mini-Cart Side Drawer (eco9cart, 100dvh)
+ *  E. Full Cart Page (2115 / 3101) & Checkout minimalist polish
+ *
+ * @package Ecolitio
+ * @since   1.1.0
+ */
+
+/* ============================================================================
+   A. GLOBAL DARK SELECT / OPTION / SELECT2 CONTRAST FIX
+   ============================================================================ */
+body.ecolitio-theme select,
+.woocommerce form .form-row select,
+.variations select,
+.wc-pao-addons-container select,
+.wc-pao-addon-select {
+    color-scheme: dark !important;
+    background-color: #141418 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    padding: 10px 38px 10px 14px !important;
+    min-height: 44px !important;
+    height: auto !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23B6E925' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 13px center !important;
+    background-size: 14px 14px !important;
+    cursor: pointer !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+body.ecolitio-theme select:hover,
+.variations select:hover,
+.wc-pao-addons-container select:hover {
+    border-color: #52525B !important;
+    background-color: #191920 !important;
+}
+
+body.ecolitio-theme select:focus,
+.variations select:focus,
+.wc-pao-addons-container select:focus {
+    border-color: #B6E925 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(182, 233, 37, 0.16) !important;
+}
+
+body.ecolitio-theme select option,
+body.ecolitio-theme select optgroup,
+.variations select option,
+.wc-pao-addons-container select option {
+    background-color: #141418 !important;
+    color: #FFFFFF !important;
+    padding: 8px 12px !important;
+}
+
+body.ecolitio-theme select option:checked,
+body.ecolitio-theme select option:hover {
+    background-color: #B6E925 !important;
+    color: #000000 !important;
+}
+
+.select2-container--default .select2-selection--single {
+    background-color: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #FFFFFF !important;
+    line-height: 42px !important;
+    padding-left: 14px !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 42px !important;
+    right: 8px !important;
+}
+
+.select2-dropdown {
+    background-color: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    background-color: #0C0C0F !important;
+    border: 1px solid #2E2E36 !important;
+    color: #FFFFFF !important;
+    border-radius: 6px !important;
+    padding: 8px 10px !important;
+}
+
+.select2-container--default .select2-results__option {
+    background-color: #141418 !important;
+    color: #E4E4E7 !important;
+    padding: 9px 14px !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option[data-selected="true"] {
+    background-color: #B6E925 !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+/* ============================================================================
+   B. PRODUCT CARD (2484) & CATEGORY CARD (2500) + 2-COL MOBILE GRIDS
+   ============================================================================ */
+.elementor-2484 .elementor-element.elementor-element-66b5993 {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    background-color: #0C0C0F !important;
+    border: 1px solid #1F1F24 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-66b5993:hover {
+    border-color: #3A3A44 !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.elementor-2484 .eco-card-badge-wrap {
+    position: absolute !important;
+    top: 12px !important;
+    left: 12px !important;
+    z-index: 5 !important;
+    width: auto !important;
+    margin: 0 !important;
+    pointer-events: none;
+}
+
+.eco-card-sale-badge {
+    display: inline-block;
+    background: #B6E925;
+    color: #000000;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 5px;
+    line-height: 1.2;
+}
+
+.elementor-2484 .elementor-element.elementor-element-9a29317,
+.elementor-2484 .elementor-element.elementor-element-aeb1453 {
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    background-color: #000000 !important;
+    border-bottom: 1px solid #1A1A1F !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-9a29317 a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-9a29317 img,
+.elementor-2484 .elementor-element.elementor-element-aeb1453 img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    border: 0 !important;
+    transition: transform 0.3s ease !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-66b5993:hover .elementor-element-9a29317 img {
+    transform: scale(1.04) !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-777723e {
+    width: 100% !important;
+    padding: 16px 18px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    flex-grow: 1 !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.42 !important;
+    color: #F4F4F5 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    min-height: 2.84em !important;
+    margin: 0 !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-b8c190b a {
+    color: #F4F4F5 !important;
+    text-decoration: none !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-66b5993:hover .elementor-element-b8c190b a {
+    color: #FFFFFF !important;
+}
+
+.elementor-2484 .eco-card-price .price,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 4px 8px !important;
+    margin: 0 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: #FFFFFF !important;
+    line-height: 1.25 !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+.elementor-2484 .eco-card-price .price del,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price del,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price del span,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price del bdi {
+    color: #71717A !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    opacity: 1 !important;
+    text-decoration: line-through !important;
+}
+
+.elementor-2484 .eco-card-price .price ins,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price ins,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price ins span,
+.elementor-2484 .elementor-element.elementor-element-eco9prc .price ins bdi {
+    background: transparent !important;
+    color: #B6E925 !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-84441c3 {
+    width: 100% !important;
+    padding: 0 18px 18px !important;
+    margin-top: auto !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2484 .eco-card-cta-wrap,
+.elementor-2484 .eco-card-cta-wrap .elementor-shortcode {
+    width: 100% !important;
+}
+
+.eco-card-action-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 10px 14px !important;
+    background: #141419 !important;
+    border: 1px solid #2A2A32 !important;
+    border-radius: 8px !important;
+    color: #F4F4F5 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}
+
+.eco-card-action-btn svg {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.elementor-2484 .elementor-element.elementor-element-66b5993:hover .eco-card-action-btn,
+.eco-card-action-btn:hover {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+.elementor-2484 .elementor-element.elementor-element-66b5993:hover .eco-card-action-btn svg,
+.eco-card-action-btn:hover svg {
+    transform: translateX(2px);
+}
+
+/* Category Cards (Template 2500 — Shop & Inner Archives) */
+.elementor-2500 .elementor-element.elementor-element-ddbd9f1,
+.elementor-2500 .elementor-element.elementor-element-ddbd9f1 > .elementor-widget-container,
+.elementor-2500 .elementor-element.elementor-element-ddbd9f1 a {
+    background-color: #FFFFFF !important;
+    border: 1px solid #27272A !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.elementor-2500:hover .elementor-element.elementor-element-ddbd9f1 a {
+    border-color: var(--eco-lime) !important;
+}
+
+.elementor-2500 .elementor-element.elementor-element-ddbd9f1 img {
+    background-color: #FFFFFF !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.elementor-2500 .elementor-element.elementor-element-670a196 .elementor-heading-title {
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0px !important;
+    white-space: nowrap !important;
+    margin-top: 8px !important;
+}
+
+.elementor-2500 .elementor-element.elementor-element-670a196 .elementor-heading-title a {
+    text-decoration: none !important;
+    color: #E4E4E7 !important;
+}
+
+/* ============================================================================
+   C. SINGLE PRODUCT PAGE (2553) — VARIATIONS, ADD-ONS & BUY BOX
+   ============================================================================ */
+.elementor-2553 .eco-pdp-root {
+    max-width: 1340px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2553 .eco-pdp-info-card,
+.elementor-2553 .eco-pdp-media-card {
+    background-color: #0C0C0F !important;
+    border: 1px solid #1F1F24 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+/* Hide raw WooCommerce zoom emoji (🔍) & breadcrumbs above main titles across all public product pages */
+body.ecolitio-theme .woocommerce-product-gallery__trigger,
+.elementor-2553 .woocommerce-breadcrumb,
+.elementor-2553 .storefront-breadcrumb,
+.elementor-2553 .elementor-widget-woocommerce-breadcrumb {
+    display: none !important;
+}
+
+.elementor-2553 .eco-pdp-price .price,
+.elementor-2553 .woocommerce-variation-price .price {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 6px 12px !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    color: #FFFFFF !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+}
+
+.elementor-2553 .eco-pdp-price .price del,
+.elementor-2553 .woocommerce-variation-price .price del {
+    color: #71717A !important;
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    opacity: 1 !important;
+}
+
+.elementor-2553 .eco-pdp-price .price ins,
+.elementor-2553 .woocommerce-variation-price .price ins {
+    background: transparent !important;
+    color: #B6E925 !important;
+    text-decoration: none !important;
+}
+
+.elementor-2553 .woocommerce-variation-price {
+    margin: 8px 0 14px !important;
+    padding: 10px 14px !important;
+    background: #121217 !important;
+    border: 1px solid #24242C !important;
+    border-radius: 8px !important;
+}
+
+.elementor-2553 .woocommerce-variation-price .price {
+    font-size: 22px !important;
+    color: #B6E925 !important;
+}
+
+.elementor-2553 form.cart {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+}
+
+.elementor-2553 table.variations {
+    width: 100% !important;
+    margin: 0 0 6px !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.elementor-2553 table.variations tbody,
+.elementor-2553 table.variations tr,
+.elementor-2553 .variations,
+.elementor-2553 .variations > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    padding: 0 !important;
+    gap: 6px !important;
+    margin: 0 0 10px 0 !important;
+    background: transparent !important;
+}
+
+.elementor-2553 table.variations td,
+.elementor-2553 table.variations th,
+.elementor-2553 .variations .label,
+.elementor-2553 .variations .value {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+}
+
+.elementor-2553 .variations .value select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    display: block !important;
+    margin: 0 !important;
+}
+
+.elementor-2553 table.variations th.label label,
+.elementor-2553 .variations .label label,
+.elementor-2553 .wc-pao-addon-name {
+    display: block !important;
+    color: #D4D4D8 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.01em !important;
+    margin: 0 0 6px !important;
+}
+
+.elementor-2553 a.reset_variations {
+    display: inline-block !important;
+    margin-top: 6px !important;
+    font-size: 12px !important;
+    color: #71717A !important;
+    text-decoration: none !important;
+}
+
+.elementor-2553 a.reset_variations:hover {
+    color: #FFFFFF !important;
+}
+
+.elementor-2553 .wc-pao-addons-container {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin: 0 0 6px !important;
+}
+
+.elementor-2553 .wc-pao-addons-container .wc-pao-addon-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.elementor-2553 .wc-pao-addons-container .form-row {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+.elementor-2553 .woocommerce-variation-add-to-cart,
+.elementor-2553 form.cart:not(.variations_form) {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+.elementor-2553 .woocommerce-variation-add-to-cart {
+    display: flex !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+}
+
+.elementor-2553 .quantity {
+    margin: 0 !important;
+    float: none !important;
+}
+
+.elementor-2553 .quantity input.qty {
+    background-color: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    width: 72px !important;
+    height: 46px !important;
+    text-align: center !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    padding: 0 8px !important;
+}
+
+.elementor-2553 button.single_add_to_cart_button {
+    flex: 1 1 200px !important;
+    height: 46px !important;
+    background-color: #B6E925 !important;
+    border: 1px solid #B6E925 !important;
+    border-radius: 8px !important;
+    color: #000000 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    padding: 0 24px !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, opacity 0.2s ease !important;
+}
+
+.elementor-2553 button.single_add_to_cart_button:hover:not(.disabled) {
+    background-color: #C7F73E !important;
+    border-color: #C7F73E !important;
+}
+
+.elementor-2553 button.single_add_to_cart_button.disabled {
+    opacity: 0.48 !important;
+    cursor: not-allowed !important;
+}
+
+.elementor-2553 .woocommerce-product-gallery__wrapper img {
+    border-radius: 8px !important;
+}
+
+.elementor-2553 .woocommerce-product-gallery__trigger {
+    background: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+}
+
+/* ============================================================================
+   D. UNCLIPPED MINI-CART SIDE DRAWER (eco9cart — 100dvh)
+   ============================================================================ */
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 999999 !important;
+    background-color: rgba(0, 0, 0, 0.72) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__main {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    width: 400px !important;
+    max-width: 92vw !important;
+    background-color: #0C0C0F !important;
+    border-left: 1px solid #232329 !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.7) !important;
+    color: #FFFFFF !important;
+    font-family: "Poppins", sans-serif !important;
+    overflow: hidden !important;
+}
+
+.eco-mc-header-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 16px !important;
+    flex-shrink: 0 !important;
+}
+
+.eco-mc-title {
+    color: #FFFFFF !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+    background: #141418 !important;
+    border: 1px solid #27272E !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-left: auto !important;
+    margin-bottom: 16px !important;
+    flex-shrink: 0 !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.eco-mc-header-row .elementor-menu-cart__close-button {
+    margin: 0 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::before,
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::after {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    background-color: #E4E4E7 !important;
+    width: 14px !important;
+    height: 1.8px !important;
+    border-radius: 2px !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::before {
+    transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button::after {
+    transform: translate(-50%, -50%) rotate(-45deg) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button:hover {
+    border-color: #B6E925 !important;
+    background: #1C1C22 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button:hover::before,
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__close-button:hover::after {
+    background-color: #B6E925 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .widget_shopping_cart_content {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__products {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    max-height: none !important;
+    padding-right: 4px !important;
+    border-top: 1px solid #1F1F24 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product {
+    padding: 16px 0 !important;
+    border-bottom: 1px solid #1F1F24 !important;
+    grid-template-columns: 64px 1fr 24px !important;
+    column-gap: 14px !important;
+    align-items: start !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-image {
+    width: 64px !important;
+    height: 64px !important;
+    background: #000000 !important;
+    border: 1px solid #222228 !important;
+    border-radius: 8px !important;
+    padding: 4px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-name a {
+    color: #FFFFFF !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    text-decoration: none !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-name a:hover {
+    color: #B6E925 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-name .variation,
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-name dl {
+    margin: 4px 0 0 !important;
+    font-size: 12px !important;
+    color: #A1A1AA !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-price {
+    color: #A1A1AA !important;
+    font-size: 13px !important;
+    margin-top: 6px !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-price .woocommerce-Price-amount {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-remove a {
+    color: #71717A !important;
+    border-color: #2E2E36 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__product-remove a:hover {
+    color: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__subtotal {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 18px 0 !important;
+    margin-top: auto !important;
+    border-top: 1px solid #232329 !important;
+    border-bottom: 0 !important;
+    color: #A1A1AA !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__subtotal strong {
+    color: #A1A1AA !important;
+    font-weight: 500 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__subtotal .woocommerce-Price-amount {
+    color: #FFFFFF !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    padding-top: 4px !important;
+    margin-top: 0 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a,
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a * {
+    text-decoration: none !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a.elementor-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    transition: all 0.2s ease !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a.elementor-button--view-cart {
+    background: transparent !important;
+    border: 1px solid #3A3A44 !important;
+    color: #FFFFFF !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a.elementor-button--view-cart:hover {
+    border-color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a.elementor-button--checkout {
+    background: #B6E925 !important;
+    border: 1px solid #B6E925 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__footer-buttons a.elementor-button--checkout:hover {
+    background: #C7F73E !important;
+    border-color: #C7F73E !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .woocommerce-mini-cart__empty-message {
+    color: #A1A1AA !important;
+    font-size: 14px !important;
+    text-align: center !important;
+    padding: 48px 16px !important;
+}
+
+/* ============================================================================
+   E. FULL CART PAGE (2115 PUBLIC), EMPTY CART (3101) & CHECKOUT POLISH
+   ============================================================================ */
+.eco-public-cart-widget .e-cart__container,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .e-cart__container {
+    align-items: start !important;
+    gap: 24px !important;
+}
+
+.eco-public-cart-widget .e-shop-table,
+.eco-public-cart-widget .e-cart-totals,
+.eco-public-cart-widget .e-coupon-box,
+.eco-public-cart-widget .woocommerce-cart-form .e-shop-table {
+    background-color: #0C0C0F !important;
+    border: 1px solid #1F1F24 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    padding: 24px !important;
+}
+
+.eco-public-cart-widget .e-cart-totals,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .e-cart-totals {
+    height: auto !important;
+    align-self: start !important;
+}
+
+.eco-public-cart-widget .cart_totals h2 {
+    color: #FFFFFF !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    margin: 0 0 18px !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid #1F1F24 !important;
+}
+
+.eco-public-cart-widget table.shop_table {
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.eco-public-cart-widget table.shop_table thead th {
+    color: #71717A !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    border-bottom: 1px solid #222228 !important;
+    padding: 0 10px 14px !important;
+    background: transparent !important;
+}
+
+.eco-public-cart-widget table.shop_table tbody td {
+    padding: 16px 10px !important;
+    border-bottom: 1px solid #1A1A20 !important;
+    vertical-align: middle !important;
+    background: transparent !important;
+    color: #E4E4E7 !important;
+}
+
+.eco-public-cart-widget td.product-thumbnail img {
+    width: 60px !important;
+    height: 60px !important;
+    object-fit: contain !important;
+    background: #000000 !important;
+    border: 1px solid #222228 !important;
+    border-radius: 8px !important;
+    padding: 4px !important;
+}
+
+.eco-public-cart-widget td.product-name a,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-name a {
+    color: #FFFFFF !important;
+    font-weight: 500 !important;
+    font-size: 14.5px !important;
+    text-decoration: none !important;
+}
+
+.eco-public-cart-widget td.product-name a:hover,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-name a:hover {
+    color: #B6E925 !important;
+}
+
+.eco-public-cart-widget td.product-name dl.variation {
+    margin: 6px 0 0 !important;
+    font-size: 12.5px !important;
+    color: #A1A1AA !important;
+}
+
+.eco-public-cart-widget td.product-quantity input.qty {
+    background: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 6px !important;
+    color: #FFFFFF !important;
+    width: 64px !important;
+    height: 38px !important;
+    text-align: center !important;
+    font-weight: 600 !important;
+    padding: 0 6px !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-remove {
+    width: 38px !important;
+    padding-right: 4px !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-remove a.remove {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    border: 1px solid #2C2C34 !important;
+    border-radius: 6px !important;
+    background: #141418 !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    text-indent: 0 !important;
+    overflow: hidden !important;
+    text-decoration: none !important;
+    transition: all 0.2s ease !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-remove a.remove::before {
+    content: "\00d7" !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    color: #A1A1AA !important;
+    display: block !important;
+    margin: 0 !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-remove a.remove:hover {
+    border-color: #EF4444 !important;
+    background: rgba(239, 68, 68, 0.14) !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 td.product-remove a.remove:hover::before {
+    color: #FFFFFF !important;
+}
+
+.eco-public-cart-widget .cart_totals table.shop_table tr,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.cart-subtotal,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.order-total {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 12px !important;
+    padding: 12px 0 !important;
+    border-bottom: 1px solid #1C1C22 !important;
+}
+
+.eco-public-cart-widget .cart_totals table.shop_table tr.woocommerce-shipping-totals {
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+.eco-public-cart-widget .cart_totals table.shop_table th,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.cart-subtotal th,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.order-total th {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    clip: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #A1A1AA !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+}
+
+.eco-public-cart-widget .cart_totals table.shop_table td {
+    padding: 0 !important;
+    border: 0 !important;
+    color: #FFFFFF !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-align: right !important;
+}
+
+.eco-public-cart-widget .cart_totals table.shop_table td::before,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.cart-subtotal td::before,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.order-total td::before {
+    display: none !important;
+    content: none !important;
+}
+
+.eco-public-cart-widget .cart_totals tr.woocommerce-shipping-totals td {
+    text-align: left !important;
+    width: 100% !important;
+}
+
+.eco-public-cart-widget ul#shipping_method {
+    list-style: none !important;
+    margin: 6px 0 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+.eco-public-cart-widget ul#shipping_method li {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    color: #E4E4E7 !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+}
+
+.eco-public-cart-widget ul#shipping_method li label,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 ul#shipping_method li label {
+    color: #E4E4E7 !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    cursor: pointer !important;
+}
+
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 ul#shipping_method li label .woocommerce-Price-amount {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+.eco-public-cart-widget ul#shipping_method input[type="radio"] {
+    accent-color: #B6E925 !important;
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.eco-public-cart-widget .cart_totals tr.order-total {
+    border-bottom: 0 !important;
+    padding: 18px 0 14px !important;
+}
+
+.eco-public-cart-widget .cart_totals tr.order-total th,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .cart_totals table.shop_table tr.order-total th {
+    color: #FFFFFF !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+.eco-public-cart-widget .cart_totals tr.order-total td,
+.eco-public-cart-widget .cart_totals tr.order-total td strong,
+.eco-public-cart-widget .cart_totals tr.order-total .woocommerce-Price-amount {
+    color: #B6E925 !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+}
+
+.eco-public-cart-widget .e-coupon-box .coupon {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    align-items: center !important;
+}
+
+.eco-public-cart-widget input#coupon_code {
+    flex: 1 1 200px !important;
+    background: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    height: 44px !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+}
+
+.eco-public-cart-widget button[name="apply_coupon"],
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 button[name="apply_coupon"],
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .e-coupon-box button.button {
+    height: 44px !important;
+    padding: 0 22px !important;
+    background: #141418 !important;
+    border: 1px solid #3A3A44 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.eco-public-cart-widget button[name="apply_coupon"]:hover,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 button[name="apply_coupon"]:hover,
+.elementor-2115 .elementor-element.elementor-element-a77ceb9 .e-coupon-box button.button:hover {
+    background: #B6E925 !important;
+    border-color: #B6E925 !important;
+    color: #000000 !important;
+}
+
+.eco-public-cart-widget a.checkout-button,
+.eco-empty-cart-btn .elementor-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    background: #B6E925 !important;
+    border: 1px solid #B6E925 !important;
+    border-radius: 8px !important;
+    color: #000000 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    padding: 14px 24px !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+    transition: background-color 0.2s ease !important;
+}
+
+.eco-public-cart-widget a.checkout-button:hover,
+.eco-empty-cart-btn .elementor-button:hover {
+    background: #C7F73E !important;
+    border-color: #C7F73E !important;
+    color: #000000 !important;
+}
+
+.eco-empty-cart-btn .elementor-button {
+    width: auto !important;
+    padding: 13px 32px !important;
+}
+
+.elementor-3101 a.elementor-button,
+.elementor-3101 a.elementor-button *,
+.elementor-2115 a.checkout-button,
+.elementor-2115 a.checkout-button * {
+    text-decoration: none !important;
+}
+
+/* Public Checkout Minimalist Hairline Borders */
+body.woocommerce-checkout:not(.taller-sabway) .e-checkout__column .e-checkout__order_review,
+body.woocommerce-checkout:not(.taller-sabway) .e-checkout__column .woocommerce-billing-fields,
+body.woocommerce-checkout:not(.taller-sabway) .e-checkout__column .e-coupon-box,
+body.woocommerce-checkout:not(.taller-sabway) .woocommerce-checkout-payment,
+body.woocommerce-checkout:not(.taller-sabway) .e-woocommerce-checkout-n,
+body.woocommerce-checkout:not(.taller-sabway) .elementor-widget-woocommerce-checkout-page .e-checkout-secondary-column > div,
+body.woocommerce-checkout:not(.taller-sabway) .elementor-widget-woocommerce-checkout-page .e-checkout__column-start > div,
+body.woocommerce-checkout:not(.taller-sabway) .elementor-widget-woocommerce-checkout-page .e-checkout__column-end > div,
+body.woocommerce-checkout:not(.taller-sabway) .elementor-widget-woocommerce-checkout-page .woocommerce-billing-fields__field-wrapper {
+    border-color: #1F1F24 !important;
+}
+
+body.woocommerce-checkout:not(.taller-sabway) .woocommerce-checkout-review-order-table th,
+body.woocommerce-checkout:not(.taller-sabway) .woocommerce-checkout-review-order-table tr.order-total th,
+body.woocommerce-checkout:not(.taller-sabway) .woocommerce-checkout-review-order-table tr.cart-subtotal td {
+    color: #FFFFFF !important;
+}
+
+body.woocommerce-checkout:not(.taller-sabway) .woocommerce-checkout-review-order-table tr.order-total td strong {
+    color: #B6E925 !important;
+}
+
+body.woocommerce-checkout:not(.taller-sabway) input.input-text,
+body.woocommerce-checkout:not(.taller-sabway) textarea.input-text {
+    background-color: #141418 !important;
+    border: 1px solid #2E2E36 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   F. MOBILE RESPONSIVE (2-COL PRODUCT GRIDS, PDP STACKING & CART)
+   ============================================================================ */
+@media (max-width: 767px) {
+    .elementor-widget-loop-grid .elementor-loop-container.elementor-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    .elementor-2484 .elementor-element.elementor-element-9a29317 {
+        padding: 10px !important;
+    }
+
+    .elementor-2484 .elementor-element.elementor-element-777723e {
+        padding: 12px 12px 8px !important;
+        gap: 6px !important;
+    }
+
+    .elementor-2484 .elementor-element.elementor-element-b8c190b .elementor-heading-title {
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+        min-height: 2.7em !important;
+    }
+
+    .elementor-2484 .eco-card-price .price,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price span,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price .woocommerce-Price-amount,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price bdi {
+        font-size: 14px !important;
+        line-height: 1.3 !important;
+    }
+
+    .elementor-2484 .eco-card-price .price del,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price del,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price del span,
+    .elementor-2484 .elementor-element.elementor-element-eco9prc .price del bdi {
+        font-size: 11.5px !important;
+    }
+
+    .elementor-2484 .elementor-element.elementor-element-84441c3 {
+        padding: 0 12px 12px !important;
+    }
+
+    .eco-card-action-btn {
+        padding: 9px 10px !important;
+        font-size: 12.5px !important;
+    }
+
+    .eco-card-sale-badge {
+        top: 8px;
+        left: 8px;
+        font-size: 10px;
+        padding: 3px 7px;
+    }
+
+    .elementor-2553 .eco-pdp-root {
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        margin-top: 80px !important;
+        margin-bottom: 40px !important;
+    }
+
+    .elementor-2553 .eco-pdp-root,
+    .elementor-2553 .eco-pdp-root > .e-con-inner {
+        display: flex !important;
+        flex-direction: column-reverse !important;
+        gap: 16px !important;
+    }
+
+    .elementor-2553 .eco-pdp-info-card,
+    .elementor-2553 .eco-pdp-media-col {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .elementor-2553 .eco-pdp-media-card {
+        padding: 16px !important;
+    }
+
+    .elementor-2553 .eco-pdp-price .price {
+        font-size: 24px !important;
+    }
+
+    .elementor-2553 .elementor-element-1404a8e {
+        padding: 18px 16px !important;
+    }
+
+    .eco-public-cart-widget .e-shop-table,
+    .eco-public-cart-widget .e-cart-totals,
+    .eco-public-cart-widget .e-coupon-box {
+        padding: 18px 16px !important;
+    }
+
+    .eco-public-cart-widget table.shop_table_responsive tbody tr.cart_item {
+        display: block !important;
+        border-bottom: 1px solid #222228 !important;
+        padding: 14px 0 !important;
+    }
+
+    .eco-public-cart-widget table.shop_table_responsive tbody tr.cart_item td {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 7px 0 !important;
+        border: 0 !important;
+        text-align: right !important;
+    }
+
+    .eco-public-cart-widget table.shop_table_responsive tbody tr.cart_item td::before {
+        color: #71717A !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+    }
+}

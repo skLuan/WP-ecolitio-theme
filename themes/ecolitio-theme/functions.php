@@ -46,6 +46,28 @@ require_once get_stylesheet_directory() . '/inc/class-taller-del-patinete-role.p
  */
 require_once get_stylesheet_directory() . '/inc/class-taller-ecolife-role.php';
 
+/**
+ * Include dedicated isolated B2B Portal modules per partner
+ */
+require_once get_stylesheet_directory() . '/inc/portal-sabway.php';
+require_once get_stylesheet_directory() . '/inc/portal-taller-patinete.php';
+require_once get_stylesheet_directory() . '/inc/portal-taller-ecolife.php';
+
+/**
+ * Include modular Public Storefront enhancements (isolated from B2B taller roles)
+ */
+require_once get_stylesheet_directory() . '/inc/public-storefront-core.php';
+require_once get_stylesheet_directory() . '/inc/public-product-cards-cart.php';
+require_once get_stylesheet_directory() . '/inc/public-standard-batteries.php';
+require_once get_stylesheet_directory() . '/inc/public-tienda.php';
+require_once get_stylesheet_directory() . '/inc/public-bateria-medida.php';
+require_once get_stylesheet_directory() . '/inc/public-celdas.php';
+require_once get_stylesheet_directory() . '/inc/public-makeparts.php';
+require_once get_stylesheet_directory() . '/inc/public-cliente-login.php';
+require_once get_stylesheet_directory() . '/inc/public-talleres-afiliados.php';
+require_once get_stylesheet_directory() . '/inc/public-carrito.php';
+require_once get_stylesheet_directory() . '/inc/api-taller-patinete.php';
+
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING
 // =============================================================================
@@ -419,10 +441,10 @@ function ecolitio_get_battery_types_config() {
         ),
         'medida' => array(
             'tag' => 'bateria-a-medida',
-            'color_class' => 'blue-eco',
-            'color_hex' => '#0066cc',
+            'color_class' => 'green-eco-taller',
+            'color_hex' => '#B6E925',
             'title' => 'Batería a medida',
-            'icon_color' => 'blue-eco-dark'
+            'icon_color' => 'green-eco'
         ),
         'patinete' => array(
             'tag' => 'taller-del-patinete',
@@ -565,7 +587,16 @@ function ecolitio_sabway_battery_form_shortcode($atts = array())
     set_query_var('battery_type', $battery_type);
     set_query_var('battery_config', $battery_config);
 
-    get_template_part('templates/sabway-battery-form');
+    $partner_templates = array(
+        'sabway'   => 'templates/taller-sabway-battery-form',
+        'patinete' => 'templates/taller-patinete-battery-form',
+        'ecolife'  => 'templates/taller-ecolife-battery-form',
+    );
+    $chosen_template = (isset($partner_templates[$battery_type]) && locate_template($partner_templates[$battery_type] . '.php'))
+        ? $partner_templates[$battery_type]
+        : 'templates/sabway-battery-form';
+
+    get_template_part($chosen_template);
 
     // Get buffered content
     $form_html = ob_get_clean();
@@ -727,7 +758,7 @@ function get_taller_sabway_wc_auth_credentials()
                 'validation_rules' => array(
                     'voltage' => array('required' => true),
                     'amperage' => array('required' => true),
-                    'distance_range_km' => array('required' => true, 'min' => 10, 'max' => 100),
+                    'distance_range_km' => array('required' => true, 'min' => 1, 'max' => 500),
                     'height_cm' => array('required' => true, 'min' => 0.1),
                     'width_cm' => array('required' => true, 'min' => 0.1),
                     'length_cm' => array('required' => true, 'min' => 0.1),
@@ -790,12 +821,64 @@ function get_taller_sabway_wc_auth_credentials()
 /**
  * Display custom battery data in cart
  */
+/**
+ * Human-readable charging connector label (strips ugly internal `conector-de-carga-*` slugs).
+ */
+if (!function_exists('ecolitio_format_charging_connector_label')) {
+    function ecolitio_format_charging_connector_label($raw)
+    {
+        $val = trim((string) $raw);
+        if ($val === '') {
+            return '';
+        }
+        $map = array(
+            'conector-de-carga-1'                     => 'GX16 · 3 pines',
+            'conector-de-carga-2'                     => 'Puerto RCA / Xiaomi',
+            'conector-de-carga-3'                     => 'Jack DC 5.5×2.1',
+            'conector-de-carga-Sin conector de carga' => 'Sin conector',
+            'Sin conector de carga'                   => 'Sin conector',
+            '1'                                       => 'GX16 · 3 pines',
+            '2'                                       => 'Puerto RCA / Xiaomi',
+            '3'                                       => 'Jack DC 5.5×2.1',
+        );
+        if (isset($map[$val])) {
+            return $map[$val];
+        }
+        $stripped = preg_replace('/^conector-de-carga-/i', '', $val);
+        if (stripos($stripped, 'sin conector') !== false) {
+            return 'Sin conector';
+        }
+        return $stripped;
+    }
+}
+
+/**
+ * Human-readable motor count label (`1` -> `Single motor`, `2` -> `Dual motor`).
+ */
+if (!function_exists('ecolitio_format_motors_label')) {
+    function ecolitio_format_motors_label($raw)
+    {
+        $val = trim((string) $raw);
+        if ($val === '') {
+            return '';
+        }
+        if (stripos($val, 'dual') !== false || intval($val) === 2) {
+            return 'Dual motor';
+        }
+        return 'Single motor';
+    }
+}
+
 add_filter('woocommerce_get_item_data', 'ecolitio_display_custom_battery_data_cart', 10, 2);
 function ecolitio_display_custom_battery_data_cart($item_data, $cart_item)
 {
     if (isset($cart_item['_sabway_custom_order'])) {
-        // Electrical Specs
-        if (isset($cart_item['_sabway_electrical_specs'])) {
+        $in_public_cart_table = function_exists('ecolitio_is_public_cart_context')
+            && ecolitio_is_public_cart_context()
+            && did_action('woocommerce_before_cart_contents') > did_action('woocommerce_after_cart_contents');
+
+        // Electrical Specs (in public /carrito/ main table, shown cleanly as header badges under title)
+        if (!$in_public_cart_table && isset($cart_item['_sabway_electrical_specs'])) {
             $specs = $cart_item['_sabway_electrical_specs'];
             if (!empty($specs['voltage'])) {
                 $item_data[] = array(
@@ -814,8 +897,8 @@ function ecolitio_display_custom_battery_data_cart($item_data, $cart_item)
             if (!empty($specs['distance_range_km'])) {
                 $item_data[] = array(
                     'key'     => __('Autonomía', 'ecolitio-theme'),
-                    'value'   => $specs['distance_range_km'] . ' km',
-                    'display' => $specs['distance_range_km'] . ' km',
+                    'value'   => '~' . $specs['distance_range_km'] . ' km',
+                    'display' => '~' . $specs['distance_range_km'] . ' km',
                 );
             }
         }
@@ -825,33 +908,9 @@ function ecolitio_display_custom_battery_data_cart($item_data, $cart_item)
             ? $cart_item['_sabway_specifications']['battery_location']
             : '';
 
-        if ($battery_location === 'Interna' && isset($cart_item['_sabway_physical_dimensions'])) {
-            $dims = $cart_item['_sabway_physical_dimensions'];
-            if (!empty($dims['height_cm']) && !empty($dims['width_cm']) && !empty($dims['length_cm'])) {
-                $dimensions_str = sprintf(
-                    '%s x %s x %s cm',
-                    $dims['height_cm'],
-                    $dims['width_cm'],
-                    $dims['length_cm']
-                );
-                $item_data[] = array(
-                    'key'     => __('Dimensiones', 'ecolitio-theme'),
-                    'value'   => $dimensions_str,
-                    'display' => $dimensions_str,
-                );
-            }
-        }
-
-        // Other Specs
+        // Other Specs (clean, concise, human-readable labels)
         if (isset($cart_item['_sabway_specifications'])) {
             $other = $cart_item['_sabway_specifications'];
-            if (!empty($other['scooter_model'])) {
-                $item_data[] = array(
-                    'key'     => __('Modelo Patinete', 'ecolitio-theme'),
-                    'value'   => $other['scooter_model'],
-                    'display' => $other['scooter_model'],
-                );
-            }
             if (!empty($other['battery_location'])) {
                 $item_data[] = array(
                     'key'     => __('Ubicación', 'ecolitio-theme'),
@@ -859,25 +918,50 @@ function ecolitio_display_custom_battery_data_cart($item_data, $cart_item)
                     'display' => $other['battery_location'],
                 );
             }
+            if (strtolower(trim($battery_location)) === 'interna' && isset($cart_item['_sabway_physical_dimensions'])) {
+                $dims = $cart_item['_sabway_physical_dimensions'];
+                if (!empty($dims['height_cm']) && !empty($dims['width_cm']) && !empty($dims['length_cm'])) {
+                    $dimensions_str = sprintf(
+                        '%s × %s × %s cm',
+                        $dims['height_cm'],
+                        $dims['width_cm'],
+                        $dims['length_cm']
+                    );
+                    $item_data[] = array(
+                        'key'     => __('Medidas', 'ecolitio-theme'),
+                        'value'   => $dimensions_str,
+                        'display' => $dimensions_str,
+                    );
+                }
+            }
+            if (!empty($other['cantidad_motores'])) {
+                $motors_label = ecolitio_format_motors_label($other['cantidad_motores']);
+                $item_data[] = array(
+                    'key'     => __('Motorización', 'ecolitio-theme'),
+                    'value'   => $motors_label,
+                    'display' => $motors_label,
+                );
+            }
+            if (!empty($other['scooter_model'])) {
+                $item_data[] = array(
+                    'key'     => __('Patinete', 'ecolitio-theme'),
+                    'value'   => $other['scooter_model'],
+                    'display' => $other['scooter_model'],
+                );
+            }
             if (!empty($other['connector_type'])) {
                 $item_data[] = array(
-                    'key'     => __('Conector', 'ecolitio-theme'),
+                    'key'     => __('Descarga', 'ecolitio-theme'),
                     'value'   => $other['connector_type'],
                     'display' => $other['connector_type'],
                 );
             }
             if (!empty($other['charging_connector_type'])) {
+                $charge_label = ecolitio_format_charging_connector_label($other['charging_connector_type']);
                 $item_data[] = array(
-                    'key'     => __('Conector de carga', 'ecolitio-theme'),
-                    'value'   => $other['charging_connector_type'],
-                    'display' => $other['charging_connector_type'],
-                );
-            }
-            if (!empty($other['cantidad_motores'])) {
-                $item_data[] = array(
-                    'key'     => __('Cantidad de Motores', 'ecolitio-theme'),
-                    'value'   => $other['cantidad_motores'],
-                    'display' => $other['cantidad_motores'],
+                    'key'     => __('Carga', 'ecolitio-theme'),
+                    'value'   => $charge_label,
+                    'display' => $charge_label,
                 );
             }
         }
@@ -912,22 +996,24 @@ function ecolitio_save_custom_battery_data_order($item, $cart_item_key, $values,
                 ? $values['_sabway_specifications']['battery_location']
                 : '';
 
-            if ($battery_location === 'Interna' && !empty($dims['height_cm']) && !empty($dims['width_cm']) && !empty($dims['length_cm'])) {
-                $item->add_meta_data(__('Dimensiones', 'ecolitio-theme'), sprintf('%s x %s x %s cm', $dims['height_cm'], $dims['width_cm'], $dims['length_cm']));
+            if (strtolower(trim($battery_location)) === 'interna' && !empty($dims['height_cm']) && !empty($dims['width_cm']) && !empty($dims['length_cm'])) {
+                $item->add_meta_data(__('Dimensiones', 'ecolitio-theme'), sprintf('%s × %s × %s cm', $dims['height_cm'], $dims['width_cm'], $dims['length_cm']));
             }
         }
 
         if (isset($values['_sabway_specifications'])) {
             $item->add_meta_data('_sabway_specifications', $values['_sabway_specifications']);
             $other = $values['_sabway_specifications'];
-            $item->add_meta_data(__('Modelo Patinete', 'ecolitio-theme'), $other['scooter_model']);
+            if (!empty($other['scooter_model'])) {
+                $item->add_meta_data(__('Modelo Patinete', 'ecolitio-theme'), $other['scooter_model']);
+            }
             $item->add_meta_data(__('Ubicación', 'ecolitio-theme'), $other['battery_location']);
-            $item->add_meta_data(__('Conector', 'ecolitio-theme'), $other['connector_type']);
+            $item->add_meta_data(__('Conector de descarga', 'ecolitio-theme'), $other['connector_type']);
             if (!empty($other['charging_connector_type'])) {
-                $item->add_meta_data(__('Conector de carga', 'ecolitio-theme'), $other['charging_connector_type']);
+                $item->add_meta_data(__('Conector de carga', 'ecolitio-theme'), ecolitio_format_charging_connector_label($other['charging_connector_type']));
             }
             if (!empty($other['cantidad_motores'])) {
-                $item->add_meta_data(__('Cantidad de Motores', 'ecolitio-theme'), $other['cantidad_motores']);
+                $item->add_meta_data(__('Motorización', 'ecolitio-theme'), ecolitio_format_motors_label($other['cantidad_motores']));
             }
         }
     }
@@ -1014,7 +1100,7 @@ add_action('wp_head', function () {
             echo '<style> .e-coupon-box { display: none !important; } li[data-selected="true"] {
                 background: var(--e-global-color-c1140c0) !important;
             } button#place_order { background: var(--e-global-color-c1140c0) !important} button#place_order:hover { background: black !important; color: var(--e-global-color-c1140c0)}
-            a[href]:focus, area[href]:focus, button:focus, input:not([type="hidden"]):focus, select:focus, textarea:focus, [tabindex]:not([tabindex="-1"]):focus, [contenteditable="true"]:focus { outline-color: var(--color-red-sabway) !important; 
+            a[href]:focus, area[href]:focus, button:focus, input:not([type="hidden"]):focus, select:focus, textarea:focus, [tabindex]:not([tabindex="-1"]):focus, [contenteditable="true"]:focus { outline-color: var(--color-red-sabway) !important; }
             </style>';
         } else {
             echo '<style>
@@ -1037,12 +1123,15 @@ function ecolitio_variation_short_description_swap() {
 		const originalHtml = shortDesc.html();
 
 		function setContent(html) {
-			let p = shortDesc.find('p').first();
-			if (p.length) {
-				p.html(html);
-			} else {
-				shortDesc.html('<p>' + html + '</p>');
+			if (!/^\s*</.test(html)) {
+				html = '<p>' + html + '</p>';
 			}
+			shortDesc.html(html);
+			shortDesc.show();
+		}
+
+		function restoreOriginal() {
+			shortDesc.html(originalHtml);
 			shortDesc.show();
 		}
 
@@ -1051,14 +1140,44 @@ function ecolitio_variation_short_description_swap() {
 				if (variation && variation.variation_description && variation.variation_description.trim() !== '') {
 					setContent(variation.variation_description);
 				} else {
-					setContent(originalHtml);
+					restoreOriginal();
 				}
 			})
 			.on('reset_data hide_variation', function(){
-				setContent(originalHtml);
+				restoreOriginal();
 			});
 	});
 	</script>
 	<?php
 }
+
+/* ECOLITIO_MEDIDA_DUAL_MOTOR_FIX_START */
+add_action('wp_footer', 'ecolitio_patch_dual_motor_payload', 999);
+function ecolitio_patch_dual_motor_payload()
+{
+	?>
+	<script id="ecolitio-medida-dual-motor-fix">
+	(function () {
+		if (!document.querySelector('.sabway-form') || !window.fetch || window.__ecoDualMotorPatched) {
+			return;
+		}
+		window.__ecoDualMotorPatched = true;
+		var origFetch = window.fetch.bind(window);
+		window.fetch = function (input, init) {
+			try {
+				if (init && init.body instanceof FormData && init.body.get('action') === 'custom_batery_add_to_cart') {
+					var checked = document.querySelector('.sabway-form input[name="cantidad-motores"]:checked');
+					if (checked) {
+						var isDual = /dual/i.test(checked.value) || parseInt(checked.value, 10) === 2;
+						init.body.set('cantidad_motores', isDual ? '2' : '1');
+					}
+				}
+			} catch (e) {}
+			return origFetch(input, init);
+		};
+	})();
+	</script>
+	<?php
+}
+/* ECOLITIO_MEDIDA_DUAL_MOTOR_FIX_END */
 

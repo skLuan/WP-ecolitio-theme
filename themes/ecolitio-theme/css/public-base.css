@@ -1,0 +1,748 @@
+/**
+ * EcoLitio Public Design System — Base Layer
+ *
+ * Official Palette:
+ *   #000000 Negro · #070709 Obsidian · #0C0C0F Carbon Surface · #3A3A3A Gris Técnico
+ *   #F4F5F7 Platino · #FFFFFF Blanco · #B6E925 Verde EcoLitio
+ *
+ * Covers: Design tokens, Single-bar Header (2540), Search Drawer, Shared Buttons/Primitives,
+ * Inner page clearance, Sobre Nosotros (1070), Public Batería a Medida (4616),
+ * WhatsApp compact sizing, Footer (2533), and Focus-Visible accessibility override.
+ *
+ * @package Ecolitio
+ * @since   1.1.0
+ */
+
+:root {
+    --eco-lime: #B6E925;
+    --eco-black: #000000;
+    --eco-bg: #070709;
+    --eco-surface: #0C0C0F;
+    --eco-graphite: #3A3A3A;
+    --eco-hairline: #1F1F24;
+    --eco-white: #FFFFFF;
+    --eco-muted: #A1A1AA;
+}
+
+body.ecolitio-theme {
+    background-color: var(--eco-bg) !important;
+    color: var(--eco-white);
+    overflow-x: hidden;
+}
+
+/* Hide stray Storefront entry headers on custom Elementor pages */
+body.home .entry-header,
+body.page-id-2197 .entry-header,
+body.page-id-1070 .entry-header,
+body.woocommerce-cart .entry-header,
+body.woocommerce-checkout .entry-header,
+body.home .site-main > article > .entry-header {
+    display: none !important;
+}
+
+/* ============================================================================
+   1. SINGLE-BAR ARCHITECTURAL HEADER (ID 2540 — 72px Desktop / 64px Mobile)
+   ============================================================================ */
+.elementor-2540 .elementor-element.elementor-element-47f7f65 {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    width: 100% !important;
+}
+
+.elementor-2540 .eco-public-header-bar {
+    width: 100% !important;
+    background: #09090B !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid var(--eco-hairline) !important;
+    min-height: 72px !important;
+    z-index: 120 !important;
+}
+
+.elementor-2540 .eco-public-header-bar > .e-con-inner {
+    max-width: 1380px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 24px !important;
+    min-height: 72px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2540 .eco-hdr-brand,
+.elementor-2540 .eco-hdr-nav,
+.elementor-2540 .eco-hdr-actions,
+.elementor-2540 .eco-hdr-auth-links {
+    width: auto !important;
+    flex-shrink: 0 !important;
+}
+
+.elementor-2540 .eco-hdr-nav {
+    flex-grow: 1 !important;
+    justify-content: center !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-67a2df5 ul.elementor-nav-menu {
+    display: flex !important;
+    align-items: center !important;
+    gap: 28px !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu li,
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu li.item-powercycle {
+    background: transparent !important;
+    background-image: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu a.elementor-item,
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu li.item-powercycle > a.elementor-item {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #D4D4D8 !important;
+    font-family: "Poppins", sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    font-style: normal !important;
+    letter-spacing: 0.01em !important;
+    text-indent: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    padding: 8px 2px !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+    transition: color 0.2s ease !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu a.elementor-item:hover,
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu a.elementor-item.elementor-item-active {
+    color: #FFFFFF !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-67a2df5 .elementor-nav-menu a.elementor-item::after {
+    background-color: var(--eco-lime) !important;
+    height: 1.5px !important;
+}
+
+/* Header Utility Cluster: Search | Clientes · Zona Taller | Cart */
+.eco-search-trigger {
+    background: transparent !important;
+    border: 0 !important;
+    color: #D4D4D8 !important;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0 !important;
+    border-radius: 6px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.eco-search-trigger:hover {
+    color: var(--eco-lime) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.elementor-2540 .eco-hdr-auth-links {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    border-left: 1px solid #27272A !important;
+    border-right: 1px solid #27272A !important;
+}
+
+.elementor-2540 .eco-hdr-auth-links p,
+.elementor-2540 .eco-hdr-auth-links .elementor-heading-title {
+    margin: 0 !important;
+    line-height: 1 !important;
+}
+
+.elementor-2540 .eco-hdr-auth-links a {
+    color: #A1A1AA !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 4px 2px !important;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+}
+
+.elementor-2540 .eco-hdr-auth-links a:hover {
+    color: #FFFFFF !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__toggle_button {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 6px !important;
+    color: #FFFFFF !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-button-icon svg {
+    fill: #E4E4E7 !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-menu-cart__toggle_button:hover svg {
+    fill: var(--eco-lime) !important;
+}
+
+.elementor-2540 .elementor-element-eco9cart .elementor-button-icon-qty {
+    background: var(--eco-lime) !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+    font-size: 10px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+}
+
+/* On-Demand Minimal Search Drawer */
+.elementor-2540 .eco-search-drawer {
+    display: none !important;
+    width: 100% !important;
+    background: rgba(9, 9, 11, 0.98) !important;
+    border-bottom: 1px solid #27272A !important;
+    padding: 16px 24px !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-2540 .eco-search-drawer.is-open {
+    display: flex !important;
+    justify-content: center !important;
+}
+
+.elementor-2540 .eco-search-drawer__inner,
+.elementor-2540 .eco-search-drawer__inner > .e-con-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+
+.elementor-2540 .eco-search-drawer .elementor-widget-search {
+    flex-grow: 1 !important;
+    width: 100% !important;
+    position: static !important;
+}
+
+.elementor-2540 .eco-search-drawer .e-search-form {
+    display: flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.elementor-2540 .eco-search-drawer input.e-search-input {
+    background: #141418 !important;
+    border: 1px solid #2E2E35 !important;
+    border-right: 0 !important;
+    border-radius: 6px 0 0 6px !important;
+    color: #FFFFFF !important;
+    height: 42px !important;
+    font-size: 14px !important;
+    padding: 0 16px !important;
+}
+
+.elementor-2540 .eco-search-drawer button.e-search-submit {
+    background: var(--eco-lime) !important;
+    border: 1px solid var(--eco-lime) !important;
+    border-radius: 0 6px 6px 0 !important;
+    height: 42px !important;
+    padding: 0 18px !important;
+}
+
+.elementor-2540 .eco-search-drawer button.e-search-submit svg {
+    fill: #000000 !important;
+}
+
+.eco-search-close {
+    background: transparent !important;
+    border: 0 !important;
+    color: #A1A1AA !important;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px !important;
+}
+
+.eco-search-close:hover {
+    color: #FFFFFF !important;
+}
+
+/* Mobile Header & Drawer */
+.elementor-2540 .eco-mobile-burger .elementor-button {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 6px !important;
+    color: #FFFFFF !important;
+}
+
+.elementor-2540 .eco-mobile-burger svg {
+    fill: #FFFFFF !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-a9d0462 {
+    background-color: #09090B !important;
+    border-left: 1px solid var(--eco-hairline) !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-0612f72 .elementor-nav-menu a.elementor-item {
+    color: #E4E4E7 !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    padding: 14px 24px !important;
+    border-bottom: 1px solid #18181B !important;
+    background: transparent !important;
+    background-image: none !important;
+    text-indent: 0 !important;
+}
+
+.eco-mob-drawer-footer {
+    display: flex;
+    gap: 20px;
+    padding: 20px 24px 8px;
+    border-top: 1px solid #27272A;
+    margin-top: 12px;
+}
+
+.eco-mob-drawer-footer a {
+    color: #A1A1AA !important;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+}
+
+.eco-mob-drawer-footer a:hover {
+    color: var(--eco-lime) !important;
+}
+
+/* ============================================================================
+   2. SHARED ARCHITECTURAL PRIMITIVES (Buttons, Typography, Section Container)
+   ============================================================================ */
+.eco-lime-text {
+    color: var(--eco-lime);
+}
+
+.eco-min-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.eco-min-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-family: "Poppins", sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.eco-min-btn svg {
+    transition: transform 0.2s ease;
+}
+
+.eco-min-btn:hover svg {
+    transform: translateX(3px);
+}
+
+.eco-min-btn--primary {
+    background: var(--eco-lime);
+    color: #000000 !important;
+    border: 1px solid var(--eco-lime);
+}
+
+.eco-min-btn--primary:hover {
+    background: #C7F73E;
+    border-color: #C7F73E;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(182, 233, 37, 0.22);
+}
+
+.eco-min-btn--outline {
+    background: rgba(255, 255, 255, 0.03);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.eco-min-btn--outline:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.42);
+}
+
+.eco-min-btn--dark {
+    background: #09090B;
+    color: #FFFFFF !important;
+    border: 1px solid #09090B;
+}
+
+.eco-min-btn--dark:hover {
+    background: #27272A;
+}
+
+.eco-min-section {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 64px 24px 16px;
+    font-family: "Poppins", sans-serif;
+    box-sizing: border-box;
+}
+
+.eco-min-link {
+    color: #A1A1AA !important;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: color 0.2s ease;
+}
+
+.eco-min-link:hover {
+    color: var(--eco-lime) !important;
+}
+
+/* ============================================================================
+   3. INNER PAGES CLEARANCE, PUBLIC CONFIGURATOR (4616), SOBRE NOSOTROS (1070)
+   ============================================================================ */
+@media (min-width: 1025px) {
+    .elementor-2846 > .elementor-element.elementor-element-21c075ce,
+    .elementor-2553 > .e-con:first-of-type,
+    .elementor-3913 > .e-con:first-of-type,
+    .elementor-2681 > .elementor-element.elementor-element-7a4bb7f9,
+    .elementor-2481 > .elementor-element.elementor-element-57e07be {
+        margin-top: 96px !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    .elementor-2540 .eco-public-header-bar,
+    .elementor-2540 .eco-public-header-bar > .e-con-inner {
+        min-height: 64px !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+    }
+
+    .elementor-2540 .eco-hdr-actions {
+        gap: 6px !important;
+    }
+
+    .elementor-2846 > .elementor-element.elementor-element-21c075ce,
+    .elementor-2553 > .e-con:first-of-type,
+    .elementor-3913 > .e-con:first-of-type,
+    .elementor-2681 > .elementor-element.elementor-element-7a4bb7f9,
+    .elementor-2481 > .elementor-element.elementor-element-57e07be {
+        margin-top: 84px !important;
+    }
+}
+
+/* Public Batería a Medida (ID 4616) -> Brand Lime #B6E925 + Black */
+body.postid-4616 .sab-next-button,
+body.postid-4616 .sab-button-next {
+    background-color: var(--eco-lime) !important;
+    border-color: var(--eco-lime) !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
+body.postid-4616 .ec-icon {
+    background-color: var(--eco-lime) !important;
+    color: #000000 !important;
+}
+
+body.postid-4616 .ec-icon iconify-icon {
+    color: #000000 !important;
+}
+
+body.postid-4616 .progress-step {
+    border-color: var(--eco-graphite) !important;
+}
+
+/* Sobre Nosotros (Page 1070) */
+.eco-about-min {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 132px 24px 72px;
+    font-family: "Poppins", sans-serif;
+}
+
+.eco-about-min__hero {
+    max-width: 760px;
+    margin: 0 auto 56px;
+    text-align: center;
+}
+
+.eco-about-min__logo {
+    max-width: 220px;
+    margin: 0 auto 28px;
+    display: block;
+}
+
+.eco-about-min__hero h1 {
+    color: #FFFFFF;
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 18px;
+}
+
+.eco-about-min__hero p {
+    color: #A1A1AA;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.eco-about-min__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 56px;
+}
+
+.eco-about-min__item {
+    background: var(--eco-surface);
+    border: 1px solid var(--eco-hairline);
+    border-radius: 10px;
+    padding: 28px;
+}
+
+.eco-about-min__item h3 {
+    color: #FFFFFF;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+.eco-about-min__item p {
+    color: #A1A1AA;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.eco-about-min__cta {
+    text-align: center;
+    border-top: 1px solid var(--eco-hairline);
+    padding-top: 44px;
+}
+
+.eco-about-min__cta h2 {
+    color: #FFFFFF;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 600;
+    margin: 0 0 24px;
+}
+
+/* ============================================================================
+   4. FLOATING WHATSAPP ASSISTANT & ARCHITECTURAL FOOTER (ID 2533)
+   ============================================================================ */
+.elementor-2540 .elementor-element.elementor-element-aeb79ac {
+    right: 22px !important;
+    bottom: 22px !important;
+    left: auto !important;
+    width: auto !important;
+    background: transparent !important;
+    z-index: 99 !important;
+}
+
+.elementor-2540 .elementor-element.elementor-element-ee6734f img {
+    width: 72px !important;
+    height: auto !important;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+body:has(.elementor-menu-cart--shown) .elementor-element-aeb79ac {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.15s ease !important;
+}
+
+.elementor-2533 {
+    border-top: 1px solid var(--eco-hairline);
+    background-color: #070709;
+}
+
+.eco-footer-tagline {
+    color: #71717A;
+    font-family: "Poppins", sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    max-width: 360px;
+    margin: 4px 0 0;
+}
+
+.elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu a.elementor-item {
+    color: #D4D4D8 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    background: transparent !important;
+    padding: 8px 12px !important;
+}
+
+.elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu a.elementor-item:hover,
+.elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu a.elementor-item.elementor-item-active {
+    color: var(--eco-lime) !important;
+}
+
+.elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu a.elementor-item::after {
+    background-color: var(--eco-lime) !important;
+}
+
+.eco-footer-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    color: #71717A;
+}
+
+.eco-footer-legal-links a {
+    color: #D4D4D8 !important;
+    text-decoration: none !important;
+}
+
+.eco-footer-legal-links a:hover {
+    color: var(--eco-lime) !important;
+}
+
+.eco-footer-legal-links .sep {
+    color: #3F3F46;
+}
+
+/* ============================================================================
+   5. ELIMINATE STOREFRONT PURPLE (#7F54B3) FOCUS BOX ON CLICK/TAP
+      (Preserves crisp brand lime :focus-visible outline for keyboard Tab)
+   ============================================================================ */
+body.ecolitio-theme a,
+body.ecolitio-theme button,
+body.ecolitio-theme input,
+body.ecolitio-theme select,
+body.ecolitio-theme textarea,
+body.ecolitio-theme [tabindex] {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+body.ecolitio-theme a:focus,
+body.ecolitio-theme area:focus,
+body.ecolitio-theme button:focus,
+body.ecolitio-theme input:focus,
+body.ecolitio-theme select:focus,
+body.ecolitio-theme textarea:focus,
+body.ecolitio-theme [tabindex]:focus,
+body.ecolitio-theme .button:focus,
+body.ecolitio-theme .elementor-button:focus,
+body.ecolitio-theme .elementor-menu-cart__toggle_button:focus,
+body.ecolitio-theme .elementor-item:focus,
+body.ecolitio-theme a:active,
+body.ecolitio-theme button:active {
+    outline: none !important;
+    outline-color: transparent !important;
+}
+
+body.ecolitio-theme a:focus-visible,
+body.ecolitio-theme button:focus-visible,
+body.ecolitio-theme [tabindex]:focus-visible,
+body.ecolitio-theme .elementor-button:focus-visible,
+body.ecolitio-theme .elementor-menu-cart__toggle_button:focus-visible {
+    outline: 1.5px solid rgba(182, 233, 37, 0.85) !important;
+    outline-offset: 2px !important;
+}
+
+body.ecolitio-theme input:focus-visible,
+body.ecolitio-theme select:focus-visible,
+body.ecolitio-theme textarea:focus-visible {
+    outline: none !important;
+}
+
+@media (max-width: 767px) {
+    .eco-about-min {
+        padding-top: 100px;
+    }
+
+    .eco-about-min__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .elementor-2540 .elementor-element.elementor-element-aeb79ac {
+        right: 14px !important;
+        bottom: 14px !important;
+    }
+
+    .elementor-2540 .elementor-element.elementor-element-ee6734f img {
+        width: 54px !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-26fc8e3,
+    .elementor-2533 .elementor-element.elementor-element-26fc8e3 > .e-con-inner {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        padding: 28px 16px !important;
+        gap: 18px !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-b404688 {
+        align-items: center !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu--main {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-nav-menu--dropdown,
+    .elementor-2533 .elementor-element.elementor-element-64ae64b .elementor-menu-toggle {
+        display: none !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-64ae64b ul.elementor-nav-menu {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px 14px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .elementor-2533 .elementor-element.elementor-element-1187f31,
+    .elementor-2533 .elementor-element.elementor-element-1187f31 > .e-con-inner {
+        flex-direction: column-reverse !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 10px !important;
+        padding: 18px 16px !important;
+    }
+
+    .eco-footer-legal-links {
+        justify-content: center;
+    }
+}

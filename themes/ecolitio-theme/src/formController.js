@@ -175,7 +175,9 @@ const dataCollector = {
         width_cm: width ? parseFloat(width.value) : null,
         length_cm: length ? parseFloat(length.value) : null,
       },
-      cantidad_motores: cantidadMotoresSelected ? parseInt(cantidadMotoresSelected.value) : null,
+      cantidad_motores: cantidadMotoresSelected
+        ? (/dual/i.test(cantidadMotoresSelected.value) || parseInt(cantidadMotoresSelected.value, 10) === 2 ? 2 : 1)
+        : 1,
       scooter_model: scooterModel ? scooterModel.value.trim() : null,
       battery_location: locationSelected ? locationSelected.value : null,
       connector_type: connectorType,
