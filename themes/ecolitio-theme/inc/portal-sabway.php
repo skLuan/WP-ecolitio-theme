@@ -418,3 +418,50 @@ function ecolitio_sabway_clarify_cart_labels($translated, $text, $domain)
 
     return $translated;
 }
+
+/**
+ * Dark obsidian Stripe UPE appearance on /mi-cuenta/add-payment-method/ for Sabway users.
+ */
+add_filter('wc_stripe_upe_appearance', 'ecolitio_sabway_stripe_upe_dark_appearance', 25, 2);
+function ecolitio_sabway_stripe_upe_dark_appearance($appearance, $location = '')
+{
+    if (!ecolitio_is_portal_sabway_context()) {
+        return $appearance;
+    }
+
+    if (!is_array($appearance)) {
+        $appearance = array();
+    }
+
+    $appearance['theme'] = 'night';
+    if (!isset($appearance['variables']) || !is_array($appearance['variables'])) {
+        $appearance['variables'] = array();
+    }
+    $appearance['variables']['colorPrimary']    = '#D92329';
+    $appearance['variables']['colorBackground'] = '#06080B';
+    $appearance['variables']['colorText']       = '#FFFFFF';
+    $appearance['variables']['colorTextSecondary'] = '#9CA3AF';
+    $appearance['variables']['colorDanger']     = '#F87171';
+    $appearance['variables']['borderRadius']    = '9px';
+
+    if (!isset($appearance['rules']) || !is_array($appearance['rules'])) {
+        $appearance['rules'] = array();
+    }
+    $appearance['rules']['.Input'] = array(
+        'backgroundColor' => '#06080B',
+        'border'          => '1px solid #242936',
+        'color'           => '#FFFFFF',
+        'boxShadow'       => 'none',
+    );
+    $appearance['rules']['.Input:focus'] = array(
+        'border'    => '1px solid #D92329',
+        'boxShadow' => 'none',
+    );
+    $appearance['rules']['.Label'] = array(
+        'color'      => '#D4D8E1',
+        'fontSize'   => '13px',
+        'fontWeight' => '500',
+    );
+
+    return $appearance;
+}

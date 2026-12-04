@@ -312,7 +312,12 @@
             } else if (p.indexOf('/edit-address') !== -1) {
                 title = 'Direcciones';
                 subtitle = 'Gestiona tus direcciones de envío y facturación.';
-            } else if (p.indexOf('/payment-methods') !== -1 || p.indexOf('/add-payment-method') !== -1) {
+            } else if (p.indexOf('/add-payment-method') !== -1) {
+                title = 'Añadir método de pago';
+                subtitle = 'Guarda una tarjeta o método seguro para agilizar tus próximos pedidos.';
+                backHref = '/mi-cuenta/payment-methods/';
+                backLabel = 'Volver a métodos de pago';
+            } else if (p.indexOf('/payment-methods') !== -1) {
                 title = 'Métodos de pago';
                 subtitle = 'Tarjetas y opciones guardadas para tus pedidos.';
             } else if (p.indexOf('/edit-account') !== -1) {
