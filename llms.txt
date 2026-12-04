@@ -1,0 +1,33 @@
+# Monorepo Ecolitio · Ecolife Scooters
+
+> Código propio de dos tiendas WooCommerce independientes: Ecolitio (B2B, baterías a medida para talleres; tema `ecolitio-theme`, hijo de Storefront) y Ecolife Scooters (B2C, patinetes; tema `bridge-child`, hijo de Bridge). WordPress + PHP 8.4 + Docker Compose + Vite/Tailwind. Documentación y commits en español.
+
+Cómo dar contexto a una IA según la herramienta:
+
+- Agentes que leen el repo (Codex, Cursor, Kilo Code, Copilot, Kimi CLI y la mayoría de CLIs): leen `AGENTS.md` en la raíz de forma automática o con `/init`. Si tu herramienta usa otro nombre (p. ej. `GEMINI.md`), apúntala a `AGENTS.md` en su configuración en vez de copiarlo.
+- Claude Code: lee `CLAUDE.md`, que importa `AGENTS.md`.
+- IAs de chat sin acceso al repo (Kimi Chat, ChatGPT, Claude.ai, Gemini web): pega `AGENTS.md` entero, después las 2–3 últimas entradas de `Journal.md` y, por último, solo los archivos que vas a tocar. No pegues nunca `*.env`, dumps ni datos de clientes.
+
+## Empezar aquí
+
+- [AGENTS.md](AGENTS.md): contexto autocontenido para agentes: mapa del repo, reglas duras, contratos, convenciones y estado.
+- [Journal.md](Journal.md): bitácora por sesión: qué se hizo, qué funcionó y qué no.
+- [README.md](README.md): arranque rápido y tabla de comandos `npm run <tienda>:*`.
+
+## Documentación
+
+- [docs/MONOREPO.md](docs/MONOREPO.md): guía de onboarding: cómo funciona el monorepo, flujo de trabajo y tareas comunes.
+- [docs/AUDITORIA-MONOREPO.md](docs/AUDITORIA-MONOREPO.md): inventario de funciones, seguridad, contratos que no se rompen, plan por fases y decisiones.
+- [sites/ecolifescooters/README.md](sites/ecolifescooters/README.md): puesta en marcha de Ecolife Scooters y cómo sube sus cambios el dev de Ecolife.
+
+## Código
+
+- [sites/ecolitio/themes/ecolitio-theme/functions.php](sites/ecolitio/themes/ecolitio-theme/functions.php): bootstrap del tema de Ecolitio (carga `inc/*`).
+- [sites/ecolitio/themes/ecolitio-theme/docs/](sites/ecolitio/themes/ecolitio-theme/docs/): docs funcionales del tema (formulario de baterías, roles de taller, tienda pública).
+- [scripts/local-db.sh](scripts/local-db.sh): copia la BD de staging a Docker local.
+- [scripts/snapshot-servidor.sh](scripts/snapshot-servidor.sh): copia de solo lectura del código de producción.
+
+## Optional
+
+- [plans/](plans/): planes históricos del formulario de baterías y productos variables.
+- [.kilo/plans/](.kilo/plans/): planes de Kilo Code de 2026 (SKU genérico, cantidad de motores, swiper).
