@@ -37,8 +37,9 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo "Falta $ENV_FILE. Cópialo de scripts/snapshot.env.example y rellénalo." >&2
   exit 1
 fi
+# Quita los \r por si el .env se editó en Windows (CRLF).
 # shellcheck source=/dev/null
-source "$ENV_FILE"
+source <(tr -d '\r' < "$ENV_FILE")
 
 : "${SSH_HOST:?Falta SSH_HOST en $ENV_FILE}"
 : "${SSH_USER:?Falta SSH_USER en $ENV_FILE}"

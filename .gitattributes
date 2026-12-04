@@ -1,0 +1,3 @@
+# Los scripts de bash deben tener LF aunque se clonen en Windows (core.autocrlf=true).
+*.sh text eol=lf
+scripts/*.env.example text eol=lf
