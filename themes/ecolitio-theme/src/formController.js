@@ -42,42 +42,47 @@ const formValidator = {
       errors.push("La ubicación de la batería es requerida");
     }
 
-    // Validate physical dimensions
-    const height = document.getElementById("alto-bateria");
-    const width = document.getElementById("ancho-bateria");
-    const length = document.getElementById("largo-bateria");
+    // Validate physical dimensions based on battery location
+    const isExternalBattery = locationSelected && locationSelected.value === 'Externa';
 
-    if (
-      !height ||
-      !height.value ||
-      isNaN(height.value) ||
-      parseFloat(height.value) <= 0
-    ) {
-      errors.push("Se requiere una altura válida (cm)");
+    if (!isExternalBattery) {
+      // Validate dimensions for internal battery only
+      const height = document.getElementById("alto-bateria");
+      const width = document.getElementById("ancho-bateria");
+      const length = document.getElementById("largo-bateria");
+
+      if (
+        !height ||
+        !height.value ||
+        isNaN(height.value) ||
+        parseFloat(height.value) <= 0
+      ) {
+        errors.push("Se requiere una altura válida (cm)");
+      }
+
+      if (
+        !width ||
+        !width.value ||
+        isNaN(width.value) ||
+        parseFloat(width.value) <= 0
+      ) {
+        errors.push("Se requiere un ancho válido (cm)");
+      }
+
+      if (
+        !length ||
+        !length.value ||
+        isNaN(length.value) ||
+        parseFloat(length.value) <= 0
+      ) {
+        errors.push("Se requiere una longitud válida (cm)");
+      }
     }
 
-    if (
-      !width ||
-      !width.value ||
-      isNaN(width.value) ||
-      parseFloat(width.value) <= 0
-    ) {
-      errors.push("Se requiere un ancho válido (cm)");
-    }
-
-    if (
-      !length ||
-      !length.value ||
-      isNaN(length.value) ||
-      parseFloat(length.value) <= 0
-    ) {
-      errors.push("Se requiere una longitud válida (cm)");
-    }
-
-    // Validate scooter model
-    const scooterModel = document.getElementById("modelo-patinete");
-    if (!scooterModel || !scooterModel.value.trim()) {
-      errors.push("El modelo del patinete es requerido");
+    // Validate cantidad de motores
+    const cantidadMotores = document.querySelector('input[name="cantidad-motores"]:checked');
+    if (!cantidadMotores) {
+      errors.push("La cantidad de motores es requerida");
     }
 
     // Validate connector type
@@ -86,6 +91,22 @@ const formValidator = {
     );
     if (!connectorSelected) {
       errors.push("El tipo de conector es requerido");
+    }
+    
+    // If OTROS is selected, validate that custom connector text is provided
+    if (connectorSelected && connectorSelected.value === 'OTROS') {
+      const customConnectorInput = document.getElementById("text-input-conector");
+      if (!customConnectorInput || !customConnectorInput.value.trim()) {
+        errors.push("Por favor, especifica el nombre del conector personalizado");
+      }
+    }
+
+    // Validate charging connector
+    const chargingConnectorSelected = document.querySelector(
+      'input[name="conector-de-carga"]:checked'
+    );
+    if (!chargingConnectorSelected) {
+      errors.push("El conector de carga es requerido");
     }
 
     return {
@@ -115,15 +136,35 @@ const dataCollector = {
     const locationSelected = document.querySelector(
       'input[name="ubicacion-de-bateria"]:checked'
     );
+    const isExternalBattery = locationSelected && locationSelected.value === 'Externa';
+    
     const height = document.getElementById("alto-bateria");
     const width = document.getElementById("ancho-bateria");
     const length = document.getElementById("largo-bateria");
+    const cantidadMotoresSelected = document.querySelector('input[name="cantidad-motores"]:checked');
     const scooterModel = document.getElementById("modelo-patinete");
     const connectorSelected = document.querySelector(
       'input[name="tipo-de-conector"]:checked'
     );
+    
+    // Get connector type value - if OTROS, use custom text input value
+    let connectorType = connectorSelected ? connectorSelected.value : null;
+    if (connectorType === 'OTROS') {
+      const customConnectorInput = document.getElementById("text-input-conector");
+      const customValue = customConnectorInput ? customConnectorInput.value.trim() : '';
+      connectorType = customValue || 'OTROS';
+    }
+
+    const chargingConnectorSelected = document.querySelector(
+      'input[name="conector-de-carga"]:checked'
+    );
+
+    // NEW: Get variation ID from hidden field
+    const variationIdField = document.getElementById('variation-id');
+    const variationId = variationIdField ? parseInt(variationIdField.value) : 0;
 
     return {
+      variation_id: variationId, // NEW: Include variation ID
       electrical_specifications: {
         voltage: voltageSelected ? voltageSelected.value : null,
         amperage: amperageSelected ? amperageSelected.value : null,
@@ -134,9 +175,11 @@ const dataCollector = {
         width_cm: width ? parseFloat(width.value) : null,
         length_cm: length ? parseFloat(length.value) : null,
       },
+      cantidad_motores: cantidadMotoresSelected ? parseInt(cantidadMotoresSelected.value) : null,
       scooter_model: scooterModel ? scooterModel.value.trim() : null,
       battery_location: locationSelected ? locationSelected.value : null,
-      connector_type: connectorSelected ? connectorSelected.value : null,
+      connector_type: connectorType,
+      charging_connector_type: chargingConnectorSelected ? chargingConnectorSelected.value : null,
     };
   },
 };
@@ -146,6 +189,56 @@ const dataCollector = {
  * Handles all UI interactions and feedback
  */
 const uiManager = {
+  /**
+   * NEW: Display dynamic price based on voltage and amperage selections
+   * @param {string} voltage - Selected voltage (e.g., "24V")
+   * @param {string} amperage - Selected amperage (e.g., "4,8AH")
+   */
+  displayDynamicPrice(voltage, amperage) {
+    const priceElement = document.getElementById('dynamic-price-display');
+    if (!priceElement) return;
+    
+    // Get pricing matrix from window object (populated by AJAX)
+    const pricingMatrix = window.batteryPricingMatrix || {};
+    
+    // Look up price directly from matrix: matrix[voltage][amperage]
+    const finalPrice = pricingMatrix[voltage]?.[amperage];
+    
+    if (!finalPrice) {
+      priceElement.textContent = 'Precio no disponible';
+      priceElement.dataset.price = 0;
+      return;
+    }
+    
+    // Format price with currency (EUR for Spain)
+    const formattedPrice = new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(finalPrice);
+    
+    priceElement.textContent = formattedPrice;
+    priceElement.dataset.price = finalPrice;
+  },
+
+  /**
+   * NEW: Update variation ID when voltage/amperage selections change
+   * @param {string} voltage - Selected voltage
+   * @param {string} amperage - Selected amperage
+   */
+  updateVariationId(voltage, amperage) {
+    const variationField = document.getElementById('variation-id');
+    if (!variationField) return;
+    
+    // Store voltage and amperage for server-side lookup
+    variationField.dataset.voltage = voltage;
+    variationField.dataset.amperage = amperage;
+    
+    // Optionally, you could make an AJAX call here to get the variation ID
+    // For now, we'll let the server handle it during form submission
+  },
+
   /**
    * Shows user feedback message
    * @param {string} message - Message to display
@@ -196,365 +289,136 @@ const uiManager = {
       submitButton.innerHTML = "Finalizar Pedido";
     }
   },
-  updatesumary() {
-    // Collect current form data
-    const formData = {
-      voltage:
-        document.querySelector('input[name="voltage"]:checked')?.value ||
-        "No seleccionado",
-      amperage:
-        document.querySelector('input[name="amperage"]:checked')?.value ||
-        "No seleccionado",
-      distanceRange:
-        document.getElementById("sab-distance-range")?.value || "0",
-      height: document.getElementById("alto-bateria")?.value || "0",
-      width: document.getElementById("ancho-bateria")?.value || "0",
-      length: document.getElementById("largo-bateria")?.value || "0",
-      scooterModel:
-        document.getElementById("modelo-patinete")?.value || "No especificado",
-      batteryLocation:
-        document.querySelector('input[name="ubicacion-de-bateria"]:checked')
-          ?.value || "No seleccionado",
-      connectorType:
-        document.querySelector('input[name="tipo-de-conector"]:checked')
-          ?.value || "No seleccionado",
-    };
+   updatesumary() {
+      // Collect current form data
+      const connectorRadio = document.querySelector('input[name="tipo-de-conector"]:checked');
+      let connectorType = connectorRadio?.value || "No seleccionado";
+      console.log('📋 updatesumary: Initial connector type:', connectorType);
+      
+      // If OTROS is selected, get the custom connector text value
+      if (connectorType === 'OTROS') {
+        const customConnectorInput = document.getElementById("text-input-conector");
+        const customValue = customConnectorInput?.value.trim() || '';
+        console.log('🔍 OTROS selected. Custom input exists:', !!customConnectorInput, 'Value:', customValue);
+        connectorType = customValue || 'OTROS';
+        console.log('✨ Final connector type for summary:', connectorType);
+      }
+     
+     const batteryLocation = document.querySelector('input[name="ubicacion-de-bateria"]:checked')?.value || "No seleccionado";
+     const isExternalBattery = batteryLocation === 'Externa';
+     const chargingConnectorRadio = document.querySelector('input[name="conector-de-carga"]:checked');
+     const chargingConnectorType = chargingConnectorRadio?.value || "No seleccionado";
 
-    // Update confirmation fields with current values
-    this.updateConfirmationField("voltios", formData.voltage);
-    this.updateConfirmationField("amperios", formData.amperage);
-    this.updateConfirmationField("autonomia", `${formData.distanceRange}km`);
-    this.updateConfirmationField("altocm", `${formData.height}cm`);
-    this.updateConfirmationField("anchocm", `${formData.width}cm`);
-    this.updateConfirmationField("largocm", `${formData.length}cm`);
-    this.updateConfirmationField(
-      "modelo-de-patinete-elctrico",
-      formData.scooterModel
-    );
-    this.updateConfirmationField(
-      "ubicacin-de-bateria",
-      formData.batteryLocation
-    );
-    this.updateConfirmationField("tipo-de-conector", formData.connectorType);
-  },
+     const formData = {
+       voltage:
+         document.querySelector('input[name="voltage"]:checked')?.value ||
+         "No seleccionado",
+       amperage:
+         document.querySelector('input[name="amperage"]:checked')?.value ||
+         "No seleccionado",
+       distanceRange:
+         document.getElementById("sab-distance-range")?.value || "0",
+       height: document.getElementById("alto-bateria")?.value || "0",
+       width: document.getElementById("ancho-bateria")?.value || "0",
+       length: document.getElementById("largo-bateria")?.value || "0",
+       cantidadMotores: document.querySelector('input[name="cantidad-motores"]:checked')?.value || null,
+       scooterModel:
+         document.getElementById("modelo-patinete")?.value || "No especificado",
+       batteryLocation: batteryLocation,
+       connectorType: connectorType,
+       chargingConnectorType: chargingConnectorType,
+     };
+
+     // Update confirmation fields with current values
+     // Map field names to their sanitized IDs (matching PHP template sanitization)
+     this.updateConfirmationField("voltios", formData.voltage);
+     this.updateConfirmationField("amperios", formData.amperage);
+     this.updateConfirmationField("autonomia", `${formData.distanceRange}km`);
+     
+     // Update dimension fields — only show rows for internal batteries
+     const showDimensions = !isExternalBattery;
+     this.updateConfirmationField("altocm", formData.height ? `${formData.height}cm` : "0cm");
+     this.updateConfirmationField("anchocm", formData.width ? `${formData.width}cm` : "0cm");
+     this.updateConfirmationField("largocm", formData.length ? `${formData.length}cm` : "0cm");
+     this.toggleConfirmationRow("altocm", showDimensions);
+     this.toggleConfirmationRow("anchocm", showDimensions);
+     this.toggleConfirmationRow("largocm", showDimensions);
+
+     // Update cantidad de motores (use WooCommerce attribute slug: pa_cantidad-motores)
+     this.updateConfirmationField("pa_cantidad-motores", formData.cantidadMotores || "No seleccionado");
+
+     this.updateConfirmationField(
+       "modelo-de-patinete-elctrico",
+       formData.scooterModel
+     );
+     this.updateConfirmationField(
+       "ubicacin-de-bateria",
+       formData.batteryLocation
+     );
+      this.updateConfirmationField("tipo-de-conector", formData.connectorType);
+      console.log('📝 Updated connector type in summary to:', formData.connectorType);
+      this.updateConfirmationField("conector-de-carga", formData.chargingConnectorType);
+      
+      console.log('📊 Complete form data summary:', formData);
+    },
+   /**
+     * Updates a specific confirmation field
+     * @param {string} fieldName - The field name to update
+     * @param {string} value - The value to display
+     */
+   updateConfirmationField(fieldName, value) {
+     const confirmationElement = document.querySelectorAll(
+       `.final-check-${fieldName}`
+     );
+     console.log(`🎬 updateConfirmationField("${fieldName}", "${value}"): Found ${confirmationElement.length} elements`);
+     
+     // Debug: List all available confirmation fields if not found
+     if (confirmationElement.length === 0) {
+       const allConfirmationElements = document.querySelectorAll('[class*="final-check-"]');
+       console.warn(`⚠️ No elements found for .final-check-${fieldName}`);
+       console.log(`Available confirmation fields (${allConfirmationElements.length} total):`);
+       allConfirmationElements.forEach((el, idx) => {
+         const classMatch = el.className.match(/final-check-\S+/);
+         if (classMatch) console.log(`  ${idx + 1}. ${classMatch[0]}`);
+       });
+     }
+     
+     if (confirmationElement.length > 0) {
+       confirmationElement.forEach((element) => {
+         const valueElement = element.querySelector("p");
+         if (valueElement) {
+           console.log(`  ✏️ Updating element with class final-check-${fieldName} to: ${value}`);
+           valueElement.textContent = value;
+         }
+       });
+     }
+   },
+  
   /**
-   * Updates a specific confirmation field
-   * @param {string} fieldName - The field name to update
-   * @param {string} value - The value to display
+   * Toggles visibility of a confirmation row
+   * @param {string} fieldName - The field name to toggle
+   * @param {boolean} show - Whether to show or hide the row
    */
-  updateConfirmationField(fieldName, value) {
-    const confirmationElement = document.querySelectorAll(
+  toggleConfirmationRow(fieldName, show) {
+    const confirmationElements = document.querySelectorAll(
       `.final-check-${fieldName}`
     );
-    if (confirmationElement.length > 1) {
-      confirmationElement.forEach((element) => {
-        const valueElement = element.querySelector("p");
-        if (valueElement) {
-          valueElement.textContent = value;
-        }
-      });
-    } else if (confirmationElement.length === 1) {
-      const valueElement = confirmationElement.querySelector("p");
-      if (valueElement) {
-        valueElement.textContent = value;
+    confirmationElements.forEach((element) => {
+      if (show) {
+        element.style.display = '';
+      } else {
+        element.style.display = 'none';
       }
-    }
+    });
   },
 };
 
-/**
- * Order Construction Module
- * Handles creating order objects for submission
- */
-const orderConstructor = {
-  /**
-   * Constructs comprehensive order object for WooCommerce
-   * @param {Object} formData - Collected form data
-   * @returns {Object} Order object for WooCommerce
-   */
-  construct(formData) {
-    // Get product ID from the page
-    const productElement = document.querySelector('[id^="product-"]');
-    const productId = productElement
-      ? parseInt(productElement.id.replace("product-", ""))
-      : null;
-
-    // Get current user info (if logged in)
-    const userEmail =
-      document.querySelector('input[name="billing_email"]')?.value ||
-      "sabway@company.com";
-    const userName =
-      document.querySelector('input[name="billing_first_name"]')?.value ||
-      "Sabway Company";
-    const userLastName =
-      document.querySelector('input[name="billing_last_name"]')?.value ||
-      "Company";
-    const userCompany =
-      document.querySelector('input[name="billing_company"]')?.value ||
-      "Sabway";
-    const userPhone =
-      document.querySelector('input[name="billing_phone"]')?.value || "";
-    const userAddress1 =
-      document.querySelector('input[name="billing_address_1"]')?.value || "";
-    const userAddress2 =
-      document.querySelector('input[name="billing_address_2"]')?.value || "";
-    const userCity =
-      document.querySelector('input[name="billing_city"]')?.value || "";
-    const userState =
-      document.querySelector('input[name="billing_state"]')?.value || "";
-    const userPostcode =
-      document.querySelector('input[name="billing_postcode"]')?.value || "";
-    const userCountry =
-      document.querySelector('input[name="billing_country"]')?.value || "";
-
-    // Construct order meta data with all specifications
-    const orderMeta = {
-      electrical_specifications: formData.electrical_specifications,
-      physical_dimensions: formData.physical_dimensions,
-      scooter_model: formData.scooter_model,
-      battery_location: formData.battery_location,
-      connector_type: formData.connector_type,
-      order_type: "sabway_battery_customization",
-      company_order: true,
-    };
-
-    // Construct order note with form resume for internal staff
-    const orderNote =
-      `SABWAY BATTERY CUSTOMIZATION ORDER RESUME\n\n` +
-      `ELECTRICAL SPECIFICATIONS:\n` +
-      `- Voltage: ${formData.electrical_specifications.voltage}\n` +
-      `- Amperage: ${formData.electrical_specifications.amperage}\n` +
-      `- Distance Range: ${formData.electrical_specifications.distance_range_km}km\n\n` +
-      `PHYSICAL DIMENSIONS:\n` +
-      `- Height: ${formData.physical_dimensions.height_cm}cm\n` +
-      `- Width: ${formData.physical_dimensions.width_cm}cm\n` +
-      `- Length: ${formData.physical_dimensions.length_cm}cm\n\n` +
-      `SCOOTER SPECIFICATIONS:\n` +
-      `- Model: ${formData.scooter_model}\n` +
-      `- Battery Location: ${formData.battery_location}\n` +
-      `- Connector Type: ${formData.connector_type}\n\n` +
-      `ORDER SOURCE: Sabway Space (sabway-space)`;
-
-    // Construct the order object
-    const orderObject = {
-      payment_method: "bacs", // Bank transfer (BACS) as default
-      payment_method_title: "Direct Bank Transfer",
-      set_paid: false, // Sabway will handle payment consolidation
-      status: "pending", // Order starts as pending
-      customer_note: `Sabway Battery Customization Order\n\nElectrical Specifications:\n- Voltage: ${formData.electrical_specifications.voltage}\n- Amperage: ${formData.electrical_specifications.amperage}\n- Distance Range: ${formData.electrical_specifications.distance_range_km}km\n\nPhysical Dimensions:\n- Height: ${formData.physical_dimensions.height_cm}cm\n- Width: ${formData.physical_dimensions.width_cm}cm\n- Length: ${formData.physical_dimensions.length_cm}cm\n\nScooter Model: ${formData.scooter_model}\nBattery Location: ${formData.battery_location}\nConnector Type: ${formData.connector_type}`,
-      order_note: orderNote,
-      line_items: [
-        {
-          product_id: productId,
-          quantity: 1,
-          meta_data: [
-            {
-              key: "battery_specifications",
-              value: JSON.stringify(orderMeta),
-            },
-          ],
-        },
-      ],
-      meta_data: [
-        {
-          key: "_sabway_battery_specs",
-          value: JSON.stringify(orderMeta),
-        },
-        {
-          key: "_company_order",
-          value: "true",
-        },
-        {
-          key: "_wc_order_origin",
-          value: "sabway-space",
-        },
-      ],
-      billing: {
-        first_name: userName,
-        last_name: userLastName,
-        company: userCompany,
-        email: userEmail,
-        phone: userPhone,
-        address_1: userAddress1,
-        address_2: userAddress2,
-        city: userCity,
-        state: userState,
-        postcode: userPostcode,
-        country: userCountry,
-      },
-      shipping: {
-        first_name: userName,
-        last_name: userLastName,
-        company: userCompany,
-        address_1: userAddress1,
-        address_2: userAddress2,
-        city: userCity,
-        state: userState,
-        postcode: userPostcode,
-        country: userCountry,
-      },
-    };
-
-    return orderObject;
-  },
-};
 
 /**
  * AJAX Submission Module
- * Handles order submission to WordPress AJAX endpoint
+ * Handles adding products to cart via WordPress AJAX endpoint
  */
 const ajaxSubmitter = {
-  /**
-   * Submits order to WordPress AJAX endpoint with enhanced security
-   * @param {Object} formData - Form data object
-   * @param {Object} orderObject - Order object to submit
-   * @returns {Promise} API response
-   */
-  async submit(formData, orderObject) {
-    try {
-      // Get AJAX configuration from localized script
-      const ajaxConfig =
-        window.taller_sabway_ajax || window.ecolitio_ajax || {};
-      const ajaxUrl =
-        ajaxConfig.ajax_url ||
-        `${window.location.origin}/wp-admin/admin-ajax.php`;
-      
-      // Try to get nonce from multiple sources
-      let nonce = ajaxConfig.sabway_form_nonce || ajaxConfig.nonce || "";
-      
-      // Fallback: Try to get nonce from DOM input if not in global object
-      if (!nonce) {
-        const nonceInput = document.querySelector('input[name="ecolitio_sabway_nonce"]');
-        if (nonceInput) {
-          nonce = nonceInput.value;
-          console.log("Nonce retrieved from DOM input");
-        }
-      }
-
-      console.log("Using WordPress AJAX submission");
-      console.log("AJAX URL:", ajaxUrl);
-      console.log("Nonce:", nonce ? "Present" : "Missing");
-      console.log("AJAX Config:", ajaxConfig);
-
-      // Get product ID from order object
-      const productId = orderObject.line_items[0]?.product_id || null;
-
-      // Prepare FormData for WordPress AJAX submission
-      const formDataSubmit = new FormData();
-      formDataSubmit.append("action", "sabway_submit_form");
-      formDataSubmit.append("nonce", nonce);
-
-      // Add form fields according to AJAX handler expectations
-      formDataSubmit.append(
-        "voltage",
-        formData.electrical_specifications.voltage || ""
-      );
-      formDataSubmit.append(
-        "amperage",
-        formData.electrical_specifications.amperage || ""
-      );
-      formDataSubmit.append(
-        "distance_range_km",
-        formData.electrical_specifications.distance_range_km || 0
-      );
-      formDataSubmit.append(
-        "height_cm",
-        formData.physical_dimensions.height_cm || 0
-      );
-      formDataSubmit.append(
-        "width_cm",
-        formData.physical_dimensions.width_cm || 0
-      );
-      formDataSubmit.append(
-        "length_cm",
-        formData.physical_dimensions.length_cm || 0
-      );
-      formDataSubmit.append("scooter_model", formData.scooter_model || "");
-      formDataSubmit.append(
-        "battery_location",
-        formData.battery_location || ""
-      );
-      formDataSubmit.append("connector_type", formData.connector_type || "");
-      formDataSubmit.append("product_id", productId || 0);
-
-      console.log(
-        "Form data prepared for submission:",
-        Object.fromEntries(formDataSubmit)
-      );
-
-      // Submit to WordPress AJAX endpoint
-      const response = await fetch(ajaxUrl, {
-        method: "POST",
-        credentials: "include", // Include cookies for authentication
-        body: formDataSubmit,
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("AJAX Error Response:", {
-          status: response.status,
-          statusText: response.statusText,
-          body: errorText,
-        });
-        throw new Error(`Network Error: ${response.status} - ${errorText}`);
-      }
-
-      const result = await response.json();
-      console.log("AJAX Response:", result);
-
-      if (!result.success) {
-        // Handle different types of errors from the AJAX handler
-        const errorData = result.data || {};
-        const errorMessage = errorData.message || "Error desconocido";
-        const errorCode = errorData.code || "unknown_error";
-
-        console.error("AJAX Submission Error:", {
-          code: errorCode,
-          message: errorMessage,
-          details: errorData,
-        });
-
-        // Provide user-friendly error messages based on error code
-        if (errorCode === "nonce_failed") {
-          throw new Error(
-            "Verificación de seguridad fallida. Por favor, recarga la página e intenta de nuevo."
-          );
-        } else if (errorCode === "session_failed") {
-          throw new Error(
-            "Sesión inválida o expirada. Por favor, inicia sesión nuevamente."
-          );
-        } else if (errorCode === "permission_failed") {
-          throw new Error("No tienes permisos para realizar esta acción.");
-        } else if (errorCode === "validation_failed") {
-          const validationErrors = errorData.errors || [];
-          throw new Error(
-            `Datos del formulario inválidos:\n${validationErrors.join("\n")}`
-          );
-        } else if (errorCode === "product_unavailable") {
-          throw new Error("El producto seleccionado no está disponible.");
-        } else {
-          throw new Error(errorMessage);
-        }
-      }
-      nextSlide();
-      // Success response from AJAX handler
-      const successData = result.data || {};
-      console.log("Order created successfully via AJAX:", successData);
-
-      return {
-        id: successData.order_id,
-        order_key: successData.order_key,
-        redirect_url:
-          successData.redirect_url ||
-          `${window.location.origin}/checkout/order-received/${successData.order_id}/?key=${successData.order_key}`,
-        message: successData.message || "Pedido realizado con éxito",
-      };
-    } catch (error) {
-      console.error("AJAX Submission Error:", error);
-      throw error;
-    }
-  },
-
   /**
    * Adds product to cart via AJAX
    * @param {Object} formData - Form data object
@@ -582,12 +446,29 @@ const ajaxSubmitter = {
       }
 
       console.log("Adding to cart via AJAX");
+      console.log("DEBUG nonce:", nonce ? `present (${nonce.substring(0,6)}...)` : "MISSING");
 
-      // Get product ID from the page
-      const productElement = document.querySelector('[id^="product-"]');
-      const productId = productElement
-        ? parseInt(productElement.id.replace("product-", ""))
-        : null;
+      // Get product ID from hidden input field (for shortcode compatibility)
+      let productId = null;
+      const productIdInput = document.querySelector('input[name="sabway_product_id"]');
+      if (productIdInput) {
+        productId = parseInt(productIdInput.value);
+      }
+      
+      // Fallback: Try to get product ID from the page DOM element (for product pages)
+      if (!productId) {
+        const productElement = document.querySelector('[id^="product-"]');
+        productId = productElement
+          ? parseInt(productElement.id.replace("product-", ""))
+          : null;
+      }
+
+      // Get battery type from form data attribute
+      let batteryType = 'sabway'; // default
+      const batteryTypeInput = document.querySelector('input[name="battery_type"]');
+      if (batteryTypeInput) {
+        batteryType = batteryTypeInput.value;
+      }
 
       // Prepare FormData
       const formDataSubmit = new FormData();
@@ -619,13 +500,30 @@ const ajaxSubmitter = {
         "length_cm",
         formData.physical_dimensions.length_cm || 0
       );
+      formDataSubmit.append(
+        "cantidad_motores",
+        formData.cantidad_motores || 1
+      );
       formDataSubmit.append("scooter_model", formData.scooter_model || "");
       formDataSubmit.append(
         "battery_location",
         formData.battery_location || ""
       );
       formDataSubmit.append("connector_type", formData.connector_type || "");
+      formDataSubmit.append("charging_connector_type", formData.charging_connector_type || "");
       formDataSubmit.append("product_id", productId || 0);
+      formDataSubmit.append("battery_type", batteryType);
+
+      // DEBUG: log what we're sending so we can diagnose variation lookup failures
+      console.log("DEBUG AJAX payload:", {
+        action: "custom_batery_add_to_cart",
+        product_id: productId,
+        battery_type: batteryType,
+        voltage: formData.electrical_specifications.voltage,
+        amperage: formData.electrical_specifications.amperage,
+        variation_id: formData.variation_id,
+        nonce_present: !!nonce,
+      });
 
       // Submit to WordPress AJAX endpoint
       const response = await fetch(ajaxUrl, {
@@ -642,7 +540,8 @@ const ajaxSubmitter = {
       console.log("AJAX Response:", result);
 
       if (!result.success) {
-        throw new Error(result.data?.message || "Error al añadir al carrito");
+        console.error("AJAX Error response data:", result.data);
+        throw new Error(result.data?.message || "Error al añadir al carrito FRONT");
       }
 
       return result.data;
@@ -665,22 +564,6 @@ export const formController = () => {
     console.warn("Sabway form or submit button not found");
     return;
   }
-
-  /**
-   * Populates confirmation step with order details
-   * @param {Object} formData - Form data
-   * @param {number} orderId - Created order ID
-   */
-  const populateConfirmation = (formData, orderId) => {
-    // Add order ID to confirmation
-    const orderIdElement = document.createElement("li");
-    orderIdElement.className = "grid grid-cols-2 gap-2";
-    orderIdElement.innerHTML = `<strong>Order ID:</strong><p>${orderId}</p>`;
-    const confirmationList = document.querySelector("#sab-step-5 ul");
-    if (confirmationList) {
-      confirmationList.appendChild(orderIdElement);
-    }
-  };
 
   /**
    * Main form submission handler
@@ -708,64 +591,21 @@ export const formController = () => {
       const formData = dataCollector.collect();
       console.log("Form Data Collected:", formData);
 
-      // Check user role
-      const ajaxConfig =
-        window.taller_sabway_ajax || window.ecolitio_ajax || {};
-      const isTallerSabway =
-        ajaxConfig.user_capabilities &&
-        ajaxConfig.user_capabilities.taller_sabway;
+      // Step 4: Add to Cart for all users
+      const result = await ajaxSubmitter.addToCart(formData);
+      console.log("Added to Cart Successfully:", result);
 
-      if (isTallerSabway || document.URL.includes("sabway")) {
-        // Step 4: Construct order object
-        const orderObject = orderConstructor.construct(formData);
-        console.log("Order Object Constructed:", orderObject);
+      uiManager.showFeedback(
+        "¡Producto añadido al carrito! Redirigiendo...",
+        "success",
+        form
+      );
 
-        // Step 5: Submit via AJAX
-        const result = await ajaxSubmitter.submit(formData, orderObject);
-        console.log("Order Created Successfully:", result);
-
-        // Step 6: Show success feedback
-        uiManager.showFeedback(
-          `¡Pedido realizado con éxito! ID del Pedido: ${result.id}`,
-          "success",
-          form
-        );
-
-        // Step 7: Navigate to confirmation step (step 5)
-        const step5 = document.getElementById("sab-step-5");
-        if (step5) {
-          // Hide all steps
-          document.querySelectorAll(".step").forEach((step) => {
-            step.style.display = "none";
-          });
-          // Show success step
-          step5.style.display = "flex";
-
-          // Populate final confirmation with order details
-          populateConfirmation(formData, result.id);
-        }
-
-        // Step 8: Reset form after successful submission
+      // Step 5: Redirect to cart
+      if (result.cart_url) {
         setTimeout(() => {
-          form.reset();
-        }, 2000);
-      } else {
-        // General Customer Flow: Add to Cart
-        const result = await ajaxSubmitter.addToCart(formData);
-        console.log("Added to Cart Successfully:", result);
-
-        uiManager.showFeedback(
-          "¡Producto añadido al carrito! Redirigiendo...",
-          "success",
-          form
-        );
-
-        // Redirect to cart
-        if (result.cart_url) {
-          setTimeout(() => {
-            window.location.href = result.cart_url;
-          }, 1500);
-        }
+          window.location.href = result.cart_url;
+        }, 1500);
       }
     } catch (error) {
       console.error("Form Submission Error:", error);
@@ -782,6 +622,206 @@ export const formController = () => {
   // Step 9: Attach event listeners
   submitButton.addEventListener("click", handleSubmit);
   form.addEventListener("submit", handleSubmit);
+
+  // Step 9.5: Handle custom connector field visibility and input updates
+  const handleConnectorChange = () => {
+    const connectorRadios = document.querySelectorAll('input[name="tipo-de-conector"]');
+    const customConnectorContainer = document.getElementById("custom-connector-container");
+    console.log('📍 handleConnectorChange: Found', connectorRadios.length, 'connector radios');
+    console.log('  - Custom container found:', !!customConnectorContainer);
+    
+    connectorRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        console.log('🔄 Connector changed to:', radio.value);
+        if (radio.value === 'OTROS') {
+          console.log('✅ OTROS selected');
+          // Show the custom connector input field
+          if (customConnectorContainer) {
+            customConnectorContainer.style.display = 'block';
+            console.log('✅ Custom connector container shown');
+          }
+          // Focus on the input field for better UX
+          const customInput = document.getElementById("text-input-conector");
+          if (customInput) {
+            setTimeout(() => customInput.focus(), 100);
+            // Ensure input event listener is attached to custom input
+            attachCustomConnectorInputListener();
+          }
+        } else {
+          console.log('❌ OTROS not selected');
+          // Hide the custom connector input field
+          if (customConnectorContainer) {
+            customConnectorContainer.style.display = 'none';
+            console.log('❌ Custom connector container hidden');
+          }
+          // Clear the custom input when switching away from OTROS
+          const customInput = document.getElementById("text-input-conector");
+          if (customInput) {
+            console.log('🗑️ Clearing custom input, was:', customInput.value);
+            customInput.value = '';
+          }
+        }
+        // Update summary when connector changes
+        uiManager.updatesumary();
+      });
+    });
+  };
+  
+  // Attach input listener to custom connector text field
+  const attachCustomConnectorInputListener = () => {
+    const customInput = document.getElementById("text-input-conector");
+    console.log('🎯 attachCustomConnectorInputListener called');
+    console.log('  - Input element exists:', !!customInput);
+    if (customInput) {
+      console.log('  - Input value:', customInput.value);
+      console.log('  - Input visible:', customInput.offsetHeight > 0);
+      console.log('  - Listener already attached:', customInput.dataset.listenerAttached === "true");
+    }
+    
+    if (customInput && customInput.dataset.listenerAttached !== "true") {
+      // Helper function to ensure OTROS is checked
+      const ensureOtrosChecked = () => {
+        const otrosRadio = document.getElementById('input-connector-OTROS');
+        if (otrosRadio && !otrosRadio.checked) {
+          console.log('🔘 Auto-checking OTROS radio button');
+          otrosRadio.checked = true;
+          // Trigger change event to update styles and container visibility
+          const changeEvent = new Event('change', { bubbles: true });
+          otrosRadio.dispatchEvent(changeEvent);
+        }
+      };
+      
+      // Add click listener - trigger when user clicks in the field
+      customInput.addEventListener("click", () => {
+        console.log('🖱️ Custom input clicked');
+        ensureOtrosChecked();
+      });
+      
+      // Add focus listener - trigger when user focuses the field
+      customInput.addEventListener("focus", () => {
+        console.log('👁️ Custom input focused');
+        ensureOtrosChecked();
+      });
+      
+      // Add input listener - trigger as user types
+      customInput.addEventListener("input", (e) => {
+        console.log('⌨️ Custom input changed to:', e.target.value);
+        ensureOtrosChecked();
+        uiManager.updatesumary();
+      });
+      
+      customInput.dataset.listenerAttached = "true";
+      console.log('✔️ All listeners attached to custom connector field (click, focus, input)');
+    }
+  };
+  
+  handleConnectorChange();
+  // Ensure listener is attached even if field exists on load
+  attachCustomConnectorInputListener();
+
+  // Step 9.6: Handle battery location change to show/hide dimensions container
+  const handleBatteryLocationChange = () => {
+    const locationRadios = document.querySelectorAll('input[name="ubicacion-de-bateria"]');
+    const dimensionsContainer = document.getElementById("dimensions-container");
+
+    const applyLocationState = (value) => {
+      if (!dimensionsContainer) return;
+      const isInternal = value === 'Interna';
+      if (isInternal) {
+        dimensionsContainer.classList.remove("collapsed");
+      } else {
+        dimensionsContainer.classList.add("collapsed");
+        // Clear dimension inputs when hiding
+        const alto = document.getElementById("alto-bateria");
+        const ancho = document.getElementById("ancho-bateria");
+        const largo = document.getElementById("largo-bateria");
+        if (alto) alto.value = '';
+        if (ancho) ancho.value = '';
+        if (largo) largo.value = '';
+      }
+      // Show/hide dimension rows in confirmation step
+      uiManager.toggleConfirmationRow("altocm", isInternal);
+      uiManager.toggleConfirmationRow("anchocm", isInternal);
+      uiManager.toggleConfirmationRow("largocm", isInternal);
+      uiManager.updatesumary();
+      // Notify Swiper to recalculate slide height after DOM change
+      swiperSab()?.update();
+    };
+
+    locationRadios.forEach((radio) => {
+      radio.addEventListener("change", () => applyLocationState(radio.value));
+    });
+
+    // Apply initial state on load
+    const checkedRadio = document.querySelector('input[name="ubicacion-de-bateria"]:checked');
+    if (checkedRadio) applyLocationState(checkedRadio.value);
+  };
+
+  handleBatteryLocationChange();
+
+  // Step 9.7: Handle connector styling - update styles immediately on selection
+  const handleConnectorStyling = () => {
+    const connectorRadios = document.querySelectorAll('.connector-radio, .conector-de-carga-radio');
+    
+    const updateConnectorStyles = (changedRadio) => {
+      const radioName = changedRadio.name;
+      const groupRadios = document.querySelectorAll(`input[name="${radioName}"]`);
+      
+      groupRadios.forEach((radio) => {
+        const label = radio.closest('label');
+        if (!label) return;
+        
+        const figure = label.querySelector('figure');
+        const span = label.querySelector('span:not([class*="font-semibold"])');
+        
+        if (radio.checked) {
+          // Active state - apply battery color
+          if (figure) {
+            figure.style.borderColor = 'var(--battery-color)';
+            figure.style.backgroundColor = 'var(--battery-color)';
+          }
+          if (span) {
+            span.style.color = 'white';
+            span.style.fontWeight = 'bold';
+          }
+        } else {
+          // Inactive state - reset to default
+          if (figure) {
+            figure.style.borderColor = 'var(--battery-text-color)';
+            figure.style.backgroundColor = 'transparent';
+          }
+          if (span) {
+            span.style.backgroundColor = 'transparent';
+            span.style.color = 'white';
+            span.style.fontWeight = 'normal';
+          }
+        }
+      });
+    };
+    
+    connectorRadios.forEach((radio) => {
+      radio.addEventListener('change', () => updateConnectorStyles(radio));
+      // Also handle hover for non-checked items
+      const label = radio.closest('label');
+      if (label) {
+        const figure = label.querySelector('figure');
+        if (figure) {
+          figure.addEventListener('mouseover', () => {
+            if (!radio.checked) {
+              figure.style.borderColor = 'var(--battery-color)';
+            }
+          });
+          figure.addEventListener('mouseout', () => {
+            if (!radio.checked) {
+              figure.style.borderColor = 'var(--battery-text-color)';
+            }
+          });
+        }
+      }
+    });
+  };
+  
+  handleConnectorStyling();
 
   // Step 10: Add real-time form summary updates
   const addSummaryListeners = () => {
@@ -809,6 +849,60 @@ export const formController = () => {
   // Initialize summary updates
   addSummaryListeners();
 
+  // NEW: Step 10.5: Initialize pricing matrix from AJAX
+  const initializePricingMatrix = async () => {
+    try {
+      // Get AJAX configuration
+      const ajaxConfig = window.taller_sabway_ajax || window.ecolitio_ajax || {};
+      const ajaxUrl = ajaxConfig.ajax_url || `${window.location.origin}/wp-admin/admin-ajax.php`;
+      
+      const response = await fetch(ajaxUrl, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          action: 'get_battery_pricing_matrix',
+        }),
+      });
+      
+      const result = await response.json();
+      if (result.success) {
+        window.batteryPricingMatrix = result.data;
+        console.log('Pricing matrix loaded:', window.batteryPricingMatrix);
+      } else {
+        console.error('Error loading pricing matrix:', result.data);
+      }
+    } catch (error) {
+      console.error('Error loading pricing matrix:', error);
+    }
+  };
+  
+  // Call on form initialization
+  initializePricingMatrix();
+
+  // NEW: Step 10.6: Handle voltage and amperage changes for dynamic pricing
+  const handleVoltageAmperageChangeForPricing = () => {
+    const voltageRadios = document.querySelectorAll('input[name="voltage"]');
+    const amperageRadios = document.querySelectorAll('input[name="amperage"]');
+    
+    const updatePrice = () => {
+      const voltage = document.querySelector('input[name="voltage"]:checked')?.value;
+      const amperage = document.querySelector('input[name="amperage"]:checked')?.value;
+      
+      if (voltage && amperage) {
+        uiManager.displayDynamicPrice(voltage, amperage);
+        uiManager.updateVariationId(voltage, amperage);
+      }
+    };
+    
+    voltageRadios.forEach(radio => radio.addEventListener('change', updatePrice));
+    amperageRadios.forEach(radio => radio.addEventListener('change', updatePrice));
+  };
+  
+  handleVoltageAmperageChangeForPricing();
+
   const resetButton = document.getElementById("reset-form-button");
   if (resetButton) {
     resetButton.addEventListener("click", () => {
@@ -835,6 +929,14 @@ export const formController = () => {
       });
     });
     observer.observe(step4, { attributes: true });
+  }
+
+  // Scroll to top of form on every slide change
+  const sabSwiper = swiperSab();
+  if (sabSwiper) {
+    sabSwiper.on("slideChangeTransitionStart", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   }
 
   console.log("Sabway form controller initialized");
