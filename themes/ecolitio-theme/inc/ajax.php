@@ -296,8 +296,10 @@ function ecolitio_sabway_submit_form() {
         $form_data['scooter_model'] = sanitize_text_field($_POST['scooter_model'] ?? '');
         $form_data['battery_location'] = sanitize_text_field($_POST['battery_location'] ?? '');
         $form_data['connector_type'] = sanitize_text_field($_POST['connector_type'] ?? '');
+        $form_data['charging_connector_type'] = sanitize_text_field($_POST['charging_connector_type'] ?? '');
         $form_data['product_id'] = intval($_POST['product_id'] ?? 0);
-        
+        $form_data['cantidad_motores'] = intval($_POST['cantidad_motores'] ?? 1);
+
         // Validate required fields
         $validation_errors = validate_sabway_form_data($form_data);
         if (!empty($validation_errors)) {
@@ -370,6 +372,8 @@ function ecolitio_sabway_submit_form() {
                 'scooter_model' => $form_data['scooter_model'],
                 'battery_location' => $form_data['battery_location'],
                 'connector_type' => $form_data['connector_type'],
+                'charging_connector_type' => $form_data['charging_connector_type'],
+                'cantidad_motores' => $form_data['cantidad_motores'],
             ),
             '_sabway_order_type' => 'battery_customization',
             '_sabway_order_source' => 'taller_sabway_form',
@@ -451,7 +455,8 @@ function ecolitio_sabway_submit_form() {
             "ESPECIFICACIONES DEL PATINETE:\n" .
             "- Modelo: %s\n" .
             "- Ubicación de batería: %s\n" .
-            "- Tipo de conector: %s\n\n" .
+            "- Tipo de conector: %s\n" .
+            "- Conector de carga: %s\n\n" .
             "Origen de la orden: Sabway Space (sabway-space)",
             $form_data['voltage'],
             $form_data['amperage'],
@@ -461,7 +466,8 @@ function ecolitio_sabway_submit_form() {
             $form_data['length_cm'],
             $form_data['scooter_model'],
             $form_data['battery_location'],
-            $form_data['connector_type']
+            $form_data['connector_type'],
+            $form_data['charging_connector_type']
         );
         
         // Add order note (internal note for staff)
@@ -513,34 +519,40 @@ function ecolitio_sabway_submit_form() {
 add_action('wp_ajax_custom_batery_add_to_cart', 'ecolitio_custom_batery_add_to_cart');
 add_action('wp_ajax_nopriv_custom_batery_add_to_cart', 'ecolitio_custom_batery_add_to_cart');
 function ecolitio_custom_batery_add_to_cart() {
-    // 1. Verify Nonce
-    $nonce = $_POST['nonce'] ?? '';
-    if (!wp_verify_nonce($nonce, 'ecolitio_sabway_form_nonce')) {
-        wp_send_json_error(array(
-            'message' => __('Verificación de seguridad fallida (Nonce)', 'ecolitio-theme'),
-            'code' => 'nonce_failed'
-        ));
-        return;
-    }
+     // 1. Verify Nonce
+     $nonce = $_POST['nonce'] ?? '';
+     if (!wp_verify_nonce($nonce, 'ecolitio_sabway_form_nonce')) {
+         wp_send_json_error(array(
+             'message' => __('Verificación de seguridad fallida (Nonce)', 'ecolitio-theme'),
+             'code' => 'nonce_failed'
+         ));
+         return;
+     }
 
-    // 2. Sanitize and Validate Form Data
-    $form_data = array();
-    try {
-        // Electrical specifications
-        $form_data['voltage'] = sanitize_text_field($_POST['voltage'] ?? '');
-        $form_data['amperage'] = sanitize_text_field($_POST['amperage'] ?? '');
-        $form_data['distance_range_km'] = intval($_POST['distance_range_km'] ?? 0);
-        
-        // Physical dimensions
-        $form_data['height_cm'] = floatval($_POST['height_cm'] ?? 0);
-        $form_data['width_cm'] = floatval($_POST['width_cm'] ?? 0);
-        $form_data['length_cm'] = floatval($_POST['length_cm'] ?? 0);
-        
-        // Other specifications
-        $form_data['scooter_model'] = sanitize_text_field($_POST['scooter_model'] ?? '');
-        $form_data['battery_location'] = sanitize_text_field($_POST['battery_location'] ?? '');
-        $form_data['connector_type'] = sanitize_text_field($_POST['connector_type'] ?? '');
-        $form_data['product_id'] = intval($_POST['product_id'] ?? 0);
+     // 2. Sanitize and Validate Form Data
+     $form_data = array();
+     try {
+         // Electrical specifications
+         $form_data['voltage'] = sanitize_text_field($_POST['voltage'] ?? '');
+         $form_data['amperage'] = sanitize_text_field($_POST['amperage'] ?? '');
+         $form_data['distance_range_km'] = intval($_POST['distance_range_km'] ?? 0);
+         
+         // Physical dimensions
+         $form_data['height_cm'] = floatval($_POST['height_cm'] ?? 0);
+         $form_data['width_cm'] = floatval($_POST['width_cm'] ?? 0);
+         $form_data['length_cm'] = floatval($_POST['length_cm'] ?? 0);
+         $form_data['cantidad_motores'] = intval($_POST['cantidad_motores'] ?? 1);
+         
+         // Other specifications
+         $form_data['scooter_model'] = sanitize_text_field($_POST['scooter_model'] ?? '');
+         $form_data['battery_location'] = sanitize_text_field($_POST['battery_location'] ?? '');
+         $form_data['connector_type'] = sanitize_text_field($_POST['connector_type'] ?? '');
+         $form_data['charging_connector_type'] = sanitize_text_field($_POST['charging_connector_type'] ?? '');
+         $form_data['product_id'] = intval($_POST['product_id'] ?? 0);
+         $form_data['battery_type'] = sanitize_text_field($_POST['battery_type'] ?? 'sabway');
+         
+         // NEW: Get variation ID from form
+         $form_data['variation_id'] = intval($_POST['variation_id'] ?? 0);
         
         // Validate required fields
         $validation_errors = validate_sabway_form_data($form_data);
@@ -564,7 +576,70 @@ function ecolitio_custom_batery_add_to_cart() {
     // 3. Add to Cart
     try {
         $product_id = $form_data['product_id'];
+        $variation_id = $form_data['variation_id'];
         $quantity = 1;
+        
+        // NEW: If no variation ID provided, look it up by voltage and amperage
+        if (!$variation_id) {
+            $variation_id = ecolitio_get_variation_id_for_specs(
+                $product_id,
+                $form_data['voltage'],
+                $form_data['amperage']
+            );
+        }
+
+        // DIAGNOSTIC: Log SKU lookup details to help debug variation_not_found
+        $built_sku = function_exists('ecolitio_build_variation_sku_for_product')
+            ? ecolitio_build_variation_sku_for_product($product_id, $form_data['voltage'], $form_data['amperage'])
+            : 'helper_not_loaded';
+        error_log(sprintf(
+            'Ecolitio add_to_cart DEBUG: product_id=%d, voltage="%s", amperage="%s", built_sku="%s", resolved_variation_id=%s',
+            $product_id,
+            $form_data['voltage'],
+            $form_data['amperage'],
+            $built_sku,
+            $variation_id ? $variation_id : 'NOT_FOUND'
+        ));
+
+        // Fallback: try attribute-based lookup if SKU lookup failed
+        if (!$variation_id) {
+            $parent_product = wc_get_product($product_id);
+            if ($parent_product && $parent_product->is_type('variable')) {
+                foreach ($parent_product->get_children() as $child_id) {
+                    $child = wc_get_product($child_id);
+                    if (!$child) continue;
+                    $child_voltage  = $child->get_attribute('pa_voltios') ?: $child->get_attribute('voltios');
+                    $child_amperage = $child->get_attribute('pa_amperios') ?: $child->get_attribute('amperios');
+                    error_log(sprintf(
+                        'Ecolitio add_to_cart DEBUG: child variation_id=%d, child_voltage="%s", child_amperage="%s", sku="%s"',
+                        $child_id, $child_voltage, $child_amperage, $child->get_sku()
+                    ));
+                    if (
+                        strtolower(trim($child_voltage))  === strtolower(trim($form_data['voltage'])) &&
+                        strtolower(trim($child_amperage)) === strtolower(trim($form_data['amperage']))
+                    ) {
+                        $variation_id = $child_id;
+                        error_log('Ecolitio add_to_cart DEBUG: Found variation via attribute fallback: ' . $variation_id);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Validate variation exists
+        if (!$variation_id) {
+            wp_send_json_error(array(
+                'message' => __('Variación de producto no encontrada', 'ecolitio-theme'),
+                'code' => 'variation_not_found',
+                'debug' => array(
+                    'product_id'  => $product_id,
+                    'voltage'     => $form_data['voltage'],
+                    'amperage'    => $form_data['amperage'],
+                    'looked_up_sku' => $built_sku,
+                ),
+            ));
+            return;
+        }
         
         // Prepare custom data to be stored in cart item
         $cart_item_data = array(
@@ -582,12 +657,14 @@ function ecolitio_custom_batery_add_to_cart() {
                 'scooter_model' => $form_data['scooter_model'],
                 'battery_location' => $form_data['battery_location'],
                 'connector_type' => $form_data['connector_type'],
+                'charging_connector_type' => $form_data['charging_connector_type'],
+                'cantidad_motores' => $form_data['cantidad_motores'],
             ),
             '_sabway_custom_order' => true
         );
 
-        // Add to cart
-        $cart_item_key = WC()->cart->add_to_cart($product_id, $quantity, 0, array(), $cart_item_data);
+        // NEW: Add variation to cart instead of simple product
+        $cart_item_key = WC()->cart->add_to_cart($product_id, $quantity, $variation_id, array(), $cart_item_data);
 
         if ($cart_item_key) {
             wp_send_json_success(array(
@@ -605,6 +682,110 @@ function ecolitio_custom_batery_add_to_cart() {
         wp_send_json_error(array(
             'message' => __('Error añadiendo al carrito', 'ecolitio-theme'),
             'code' => 'cart_exception'
+        ));
+    }
+}
+
+/**
+ * NEW: AJAX handler for getting battery pricing matrix from variable products
+ * Queries all variable products and builds a pricing matrix based on voltage/amperage
+ */
+add_action('wp_ajax_get_battery_pricing_matrix', 'ecolitio_get_battery_pricing_matrix_ajax');
+add_action('wp_ajax_nopriv_get_battery_pricing_matrix', 'ecolitio_get_battery_pricing_matrix_ajax');
+function ecolitio_get_battery_pricing_matrix_ajax() {
+    // Optional: Verify nonce if you want to restrict access
+    // $nonce = $_POST['nonce'] ?? '';
+    // if (!wp_verify_nonce($nonce, 'ecolitio_sabway_form_nonce')) {
+    //     wp_send_json_error(array('message' => 'Nonce verification failed'));
+    //     return;
+    // }
+
+    try {
+        // Query all variable products with 'sabway' tag
+        $args = array(
+            'type' => 'variable',
+            'status' => 'publish',
+            'limit' => -1,
+            'tax_query' => array(
+                array(
+                    'taxonomy' => 'product_tag',
+                    'field' => 'slug',
+                    'terms' => array('sabway', 'taller-del-patinete', 'bateria-a-medida', 'custom-battery-system'),
+                    'operator' => 'IN'
+                )
+            )
+        );
+
+        $variable_products = wc_get_products($args);
+
+        if (empty($variable_products)) {
+            wp_send_json_error(array(
+                'message' => __('No variable products found', 'ecolitio-theme'),
+                'code' => 'no_products'
+            ));
+            return;
+        }
+
+        // Build pricing matrix from variations
+        $pricing_matrix = array();
+
+        foreach ($variable_products as $product) {
+            // Get product variations
+            $variations = $product->get_children();
+
+            if (empty($variations)) {
+                continue;
+            }
+
+            foreach ($variations as $variation_id) {
+                $variation = wc_get_product($variation_id);
+
+                if (!$variation || !$variation->is_purchasable()) {
+                    continue;
+                }
+
+                // Get voltage and amperage attributes
+                $voltage = $variation->get_attribute('pa_voltios') ?: $variation->get_attribute('voltios');
+                $amperage = $variation->get_attribute('pa_amperios') ?: $variation->get_attribute('amperios');
+
+                if (!$voltage || !$amperage) {
+                    continue;
+                }
+
+                // Get variation price
+                $price = floatval($variation->get_price());
+
+                // Build nested matrix: voltage -> amperage -> price
+                if (!isset($pricing_matrix[$voltage])) {
+                    $pricing_matrix[$voltage] = array();
+                }
+
+                $pricing_matrix[$voltage][$amperage] = $price;
+            }
+        }
+
+        if (empty($pricing_matrix)) {
+            wp_send_json_error(array(
+                'message' => __('No pricing data found in variations', 'ecolitio-theme'),
+                'code' => 'no_pricing_data'
+            ));
+            return;
+        }
+
+        // Sort matrix for consistency
+        ksort($pricing_matrix);
+        foreach ($pricing_matrix as &$voltage_data) {
+            ksort($voltage_data);
+        }
+
+        wp_send_json_success($pricing_matrix);
+
+    } catch (Exception $e) {
+        error_log('Ecolitio: Error building pricing matrix - ' . $e->getMessage());
+        wp_send_json_error(array(
+            'message' => __('Error building pricing matrix', 'ecolitio-theme'),
+            'code' => 'matrix_error',
+            'error' => $e->getMessage()
         ));
     }
 }
@@ -708,53 +889,68 @@ function validate_user_session() {
  * Validate Sabway form data
  */
 function validate_sabway_form_data($data) {
-    $errors = array();
-    
-    // Required field validations
-    $required_fields = array(
-        'voltage' => __('Voltaje', 'ecolitio-theme'),
-        'amperage' => __('Amperaje', 'ecolitio-theme'),
-        'distance_range_km' => __('Rango de distancia', 'ecolitio-theme'),
-        'height_cm' => __('Altura', 'ecolitio-theme'),
-        'width_cm' => __('Ancho', 'ecolitio-theme'),
-        'length_cm' => __('Largo', 'ecolitio-theme'),
-        'scooter_model' => __('Modelo de patinete', 'ecolitio-theme'),
-        'battery_location' => __('Ubicación de batería', 'ecolitio-theme'),
-        'connector_type' => __('Tipo de conector', 'ecolitio-theme'),
-        'product_id' => __('ID de producto', 'ecolitio-theme'),
-    );
-    
-    foreach ($required_fields as $field => $label) {
-        if (empty($data[$field])) {
-            $errors[] = sprintf(__('%s es requerido', 'ecolitio-theme'), $label);
-        }
-    }
-    
-    // Numeric validations
-    if ($data['distance_range_km'] < 10 || $data['distance_range_km'] > 100) {
-        $errors[] = __('Rango de distancia debe estar entre 10 y 100 km', 'ecolitio-theme');
-    }
-    
-    if ($data['height_cm'] <= 0 || $data['width_cm'] <= 0 || $data['length_cm'] <= 0) {
-        $errors[] = __('Las dimensiones deben ser valores positivos', 'ecolitio-theme');
-    }
-    
-    // Product validation
-    $product = wc_get_product($data['product_id']);
-    if (!$product || !$product->exists()) {
-        $errors[] = __('Producto inválido', 'ecolitio-theme');
-    }
-    
-    // Validate product has sabway tag for Taller Sabway users
-    if (current_user_can('taller_sabway')) {
-        $product_tags = wp_get_post_terms($data['product_id'], 'product_tag', array('fields' => 'slugs'));
-        if (!in_array('sabway', $product_tags)) {
-            $errors[] = __('Este producto no está disponible para Taller Sabway', 'ecolitio-theme');
-        }
-    }
-    
-    return $errors;
-}
+     $errors = array();
+     
+      // Required field validations (common to all battery types)
+      $required_fields = array(
+          'voltage' => __('Voltaje', 'ecolitio-theme'),
+          'amperage' => __('Amperaje', 'ecolitio-theme'),
+          'distance_range_km' => __('Rango de distancia', 'ecolitio-theme'),
+          'battery_location' => __('Ubicación de batería', 'ecolitio-theme'),
+          'connector_type' => __('Tipo de conector', 'ecolitio-theme'),
+          'product_id' => __('ID de producto', 'ecolitio-theme'),
+      );
+     
+     foreach ($required_fields as $field => $label) {
+         if (empty($data[$field])) {
+             $errors[] = sprintf(__('%s es requerido', 'ecolitio-theme'), $label);
+         }
+     }
+     
+     // Numeric validations
+     if ($data['distance_range_km'] < 10 || $data['distance_range_km'] > 100) {
+         $errors[] = __('Rango de distancia debe estar entre 10 y 100 km', 'ecolitio-theme');
+     }
+     
+     // Validate physical dimensions only for internal batteries
+     $is_external_battery = isset($data['battery_location']) && $data['battery_location'] === 'Externa';
+     if (!$is_external_battery) {
+         if (empty($data['height_cm']) || empty($data['width_cm']) || empty($data['length_cm'])) {
+             $errors[] = __('Se requieren las dimensiones (alto, ancho, largo)', 'ecolitio-theme');
+         } elseif ($data['height_cm'] <= 0 || $data['width_cm'] <= 0 || $data['length_cm'] <= 0) {
+             $errors[] = __('Las dimensiones deben ser valores positivos', 'ecolitio-theme');
+         }
+     }
+
+     // Validate cantidad de motores
+     if (!isset($data['cantidad_motores']) || !in_array(intval($data['cantidad_motores']), array(1, 2))) {
+         $errors[] = __('La cantidad de motores debe ser 1 o 2', 'ecolitio-theme');
+     }
+     
+     // Product validation
+     $product = wc_get_product($data['product_id']);
+     if (!$product || !$product->exists()) {
+         $errors[] = __('Producto inválido', 'ecolitio-theme');
+     }
+     
+     // Validate product has correct tag based on battery type
+     $battery_type = isset($data['battery_type']) ? $data['battery_type'] : 'sabway';
+     $battery_types_config = ecolitio_get_battery_types_config();
+     
+     if (isset($battery_types_config[$battery_type])) {
+         $required_tag = $battery_types_config[$battery_type]['tag'];
+         $product_tags = wp_get_post_terms($data['product_id'], 'product_tag', array('fields' => 'slugs'));
+         
+         if (!in_array($required_tag, $product_tags)) {
+             $errors[] = sprintf(
+                 __('Este producto no está disponible para %s', 'ecolitio-theme'),
+                 $battery_types_config[$battery_type]['title']
+             );
+         }
+     }
+     
+     return $errors;
+ }
 
 /**
  * Send order confirmation emails for Sabway form submissions
