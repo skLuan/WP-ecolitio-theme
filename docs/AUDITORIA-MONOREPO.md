@@ -209,10 +209,47 @@ El orden crítico es **0.5 → 1 → 1.5**. Con eso las rutas de `sites/ecolifes
 2. Que anote qué subió a producción y cuándo, para cruzarlo con el snapshot.
 3. Cuando exista la rama de 1.5, que haga `clone`, cree `feature/ecolifescooters-dev2-…`, pegue su tema y sus plugins en las rutas del snapshot y abra el PR a `develop`. A partir de ahí trabaja con el flujo `feature/*` → `develop` → `main`.
 
-### Decisiones que necesito de ti
-1. ¿Qué rama refleja producción de Ecolitio (`main` o `developTemp`)? ¿Sincronizo `develop` desde `developTemp` y traigo los 2 commits únicos de `main`?
-2. ¿Borro `themes/storefront` del repo e instalo la 4.6.1 con wp-cli?
-3. Versión de PHP en producción (para la matriz de CI) y versión de WooCommerce en producción.
-4. ¿Quién genera los snapshots del servidor (0.6): tú con un script que te paso, o me das acceso de solo lectura?
-5. ¿Ecolife usa tema hijo de Bridge o se modificó Bridge directamente? ¿Tienes el zip oficial de Bridge de la misma versión?
-6. `sabway-form`: ¿la archivo con un tag y la borro?
+## 9. Decisiones tomadas (2026-12-04)
+
+| # | Tema | Decisión |
+|---|---|---|
+| 1 | Rama de producción | **`main`**. El paso 0.5 ya está hecho (PR #8): `develop` contiene `developTemp` y `main`. El dueño del repo abre una rama para traer los cambios de producción que no están en el repo. |
+| 2 | Storefront | Sale del repo. En Docker y en el despliegue: `wp theme is-installed storefront \|\| wp theme install storefront --version=4.6.1`. Se hace en la Fase 1 (Docker) y en la Fase 4 (despliegue). |
+| 3 | PHP en producción | **8.4.** Será la versión de la matriz de CI (Fase 4). Docker local usa hoy `wordpress:6.8.3` y `wordpress:cli-php8.2`. En la Fase 1 se propone alinearlo a PHP 8.4 (cambia la versión local: hace falta confirmación). |
+| 4 | Snapshot de servidores | Con `scripts/snapshot-servidor.sh` (§10). Si no hay SSH, se hace a mano descargando los mismos directorios. |
+| 5 | Ecolife Scooters | Usa **Bridge** (ThemeForest). El paquete oficial que se recibió trae **Bridge 30.8.8.7**, un `bridge-child` 1.0.0 vacío y 10 plugins de pago (`bridge-core`, `js_composer`, `layersliderwp` 8.2.0 y los `qode-*`). **No se versiona en el repo**, porque es una licencia de pago y pesa unos 33 MB: el zip se guarda fuera del repo, en un almacenamiento privado. Uso: comparar con el Bridge del servidor (paso 1.5). Si coincide, se trata igual que Storefront (dependencia instalada, no código propio). Si está modificado, los cambios se documentan y se pasan al tema hijo. Sustituir Bridge por un tema propio ("dejarlo ir") es un proyecto aparte, posterior a la Fase 5. |
+| 6 | `sabway-form` | Archivada como tag `archive/sabway-form` (en origin) y rama local borrada. |
+| — | Staging | **`staging.ecolitio.com`** y **`staging.ecolifescooters.com`**. Serán los `SITE_URL` de los environments `ecolitio-staging` y `ecolifescooters-staging` (Fase 4). |
+
+### Hallazgo nuevo: rama `feat/public-storefront-upgrade`
+Hay 41 commits de ImDikky (26-nov a 4-dic-2026), hechos sobre `developTemp` y **solo en `themes/ecolitio-theme`**: unas 40.000 líneas en 65 archivos. Añade portales B2B (Sabway, Taller del Patinete, EcoLife), la tienda pública y 14 archivos nuevos en `inc/`. Lo relevante para el plan:
+- **Lógica de negocio nueva en el tema:** API REST `ecolitio_tdp_*` con API keys y webhooks en `wp_options`, metabox y acciones de admin, login AJAX `nopriv` (`ecolitio_client_login`, `ecolitio_client_lost_password`), desactivación de 3 emails de WooCommerce y el **estado de pedido nuevo `wc-shipped`**. Todo esto entra en la tabla de la Fase 2 (destino: core), y `wc-shipped` pasa al contrato (§7.2).
+- **Usa el bug de rutas de `Taller_Role`:** crea `css/taller-taller-*.css` y `js/taller-taller-sabway.js`, que ahora sí se encolan. En la Fase 2 **no** hay que corregir esas rutas.
+- Se fusiona con `develop` **sin conflictos** (comprobado con `git merge-tree`). No contiene secretos.
+- **Orden recomendado:** fusionar esta rama en `develop` (PR + revisión) **antes de la Fase 1**. Si la Fase 1 mueve `themes/ecolitio-theme` antes, quien trabaje en esa rama tendrá que rehacerla sobre las rutas nuevas.
+
+## 10. Snapshot de servidores (paso 0.6)
+
+`scripts/snapshot-servidor.sh` descarga por SSH, con `tar` (no hace falta `rsync` en Windows), los temas, los plugins propios indicados y los `mu-plugins`, y genera un manifiesto con las versiones de PHP, WP, plugins y temas. **No escribe en el servidor:** `tar` envía a stdout, y `wp` corre con `--skip-plugins --skip-themes` y solo comandos de lectura. Nunca descarga `uploads`, el core, `wp-config.php`, `.env`, `*.sql` ni `*.zip`.
+
+```bash
+cp scripts/snapshot.env.example scripts/snapshot.ecolifescooters.env   # rellenar (está en .gitignore)
+bash scripts/snapshot-servidor.sh ecolifescooters
+# → _snapshots/ecolifescooters-AAAAMMDD-HHMM/{manifest,wp-content}
+```
+
+Comparar un snapshot con el repo (ejemplo para Ecolitio):
+
+```bash
+git diff --no-index --stat -- themes/ecolitio-theme _snapshots/ecolitio-<fecha>/wp-content/themes/ecolitio-theme
+```
+
+Para Bridge, compara con el paquete oficial descomprimido (fuera del repo), excluyendo los `.zip` de `bridge/plugins/`, que el script no descarga.
+
+### Orden actualizado
+1. **Ya hecho:** 0 (auditoría), 0.5 (sincronizar `develop`) y archivar `sabway-form`.
+2. Fusionar `feat/public-storefront-upgrade` en `develop`.
+3. 0.6: snapshot de Ecolitio y Ecolife con el script. Para Ecolitio, comparar con `develop` y traer al repo lo que solo esté en el servidor, en la rama del dueño del repo.
+4. Fase 1 (carpetas, Storefront fuera, Docker con BD local y PHP 8.4 si se confirma, esqueleto de `sites/ecolifescooters/`).
+5. 1.5 y 1.6: línea base de Ecolife desde el snapshot y, encima, el trabajo del dev 2.
+6. Fases 2 → 6, como en §8.
