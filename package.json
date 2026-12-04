@@ -1,15 +1,30 @@
 {
-  "name": "ecolitio-wp-docker",
+  "name": "ecolife-monorepo",
+  "private": true,
+  "description": "Monorepo de las tiendas WooCommerce Ecolitio (B2B) y Ecolife Scooters (B2C)",
+  "workspaces": [
+    "sites/ecolitio/themes/ecolitio-theme"
+  ],
   "scripts": {
-    "start": "docker-compose up -d",
-    "wp-start": " cd themes/ecolitio-theme && npm run start",
-    "stop": "docker-compose down",
-    "restart": "docker-compose restart",
-    "logs": "docker-compose logs -f",
-    "wp": "docker-compose run --rm wp-cli wp",
-    "shell": "docker-compose exec wordpress bash",
-    "build": "docker-compose up -d --build",
-    "clean": "docker-compose down -v && docker system prune -f",
-    "dev": "cd themes/ecolitio-theme && npm run dev"
+    "ecolitio:start": "docker compose --env-file ecolitio.env -f sites/ecolitio/docker-compose.yml up -d",
+    "ecolitio:stop": "docker compose --env-file ecolitio.env -f sites/ecolitio/docker-compose.yml down",
+    "ecolitio:logs": "docker compose --env-file ecolitio.env -f sites/ecolitio/docker-compose.yml logs -f wordpress",
+    "ecolitio:shell": "docker compose --env-file ecolitio.env -f sites/ecolitio/docker-compose.yml exec wordpress bash",
+    "ecolitio:wp": "docker compose --env-file ecolitio.env -f sites/ecolitio/docker-compose.yml run --rm wpcli wp",
+    "ecolitio:db:pull": "node scripts/bash.mjs local-db.sh ecolitio",
+    "ecolitio:db:reset": "node scripts/bash.mjs local-db.sh ecolitio --skip-dump",
+    "ecolitio:dev": "npm run dev -w ecolitio-theme",
+    "ecolitio:build": "npm run build -w ecolitio-theme",
+    "ecolitio:watch": "npm run start -w ecolitio-theme",
+    "ecolifescooters:start": "docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml up -d",
+    "ecolifescooters:stop": "docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml down",
+    "ecolifescooters:logs": "docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml logs -f wordpress",
+    "ecolifescooters:shell": "docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml exec wordpress bash",
+    "ecolifescooters:wp": "docker compose --env-file ecolifescooters.env -f sites/ecolifescooters/docker-compose.yml run --rm wpcli wp",
+    "ecolifescooters:db:pull": "node scripts/bash.mjs local-db.sh ecolifescooters",
+    "ecolifescooters:db:reset": "node scripts/bash.mjs local-db.sh ecolifescooters --skip-dump",
+    "snapshot:ecolitio": "node scripts/bash.mjs snapshot-servidor.sh ecolitio",
+    "snapshot:ecolifescooters": "node scripts/bash.mjs snapshot-servidor.sh ecolifescooters",
+    "build": "npm run build --workspaces --if-present"
   }
 }
