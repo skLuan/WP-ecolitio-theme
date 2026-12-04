@@ -82,6 +82,7 @@ function ecolitio_portal_patinete_enqueue_assets()
 
     if (file_exists($css_abs)) {
         wp_dequeue_style($handle_base . '-style');
+        wp_deregister_style($handle_base . '-style');
         wp_enqueue_style(
             $handle_base . '-style',
             get_stylesheet_directory_uri() . $css_rel,
@@ -91,14 +92,14 @@ function ecolitio_portal_patinete_enqueue_assets()
     }
 
     if (file_exists($js_abs)) {
-        if (!wp_script_is($handle_base . '-script', 'enqueued')) {
-            wp_enqueue_script(
-                $handle_base . '-script',
-                get_stylesheet_directory_uri() . $js_rel,
-                array('jquery'),
-                (string) filemtime($js_abs),
-                true
-            );
-        }
+        wp_dequeue_script($handle_base . '-script');
+        wp_deregister_script($handle_base . '-script');
+        wp_enqueue_script(
+            $handle_base . '-script',
+            get_stylesheet_directory_uri() . $js_rel,
+            array('jquery'),
+            (string) filemtime($js_abs),
+            true
+        );
     }
 }

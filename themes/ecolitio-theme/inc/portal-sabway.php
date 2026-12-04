@@ -5,14 +5,14 @@
  * Completely isolated from Public Storefront and from the other B2B partners:
  *   - Role: `taller_sabway`
  *   - Login Page: `/sabway-login/` (ID 2453)
- *   - Shop Page: ID 3069
+ *   - Shop Page: `/tienda-sabway/` (ID 3069)
  *   - Mi Cuenta Welcome Template: ID 4694 (Root `.eco-account-root-sabway`)
  *   - Custom Battery Product: ID 4562 (Single Template ID 3458 + `templates/taller-sabway-battery-form.php`)
  *   - Stylesheet: `css/taller-taller-sabway.css`
  *   - Script: `js/taller-taller-sabway.js`
  *
  * @package Ecolitio
- * @since   1.6.0
+ * @since   1.6.2
  */
 
 if (!defined('ABSPATH')) {
@@ -43,7 +43,25 @@ function ecolitio_is_portal_sabway_context()
 }
 
 /**
- * Add isolated body classes (`eco-b2b-portal`, `eco-portal-sabway`) for Taller Sabway.
+ * Check if Sabway user is currently in the shopping cart context (page or WC cart AJAX).
+ *
+ * @return bool
+ */
+function ecolitio_is_sabway_cart_context()
+{
+    if (!function_exists('user_has_taller_role') || !user_has_taller_role('taller_sabway')) {
+        return false;
+    }
+    if (function_exists('is_checkout') && is_checkout()) {
+        return false;
+    }
+    return (function_exists('is_cart') && is_cart())
+        || defined('WOOCOMMERCE_CART')
+        || (function_exists('is_page') && is_page(2115));
+}
+
+/**
+ * Add isolated body classes (`eco-b2b-portal`, `eco-portal-sabway`, page flags) for Taller Sabway.
  */
 add_filter('body_class', 'ecolitio_portal_sabway_body_classes', 30);
 function ecolitio_portal_sabway_body_classes($classes)
@@ -60,12 +78,41 @@ function ecolitio_portal_sabway_body_classes($classes)
         $classes[] = 'eco-portal-sabway--login';
     }
 
+    if (function_exists('is_page') && (is_page(3069) || is_page('tienda-sabway'))) {
+        $classes[] = 'eco-portal-sabway--shop';
+    }
+
+    if ((function_exists('is_account_page') && is_account_page()) || (function_exists('is_page') && is_page(2117))) {
+        $classes[] = 'eco-portal-sabway--account';
+    }
+
+    if (ecolitio_is_sabway_cart_context()) {
+        $classes[] = 'eco-portal-sabway--cart';
+        if (function_exists('WC') && WC()->cart && WC()->cart->is_empty()) {
+            $classes[] = 'eco-sabway-cart-empty';
+        }
+    }
+
     return array_values(array_unique($classes));
 }
 
 /**
- * Enqueue Taller Sabway's dedicated CSS & JS with cache-busting filemtime
- * (covers both authenticated portal pages AND its login gateway page).
+ * Clean SEO document title on /sabway-login/.
+ */
+add_filter('pre_get_document_title', 'ecolitio_portal_sabway_seo_title', 100);
+add_filter('aioseo_title', 'ecolitio_portal_sabway_seo_title', 100);
+function ecolitio_portal_sabway_seo_title($title)
+{
+    if (function_exists('is_page') && (is_page(2453) || is_page('sabway-login'))) {
+        return 'Portal Franquicias Sabway | EcoLitio';
+    }
+    return $title;
+}
+
+/**
+ * Enqueue Taller Sabway's dedicated CSS & JS with TRUE cache-busting filemtime.
+ * Properly deregisters the legacy `1.0.0` handles registered by `Taller_Role` so
+ * browsers and CDNs never serve stale CSS/JS when logged in as `taller_sabway`.
  */
 add_action('wp_enqueue_scripts', 'ecolitio_portal_sabway_enqueue_assets', 1020);
 function ecolitio_portal_sabway_enqueue_assets()
@@ -74,7 +121,7 @@ function ecolitio_portal_sabway_enqueue_assets()
         return;
     }
 
-    $handle_base = 'taller-' . str_replace('_', '-', 'taller_sabway');
+    $handle_base = 'taller-taller-sabway';
     $css_rel     = '/css/taller-taller-sabway.css';
     $js_rel      = '/js/taller-taller-sabway.js';
     $css_abs     = get_stylesheet_directory() . $css_rel;
@@ -82,23 +129,243 @@ function ecolitio_portal_sabway_enqueue_assets()
 
     if (file_exists($css_abs)) {
         wp_dequeue_style($handle_base . '-style');
+        wp_deregister_style($handle_base . '-style');
+
+        $css_deps = array();
+        if (wp_style_is('elementor-frontend', 'registered')) {
+            $css_deps[] = 'elementor-frontend';
+        }
         wp_enqueue_style(
             $handle_base . '-style',
             get_stylesheet_directory_uri() . $css_rel,
-            array(),
+            $css_deps,
             (string) filemtime($css_abs)
         );
     }
 
     if (file_exists($js_abs)) {
-        if (!wp_script_is($handle_base . '-script', 'enqueued')) {
-            wp_enqueue_script(
-                $handle_base . '-script',
-                get_stylesheet_directory_uri() . $js_rel,
-                array('jquery'),
-                (string) filemtime($js_abs),
-                true
-            );
-        }
+        wp_dequeue_script($handle_base . '-script');
+        wp_deregister_script($handle_base . '-script');
+
+        wp_enqueue_script(
+            $handle_base . '-script',
+            get_stylesheet_directory_uri() . $js_rel,
+            array('jquery'),
+            (string) filemtime($js_abs),
+            true
+        );
+
+        $current_user = wp_get_current_user();
+        $display_name = ($current_user && $current_user->ID)
+            ? trim($current_user->first_name ? ($current_user->first_name . ($current_user->last_name ? ' ' . $current_user->last_name : '')) : $current_user->display_name)
+            : 'Sabway';
+
+        wp_localize_script(
+            $handle_base . '-script',
+            'ecoSabwayPortal',
+            array(
+                'whiteLogoUrl'    => home_url('/wp-content/uploads/2026/01/Logo-Sabway-Blanco.svg'),
+                'ecoWhiteLogoUrl' => home_url('/wp-content/uploads/2026/11/ecolitio-logo-header-oscuro.png'),
+                'talleresUrl'     => home_url('/talleres-afiliados/'),
+                'shopUrl'         => home_url('/tienda-sabway/'),
+                'customBatUrl'    => home_url('/producto/bateria-sabway/'),
+                'repairUrl'       => home_url('/producto/reparaciones/'),
+                'ordersUrl'       => home_url('/mi-cuenta/orders/'),
+                'lostPassUrl'     => function_exists('wp_lostpassword_url') ? wp_lostpassword_url() : home_url('/mi-cuenta/lost-password/'),
+                'userName'        => $display_name,
+            )
+        );
     }
+}
+
+/**
+ * Top orientation bar on /carrito/ for Sabway users.
+ */
+add_action('woocommerce_before_cart', 'ecolitio_sabway_cart_top_bar', 5);
+function ecolitio_sabway_cart_top_bar()
+{
+    if (!ecolitio_is_sabway_cart_context() || !function_exists('WC') || !WC()->cart || WC()->cart->is_empty()) {
+        return;
+    }
+
+    $count    = (int) WC()->cart->get_cart_contents_count();
+    $count_lb = $count === 1 ? '1 artículo' : ($count . ' artículos');
+    $shop_url = esc_url(home_url('/tienda-sabway/'));
+    ?>
+    <div class="eco-sab-cart-topbar">
+        <div class="eco-sab-cart-topbar__left">
+            <h1 class="eco-sab-cart-topbar__title">Pedido Sabway</h1>
+            <span class="eco-sab-cart-topbar__count"><?php echo esc_html($count_lb); ?></span>
+        </div>
+        <a href="<?php echo $shop_url; ?>" class="eco-sab-cart-topbar__back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <span>Seguir comprando en Stock Sabway</span>
+        </a>
+    </div>
+    <?php
+}
+
+/**
+ * Clean custom battery header badges in Sabway cart table.
+ */
+add_filter('woocommerce_cart_item_name', 'ecolitio_sabway_format_cart_item_name', 20, 3);
+function ecolitio_sabway_format_cart_item_name($name, $cart_item, $cart_item_key)
+{
+    if (!ecolitio_is_sabway_cart_context()) {
+        return $name;
+    }
+
+    if (did_action('woocommerce_before_cart_contents') <= did_action('woocommerce_after_cart_contents')) {
+        return $name;
+    }
+
+    $_product = isset($cart_item['data']) ? $cart_item['data'] : null;
+    if (!$_product || !is_a($_product, 'WC_Product')) {
+        return $name;
+    }
+
+    if (!empty($cart_item['_sabway_custom_order'])) {
+        $parent_id  = $_product->is_type('variation') ? $_product->get_parent_id() : $_product->get_id();
+        $base_title = $parent_id ? get_the_title($parent_id) : $_product->get_title();
+        $permalink  = $_product->is_visible() ? $_product->get_permalink($cart_item) : '';
+
+        $elec = isset($cart_item['_sabway_electrical_specs']) && is_array($cart_item['_sabway_electrical_specs'])
+            ? $cart_item['_sabway_electrical_specs']
+            : array();
+        $volt = !empty($elec['voltage']) ? trim((string) $elec['voltage']) : '';
+        $amp  = !empty($elec['amperage']) ? trim((string) $elec['amperage']) : '';
+        $dist = !empty($elec['distance_range_km']) ? intval($elec['distance_range_km']) : 0;
+
+        $badges = array();
+        if ($volt !== '' || $amp !== '') {
+            $badges[] = '<span class="eco-sab-spec-chip is-primary">' . esc_html(trim($volt . ($volt !== '' && $amp !== '' ? ' · ' : '') . $amp)) . '</span>';
+        }
+        if ($dist > 0) {
+            $badges[] = '<span class="eco-sab-spec-chip"><strong>~' . esc_html($dist . ' km') . '</strong> <span>est.</span></span>';
+        }
+
+        $title_html = $permalink
+            ? sprintf('<a class="eco-sab-cart-link" href="%s">%s</a>', esc_url($permalink), esc_html($base_title))
+            : '<span class="eco-sab-cart-link">' . esc_html($base_title) . '</span>';
+
+        return $title_html . (!empty($badges) ? '<div class="eco-sab-cart-badges">' . implode('', $badges) . '</div>' : '');
+    }
+
+    return $name;
+}
+
+/**
+ * Avoid duplicating Voltaje/Amperaje/Autonomía inside dl.variation on Sabway cart table.
+ */
+add_filter('woocommerce_get_item_data', 'ecolitio_sabway_trim_duplicate_cart_meta', 20, 2);
+function ecolitio_sabway_trim_duplicate_cart_meta($item_data, $cart_item)
+{
+    if (empty($cart_item['_sabway_custom_order']) || !ecolitio_is_sabway_cart_context()) {
+        return $item_data;
+    }
+
+    if (did_action('woocommerce_before_cart_contents') <= did_action('woocommerce_after_cart_contents')) {
+        return $item_data;
+    }
+
+    $skip = array('Voltaje', 'Amperaje', 'Autonomía');
+    return array_values(array_filter($item_data, function ($row) use ($skip) {
+        return !isset($row['key']) || !in_array($row['key'], $skip, true);
+    }));
+}
+
+/**
+ * Self-explanatory shipping option cards on Sabway /carrito/ (matching public clarity).
+ */
+add_filter('woocommerce_cart_shipping_method_full_label', 'ecolitio_sabway_format_cart_shipping_label', 20, 2);
+function ecolitio_sabway_format_cart_shipping_label($label, $method)
+{
+    if (!ecolitio_is_sabway_cart_context() || !is_object($method)) {
+        return $label;
+    }
+
+    $raw_name = method_exists($method, 'get_label') ? trim(wp_strip_all_tags($method->get_label())) : '';
+    $lower    = function_exists('mb_strtolower') ? mb_strtolower($raw_name, 'UTF-8') : strtolower($raw_name);
+
+    if (strpos($lower, 'precio fijo') !== false || $lower === 'flat rate') {
+        $clean_name = 'Envío a taller';
+    } elseif (strpos($lower, 'recogida local') !== false || $lower === 'local pickup') {
+        $clean_name = 'Recogida en tienda';
+    } elseif (strpos($lower, 'envío gratuito') !== false || strpos($lower, 'free shipping') !== false) {
+        $clean_name = 'Envío estándar';
+    } else {
+        $clean_name = $raw_name !== '' ? $raw_name : 'Envío';
+    }
+
+    $cost = isset($method->cost) ? (float) $method->cost : 0.0;
+    if ($cost > 0 && function_exists('WC') && WC()->cart) {
+        $display_cost = WC()->cart->display_prices_including_tax()
+            ? ($cost + (method_exists($method, 'get_shipping_tax') ? (float) $method->get_shipping_tax() : 0.0))
+            : $cost;
+        $cost_html = '<span class="eco-sab-ship-option__cost">' . wc_price($display_cost) . '</span>';
+    } else {
+        $cost_html = '<span class="eco-sab-ship-option__cost is-free">Gratis</span>';
+    }
+
+    return '<span class="eco-sab-ship-option">'
+        . '<span class="eco-sab-ship-option__name">' . esc_html($clean_name) . '</span>'
+        . $cost_html
+        . '</span>';
+}
+
+/**
+ * Clear IVA transparency under Total on Sabway /carrito/.
+ */
+add_filter('woocommerce_cart_totals_order_total_html', 'ecolitio_sabway_format_cart_order_total_html', 20);
+function ecolitio_sabway_format_cart_order_total_html($value)
+{
+    if (!ecolitio_is_sabway_cart_context() || !function_exists('WC') || !WC()->cart) {
+        return $value;
+    }
+
+    if (!function_exists('wc_tax_enabled') || !wc_tax_enabled() || !WC()->cart->display_prices_including_tax()) {
+        return $value;
+    }
+
+    $clean_value = preg_replace('/<small class="includes_tax">.*?<\/small>/is', '', (string) $value);
+    $tax_amount  = method_exists(WC()->cart, 'get_taxes_total')
+        ? (float) WC()->cart->get_taxes_total()
+        : ((float) WC()->cart->get_cart_contents_tax() + (float) WC()->cart->get_shipping_tax());
+
+    $note = $tax_amount > 0
+        ? ('IVA incluido (' . html_entity_decode(wp_strip_all_tags(wc_price($tax_amount)), ENT_QUOTES, 'UTF-8') . ')')
+        : 'IVA incluido';
+
+    return '<div class="eco-sab-total-box">'
+        . $clean_value
+        . '<span class="eco-sab-tax-note">' . esc_html($note) . '</span>'
+        . '</div>';
+}
+
+/**
+ * Clarify WooCommerce labels on Sabway /carrito/.
+ */
+add_filter('gettext', 'ecolitio_sabway_clarify_cart_labels', 25, 3);
+function ecolitio_sabway_clarify_cart_labels($translated, $text, $domain)
+{
+    if ($domain !== 'woocommerce' || !ecolitio_is_sabway_cart_context()) {
+        return $translated;
+    }
+
+    if (
+        ($text === 'Price' || $translated === 'Precio')
+        && did_action('woocommerce_before_cart_table') > did_action('woocommerce_after_cart_table')
+    ) {
+        return 'Precio ud.';
+    }
+
+    if ($text === 'Cart totals' || $translated === 'Total final' || $translated === 'Total del carrito') {
+        return 'Resumen del pedido';
+    }
+
+    if ($text === 'Proceed to checkout' || $translated === 'Seguir al checkout') {
+        return 'Finalizar pedido';
+    }
+
+    return $translated;
 }
