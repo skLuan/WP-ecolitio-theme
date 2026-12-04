@@ -1,18 +1,19 @@
 <?php
 /**
- * Taller Sabway — Dedicated B2B Portal Module
+ * Taller Sabway — Minimalist Architectural B2B Portal Module
  *
- * Completely isolated from Public Storefront and from the other B2B partners:
+ * Strictly isolated from Public Storefront and from the other B2B partners:
  *   - Role: `taller_sabway`
  *   - Login Page: `/sabway-login/` (ID 2453)
  *   - Shop Page: `/tienda-sabway/` (ID 3069)
  *   - Mi Cuenta Welcome Template: ID 4694 (Root `.eco-account-root-sabway`)
  *   - Custom Battery Product: ID 4562 (Single Template ID 3458 + `templates/taller-sabway-battery-form.php`)
- *   - Stylesheet: `css/taller-taller-sabway.css`
- *   - Script: `js/taller-taller-sabway.js`
+ *   - Repairs Product: `/producto/reparaciones/` (Template 2846, `.eco-repara-root-sabway`)
+ *   - Standard Sabway Battery PDPs (Template 2553)
+ *   - Cart Page: `/carrito/` (ID 2115) & Side Mini-Cart
  *
  * @package Ecolitio
- * @since   1.6.2
+ * @since   2.0.0
  */
 
 if (!defined('ABSPATH')) {
@@ -61,7 +62,26 @@ function ecolitio_is_sabway_cart_context()
 }
 
 /**
- * Add isolated body classes (`eco-b2b-portal`, `eco-portal-sabway`, page flags) for Taller Sabway.
+ * Resolve minimum published variation price for Sabway Custom Battery (Product 4562).
+ *
+ * @return string Formatted EUR price label (e.g. "36,72 €")
+ */
+function ecolitio_get_sabway_medida_min_price_label()
+{
+    if (function_exists('wc_get_product')) {
+        $product = wc_get_product(4562);
+        if ($product && method_exists($product, 'get_variation_price')) {
+            $min_price = (float) $product->get_variation_price('min', true);
+            if ($min_price > 0) {
+                return number_format($min_price, 2, ',', '.') . ' €';
+            }
+        }
+    }
+    return '36,72 €';
+}
+
+/**
+ * Add isolated page-specific body classes for Taller Sabway.
  */
 add_filter('body_class', 'ecolitio_portal_sabway_body_classes', 30);
 function ecolitio_portal_sabway_body_classes($classes)
@@ -86,6 +106,20 @@ function ecolitio_portal_sabway_body_classes($classes)
         $classes[] = 'eco-portal-sabway--account';
     }
 
+    if (function_exists('is_singular') && is_singular('product')) {
+        $qid  = (int) get_queried_object_id();
+        $post = $qid ? get_post($qid) : null;
+        $slug = ($post && isset($post->post_name)) ? $post->post_name : '';
+
+        if ($qid === 4562 || $slug === 'bateria-sabway') {
+            $classes[] = 'eco-portal-sabway--medida';
+        } elseif ($slug === 'reparaciones') {
+            $classes[] = 'eco-portal-sabway--reparaciones';
+        } else {
+            $classes[] = 'eco-portal-sabway--pdp';
+        }
+    }
+
     if (ecolitio_is_sabway_cart_context()) {
         $classes[] = 'eco-portal-sabway--cart';
         if (function_exists('WC') && WC()->cart && WC()->cart->is_empty()) {
@@ -104,15 +138,14 @@ add_filter('aioseo_title', 'ecolitio_portal_sabway_seo_title', 100);
 function ecolitio_portal_sabway_seo_title($title)
 {
     if (function_exists('is_page') && (is_page(2453) || is_page('sabway-login'))) {
-        return 'Portal Franquicias Sabway | EcoLitio';
+        return 'Portal Sabway | EcoLitio';
     }
     return $title;
 }
 
 /**
- * Enqueue Taller Sabway's dedicated CSS & JS with TRUE cache-busting filemtime.
- * Properly deregisters the legacy `1.0.0` handles registered by `Taller_Role` so
- * browsers and CDNs never serve stale CSS/JS when logged in as `taller_sabway`.
+ * Enqueue Taller Sabway's dedicated CSS & JS with true cache-busting filemtime.
+ * Properly deregisters the legacy `1.0.0` handles registered by `Taller_Role`.
  */
 add_action('wp_enqueue_scripts', 'ecolitio_portal_sabway_enqueue_assets', 1020);
 function ecolitio_portal_sabway_enqueue_assets()
@@ -160,6 +193,9 @@ function ecolitio_portal_sabway_enqueue_assets()
             ? trim($current_user->first_name ? ($current_user->first_name . ($current_user->last_name ? ' ' . $current_user->last_name : '')) : $current_user->display_name)
             : 'Sabway';
 
+        $uploads_studio = trailingslashit(home_url('/wp-content/uploads/2026/11'));
+        $theme_assets   = trailingslashit(get_stylesheet_directory_uri() . '/assets');
+
         wp_localize_script(
             $handle_base . '-script',
             'ecoSabwayPortal',
@@ -173,6 +209,19 @@ function ecolitio_portal_sabway_enqueue_assets()
                 'ordersUrl'       => home_url('/mi-cuenta/orders/'),
                 'lostPassUrl'     => function_exists('wp_lostpassword_url') ? wp_lostpassword_url() : home_url('/mi-cuenta/lost-password/'),
                 'userName'        => $display_name,
+                'minCustomPrice'  => ecolitio_get_sabway_medida_min_price_label(),
+                'assetsBase'      => $theme_assets,
+                'studioMedia'     => array(
+                    'initial'  => $uploads_studio . 'ecolitio-tienda-catalogo-estudio.jpg',
+                    'v12'      => $uploads_studio . 'ecolitio-medida-pack-compacto.jpg',
+                    'v24'      => $uploads_studio . 'ecolitio-medida-pack-24v.jpg',
+                    'v36'      => $uploads_studio . 'ecolitio-bateria-medida-estudio.jpg',
+                    'v48'      => $uploads_studio . 'ecolitio-medida-pack-48v.jpg',
+                    'v52'      => $uploads_studio . 'ecolitio-medida-pack-52v.jpg',
+                    'v60'      => $uploads_studio . 'ecolitio-medida-pack-alta-capacidad.jpg',
+                    'internal' => $uploads_studio . 'ecolitio-medida-ubicacion-interna.jpg',
+                    'external' => $uploads_studio . 'ecolitio-medida-ubicacion-externa.jpg',
+                ),
             )
         );
     }
@@ -275,7 +324,7 @@ function ecolitio_sabway_trim_duplicate_cart_meta($item_data, $cart_item)
 }
 
 /**
- * Self-explanatory shipping option cards on Sabway /carrito/ (matching public clarity).
+ * Self-explanatory shipping option cards on Sabway /carrito/.
  */
 add_filter('woocommerce_cart_shipping_method_full_label', 'ecolitio_sabway_format_cart_shipping_label', 20, 2);
 function ecolitio_sabway_format_cart_shipping_label($label, $method)
