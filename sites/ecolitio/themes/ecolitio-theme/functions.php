@@ -67,6 +67,9 @@ require_once get_stylesheet_directory() . '/inc/public-cliente-login.php';
 require_once get_stylesheet_directory() . '/inc/public-talleres-afiliados.php';
 require_once get_stylesheet_directory() . '/inc/public-carrito.php';
 require_once get_stylesheet_directory() . '/inc/api-taller-patinete.php';
+require_once get_stylesheet_directory() . '/inc/order-statuses-notifications.php';
+require_once get_stylesheet_directory() . '/inc/ecolife-bridge-api.php';
+require_once get_stylesheet_directory() . '/inc/b2b-pricing-matrix-and-stepper-fixes.php';
 
 // =============================================================================
 // DEPENDENCIES & AUTOLOADING

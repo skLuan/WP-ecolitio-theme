@@ -1213,6 +1213,528 @@
     /* ------------------------------------------------------------------------
        6. STANDARD BATTERY PDP & REPARACIONES POLISH
        ------------------------------------------------------------------------ */
+    function formatEurPrice(val) {
+        var n = Number(val);
+        if (!isFinite(n)) return '';
+        var neg = n < 0 ? '-' : '';
+        var parts = Math.abs(n).toFixed(2).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return neg + '€' + parts[0] + ',' + parts[1];
+    }
+
+    function stripHtmlText(htmlStr) {
+        if (!htmlStr) return '';
+        var div = document.createElement('div');
+        div.innerHTML = htmlStr;
+        return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatVariationLabel(attrName, rawText) {
+        var txt = (rawText || '').trim();
+        if (/amper/i.test(attrName || '') || /^\d+(?:[.,]\d+)?\s*ah$/i.test(txt)) {
+            return txt.replace(/^(\d+(?:[.,]\d+)?)\s*ah$/i, '$1 Ah');
+        }
+        return txt;
+    }
+
+    function parseAddonOption(opt, addonName) {
+        var rawText = (opt.textContent || '').replace(/\s+/g, ' ').trim();
+        var val = opt.value || '';
+        var isNone = val === '';
+        var dataLabel = (opt.getAttribute('data-label') || '').trim();
+        var priceNum = parseFloat(opt.getAttribute('data-price') || opt.getAttribute('data-raw-price') || '0');
+        if (!isFinite(priceNum)) priceNum = 0;
+        var priceType = (opt.getAttribute('data-price-type') || 'flat_fee').trim();
+
+        var cleanName = dataLabel || rawText.replace(/\s*\(\+[^)]+\)\s*$/, '').trim();
+        var lowerAddon = (addonName || '').toLowerCase();
+
+        if (isNone) {
+            if (lowerAddon.indexOf('cable') !== -1) cleanName = 'Sin cable';
+            else if (lowerAddon.indexOf('bolsa') !== -1) cleanName = 'Sin bolsa';
+            else cleanName = cleanName || 'Ninguna';
+        } else if (lowerAddon.indexOf('bolsa') !== -1) {
+            cleanName = cleanName.replace(/^(\d+(?:[.,]\d+)?)\s*lt?$/i, 'Bolsa $1 L');
+        }
+
+        var priceTag = isNone || priceNum <= 0 ? 'Sin extra' : ('+' + formatEurPrice(priceNum));
+        return {
+            value: val,
+            isNone: isNone,
+            label: cleanName,
+            priceNum: priceNum,
+            priceType: priceType,
+            priceTag: priceTag,
+            disabled: !!opt.disabled
+        };
+    }
+
+    function upgradeSabwayPdpForm(form) {
+        if (!form || form.dataset.ecoSabOpts === '1') return;
+
+        var varSelects = Array.prototype.slice.call(form.querySelectorAll('.variations select'));
+        var addonSelects = Array.prototype.slice.call(form.querySelectorAll('.wc-pao-addons-container select.wc-pao-addon-select'));
+        if (!varSelects.length && !addonSelects.length) return;
+
+        form.dataset.ecoSabOpts = '1';
+        form.classList.add('eco-sab-opts-upgraded');
+
+        var variations = [];
+        try {
+            var rawJson = form.getAttribute('data-product_variations');
+            if (rawJson && rawJson !== 'false') {
+                var parsed = JSON.parse(rawJson);
+                if (Array.isArray(parsed)) variations = parsed;
+            }
+        } catch (err) {}
+
+        var COLOR_MAP = {
+            negro: '#16181D', black: '#16181D', rojo: '#DC2626', red: '#DC2626',
+            azul: '#2563EB', blue: '#2563EB', verde: '#22C55E', green: '#22C55E',
+            blanco: '#F3F4F6', white: '#F3F4F6', amarillo: '#EAB308', yellow: '#EAB308',
+            gris: '#6B7280', gray: '#6B7280', naranja: '#F97316', orange: '#F97316'
+        };
+
+        var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        function findVariationByChoice(targetAttr, targetVal) {
+            if (!variations.length || !targetVal) return null;
+            var currentMap = {};
+            varSelects.forEach(function (s) {
+                var key = s.getAttribute('data-attribute_name') || s.name;
+                if (key) currentMap[key] = s.value || '';
+            });
+            currentMap[targetAttr] = targetVal;
+
+            var exact = null;
+            var partial = null;
+            for (var i = 0; i < variations.length; i++) {
+                var v = variations[i];
+                var attrs = v.attributes || {};
+                var matchesTarget = attrs[targetAttr] === targetVal || attrs[targetAttr] === '';
+                if (!matchesTarget) continue;
+
+                var allMatch = true;
+                Object.keys(currentMap).forEach(function (k) {
+                    if (currentMap[k] && attrs[k] && attrs[k] !== currentMap[k]) {
+                        allMatch = false;
+                    }
+                });
+                if (allMatch) {
+                    exact = v;
+                    break;
+                }
+                if (!partial) partial = v;
+            }
+            return exact || partial;
+        }
+
+        function getActiveVariation() {
+            if (!variations.length) return null;
+            var currentMap = {};
+            var allFilled = true;
+            varSelects.forEach(function (s) {
+                var key = s.getAttribute('data-attribute_name') || s.name;
+                if (!s.value) allFilled = false;
+                if (key) currentMap[key] = s.value || '';
+            });
+            if (!allFilled) return null;
+            for (var i = 0; i < variations.length; i++) {
+                var v = variations[i];
+                var attrs = v.attributes || {};
+                var ok = true;
+                Object.keys(currentMap).forEach(function (k) {
+                    if (attrs[k] && attrs[k] !== currentMap[k]) ok = false;
+                });
+                if (ok) return v;
+            }
+            return null;
+        }
+
+        var stepCounter = 0;
+        var variationWidgets = [];
+        var addonWidgets = [];
+
+        // 6A. Upgrade Variation Selects (e.g. Amperios: 5 Ah .. 40 Ah with live prices)
+        varSelects.forEach(function (sel) {
+            var realOpts = Array.prototype.slice.call(sel.options).filter(function (o) { return o.value !== ''; });
+            if (!realOpts.length || realOpts.length > 16) return;
+
+            stepCounter++;
+            var stepNum = (stepCounter < 10 ? '0' : '') + stepCounter;
+            var attrName = sel.getAttribute('data-attribute_name') || sel.name || '';
+            var rowWrap = sel.closest('.variations > div, .variations tr') || sel.parentElement;
+            var rawLblEl = rowWrap ? rowWrap.querySelector('.label label, th.label label, label') : null;
+            var labelText = rawLblEl ? rawLblEl.textContent.trim() : 'Opción';
+            var isColor = /color/i.test(attrName + ' ' + labelText);
+
+            if (rowWrap) rowWrap.classList.add('eco-sab-var-row');
+            sel.classList.add('eco-sab-opt-native');
+            sel.setAttribute('tabindex', '-1');
+            sel.setAttribute('aria-hidden', 'true');
+
+            var block = document.createElement('div');
+            block.className = 'eco-sab-opt-block eco-sab-opt-block--variation';
+
+            var head = document.createElement('div');
+            head.className = 'eco-sab-opt-head';
+            head.innerHTML = ''
+                + '<div class="eco-sab-opt-head__left">'
+                +   '<span class="eco-sab-opt-step">' + stepNum + '</span>'
+                +   '<span class="eco-sab-opt-title">' + escHtml(labelText) + '</span>'
+                + '</div>'
+                + '<div class="eco-sab-opt-head__right">'
+                +   '<span class="eco-sab-opt-pill is-required">Obligatorio</span>'
+                +   '<button type="button" class="eco-sab-opt-clear" hidden>Limpiar</button>'
+                + '</div>';
+            block.appendChild(head);
+
+            var grid = document.createElement('div');
+            grid.className = 'eco-sab-amp-grid' + (realOpts.length <= 4 ? ' is-compact-row' : '');
+            grid.setAttribute('role', 'radiogroup');
+            grid.setAttribute('aria-label', labelText);
+            block.appendChild(grid);
+
+            sel.parentNode.insertBefore(block, sel);
+
+            var statusPill = head.querySelector('.eco-sab-opt-pill');
+            var clearBtn = head.querySelector('.eco-sab-opt-clear');
+
+            clearBtn.addEventListener('click', function () {
+                var nativeReset = form.querySelector('a.reset_variations');
+                if (nativeReset) {
+                    nativeReset.click();
+                } else {
+                    sel.value = '';
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (window.jQuery) window.jQuery(sel).trigger('change');
+                }
+                setTimeout(syncFormState, 25);
+            });
+
+            function renderVariationCards() {
+                var opts = Array.prototype.slice.call(sel.options).filter(function (o) { return o.value !== ''; });
+                var currentVal = sel.value || '';
+                grid.innerHTML = '';
+
+                opts.forEach(function (opt) {
+                    var vObj = findVariationByChoice(attrName, opt.value);
+                    var displayLabel = formatVariationLabel(attrName, opt.textContent);
+                    var isSelected = currentVal === opt.value;
+                    var isDisabled = !!opt.disabled || (vObj && (vObj.is_in_stock === false || vObj.is_purchasable === false));
+                    var priceLabel = '';
+                    if (vObj) {
+                        var fromHtml = stripHtmlText(vObj.price_html);
+                        priceLabel = fromHtml || formatEurPrice(vObj.display_price);
+                    }
+
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'eco-sab-amp-card'
+                        + (isSelected ? ' is-selected' : '')
+                        + (isDisabled ? ' is-disabled' : '');
+                    btn.setAttribute('role', 'radio');
+                    btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                    btn.disabled = isDisabled;
+                    btn.dataset.value = opt.value;
+
+                    var swatchHtml = '';
+                    if (isColor) {
+                        var hex = COLOR_MAP[displayLabel.toLowerCase().split(/[\s,/(-]/)[0]] || '';
+                        if (hex) {
+                            swatchHtml = '<span class="eco-sab-amp-card__swatch" style="background:' + hex + '"></span>';
+                        }
+                    }
+
+                    btn.innerHTML = ''
+                        + '<span class="eco-sab-amp-card__check" aria-hidden="true">' + checkSvg + '</span>'
+                        + '<span class="eco-sab-amp-card__top">' + swatchHtml + '<span class="eco-sab-amp-card__val">' + escHtml(displayLabel) + '</span></span>'
+                        + (isDisabled
+                            ? '<span class="eco-sab-amp-card__price is-oos">Agotado</span>'
+                            : (priceLabel ? '<span class="eco-sab-amp-card__price">' + escHtml(priceLabel) + '</span>' : ''));
+
+                    btn.addEventListener('click', function () {
+                        if (isDisabled) return;
+                        if (sel.value !== opt.value) {
+                            sel.value = opt.value;
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            if (window.jQuery) window.jQuery(sel).trigger('change');
+                        }
+                        syncFormState();
+                        setTimeout(syncFormState, 40);
+                    });
+
+                    grid.appendChild(btn);
+                });
+
+                if (currentVal) {
+                    statusPill.hidden = true;
+                    clearBtn.hidden = false;
+                } else {
+                    statusPill.textContent = 'Obligatorio';
+                    statusPill.hidden = false;
+                    statusPill.classList.add('is-required');
+                    statusPill.classList.remove('is-active');
+                    clearBtn.hidden = true;
+                }
+            }
+
+            variationWidgets.push({ select: sel, attrName: attrName, labelText: labelText, render: renderVariationCards });
+        });
+
+        // 6B. Upgrade WooCommerce Product Add-Ons Selects (Agregar Cable, Agregar Bolsa, etc.)
+        addonSelects.forEach(function (sel) {
+            var container = sel.closest('.wc-pao-addon-container');
+            var rawLabel = container ? container.querySelector('.wc-pao-addon-name') : null;
+            var addonName = rawLabel
+                ? ((rawLabel.getAttribute('data-addon-name') || rawLabel.textContent || '').trim())
+                : 'Extra opcional';
+
+            var parsedOpts = Array.prototype.slice.call(sel.options).map(function (o) {
+                return parseAddonOption(o, addonName);
+            });
+            if (!parsedOpts.length || parsedOpts.length > 8) return;
+
+            stepCounter++;
+            var stepNum = (stepCounter < 10 ? '0' : '') + stepCounter;
+            if (container) container.classList.add('eco-sab-addon-upgraded');
+            sel.classList.add('eco-sab-opt-native');
+            sel.setAttribute('tabindex', '-1');
+            sel.setAttribute('aria-hidden', 'true');
+
+            var lowerName = addonName.toLowerCase();
+            var allShort = parsedOpts.every(function (o) { return o.label.length <= 12; });
+            var isCompactGrid = (lowerName.indexOf('bolsa') !== -1 || allShort) && parsedOpts.length <= 4;
+
+            var block = document.createElement('div');
+            block.className = 'eco-sab-opt-block eco-sab-opt-block--addon';
+
+            var head = document.createElement('div');
+            head.className = 'eco-sab-opt-head';
+            head.innerHTML = ''
+                + '<div class="eco-sab-opt-head__left">'
+                +   '<span class="eco-sab-opt-step">' + stepNum + '</span>'
+                +   '<span class="eco-sab-opt-title">' + escHtml(addonName) + '</span>'
+                +   '<span class="eco-sab-opt-tag">Opcional</span>'
+                + '</div>';
+            block.appendChild(head);
+
+            var grid = document.createElement('div');
+            grid.className = isCompactGrid ? 'eco-sab-addon-grid is-compact' : 'eco-sab-addon-grid is-cards';
+            grid.setAttribute('role', 'radiogroup');
+            grid.setAttribute('aria-label', addonName);
+            block.appendChild(grid);
+
+            sel.parentNode.insertBefore(block, sel);
+
+            function renderAddonCards() {
+                var currentVal = sel.value || '';
+                var optsNow = Array.prototype.slice.call(sel.options).map(function (o) {
+                    return parseAddonOption(o, addonName);
+                });
+                grid.innerHTML = '';
+
+                optsNow.forEach(function (item) {
+                    var isSelected = currentVal === item.value;
+
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'eco-sab-addon-card'
+                        + (isCompactGrid ? ' is-compact' : '')
+                        + (item.isNone ? ' is-none' : '')
+                        + (isSelected ? ' is-selected' : '')
+                        + (item.disabled ? ' is-disabled' : '');
+                    btn.setAttribute('role', 'radio');
+                    btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                    btn.disabled = item.disabled;
+                    btn.dataset.value = item.value;
+
+                    if (isCompactGrid) {
+                        btn.innerHTML = ''
+                            + '<span class="eco-sab-amp-card__check" aria-hidden="true">' + checkSvg + '</span>'
+                            + '<span class="eco-sab-addon-card__label">' + escHtml(item.label) + '</span>'
+                            + '<span class="eco-sab-addon-card__price' + (item.isNone ? ' is-muted' : '') + '">' + escHtml(item.priceTag) + '</span>';
+                    } else {
+                        btn.innerHTML = ''
+                            + '<span class="eco-sab-addon-card__left">'
+                            +   '<span class="eco-sab-addon-radio" aria-hidden="true"></span>'
+                            +   '<span class="eco-sab-addon-card__label">' + escHtml(item.label) + '</span>'
+                            + '</span>'
+                            + '<span class="eco-sab-addon-card__price' + (item.isNone ? ' is-muted' : '') + '">' + escHtml(item.priceTag) + '</span>';
+                    }
+
+                    btn.addEventListener('click', function () {
+                        if (item.disabled) return;
+                        if (sel.value !== item.value) {
+                            sel.value = item.value;
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            if (window.jQuery) {
+                                window.jQuery(sel).trigger('change');
+                                window.jQuery(form).trigger('woocommerce-product-addons-update');
+                            }
+                        }
+                        syncFormState();
+                        setTimeout(syncFormState, 40);
+                    });
+
+                    grid.appendChild(btn);
+                });
+            }
+
+            addonWidgets.push({ select: sel, name: addonName, render: renderAddonCards });
+        });
+
+        // 6C. Live Configuration Summary Card above Quantity & CTA
+        var addToCartWrap = form.querySelector('.woocommerce-variation-add-to-cart') || form.querySelector('.single_variation_wrap');
+        var summaryBox = form.querySelector('.eco-sab-pdp-summary');
+        if (addToCartWrap && !summaryBox) {
+            summaryBox = document.createElement('div');
+            summaryBox.className = 'eco-sab-pdp-summary';
+            summaryBox.setAttribute('aria-live', 'polite');
+            addToCartWrap.parentNode.insertBefore(summaryBox, addToCartWrap);
+        }
+
+        // 6D. Tactile Quantity Stepper (- 1 +) aligned flush with Add to Cart button
+        var qtyBox = form.querySelector('.quantity');
+        var qtyInput = qtyBox ? qtyBox.querySelector('input.qty') : null;
+        if (qtyBox && qtyInput && qtyBox.dataset.sabPdpQty !== '1') {
+            qtyBox.dataset.sabPdpQty = '1';
+            qtyBox.classList.add('eco-sab-pdp-qty');
+
+            var minusBtn = document.createElement('button');
+            minusBtn.type = 'button';
+            minusBtn.className = 'eco-sab-pdp-qty__btn';
+            minusBtn.textContent = '−';
+            minusBtn.setAttribute('aria-label', 'Disminuir cantidad');
+
+            var plusBtn = document.createElement('button');
+            plusBtn.type = 'button';
+            plusBtn.className = 'eco-sab-pdp-qty__btn';
+            plusBtn.textContent = '+';
+            plusBtn.setAttribute('aria-label', 'Aumentar cantidad');
+
+            qtyBox.insertBefore(minusBtn, qtyInput);
+            qtyBox.appendChild(plusBtn);
+
+            function stepQty(delta) {
+                var cur = parseInt(qtyInput.value, 10) || 1;
+                var min = parseInt(qtyInput.min, 10) || 1;
+                var max = qtyInput.max ? parseInt(qtyInput.max, 10) : 999;
+                var next = Math.max(min, Math.min(isFinite(max) ? max : 999, cur + delta));
+                if (next === cur) return;
+                qtyInput.value = String(next);
+                qtyInput.dispatchEvent(new Event('input', { bubbles: true }));
+                qtyInput.dispatchEvent(new Event('change', { bubbles: true }));
+                if (window.jQuery) window.jQuery(qtyInput).trigger('change');
+                syncFormState();
+            }
+
+            minusBtn.addEventListener('click', function () { stepQty(-1); });
+            plusBtn.addEventListener('click', function () { stepQty(1); });
+            qtyInput.addEventListener('input', syncFormState);
+            qtyInput.addEventListener('change', syncFormState);
+        }
+
+        var submitBtn = form.querySelector('button.single_add_to_cart_button');
+        var baseSubmitText = submitBtn ? (submitBtn.textContent || 'Añadir al carrito').trim() : 'Añadir al carrito';
+
+        function syncFormState() {
+            variationWidgets.forEach(function (w) { w.render(); });
+            addonWidgets.forEach(function (w) { w.render(); });
+
+            var qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+            var activeVar = getActiveVariation();
+
+            var selectedAddons = [];
+            var addonsTotal = 0;
+            addonWidgets.forEach(function (w) {
+                var opt = w.select.options[w.select.selectedIndex];
+                if (!opt || !opt.value) return;
+                var info = parseAddonOption(opt, w.name);
+                if (!info.isNone && info.priceNum > 0) {
+                    var lineCost = info.priceType === 'flat_fee' ? info.priceNum : (info.priceNum * qty);
+                    addonsTotal += lineCost;
+                    selectedAddons.push({
+                        label: info.label,
+                        cost: lineCost,
+                        priceTag: '+' + formatEurPrice(lineCost)
+                    });
+                }
+            });
+
+            if (summaryBox) {
+                if (!activeVar) {
+                    summaryBox.classList.remove('is-ready');
+                    summaryBox.classList.add('is-pending');
+                    var extrasHint = selectedAddons.length
+                        ? ('<div class="eco-sab-pdp-summary__hint">Extras activos: '
+                            + selectedAddons.map(function (a) { return '<strong>' + escHtml(a.label) + '</strong> (' + escHtml(a.priceTag) + ')'; }).join(' · ')
+                            + '</div>')
+                        : '';
+                    summaryBox.innerHTML = ''
+                        + '<div class="eco-sab-pdp-summary__prompt">'
+                        +   '<span class="eco-sab-pdp-summary__dot" aria-hidden="true"></span>'
+                        +   '<span>Selecciona los <strong>Amperios</strong> arriba para ver el total exacto y habilitar el pedido.</span>'
+                        + '</div>'
+                        + extrasHint;
+                } else {
+                    summaryBox.classList.add('is-ready');
+                    summaryBox.classList.remove('is-pending');
+
+                    var baseUnitPrice = parseFloat(activeVar.display_price || 0);
+                    if (!isFinite(baseUnitPrice)) baseUnitPrice = 0;
+                    var baseSubtotal = baseUnitPrice * qty;
+                    var grandTotal = baseSubtotal + addonsTotal;
+
+                    var chosenLabels = variationWidgets.map(function (w) {
+                        var o = w.select.options[w.select.selectedIndex];
+                        return o && o.value ? formatVariationLabel(w.attrName, o.textContent) : '';
+                    }).filter(Boolean).join(' · ');
+
+                    var rowsHtml = '<div class="eco-sab-pdp-summary__row">'
+                        + '<span>Batería' + (chosenLabels ? (' · <strong>' + escHtml(chosenLabels) + '</strong>') : '') + (qty > 1 ? (' × ' + qty) : '') + '</span>'
+                        + '<span>' + escHtml(formatEurPrice(baseSubtotal)) + '</span>'
+                        + '</div>';
+
+                    selectedAddons.forEach(function (a) {
+                        rowsHtml += '<div class="eco-sab-pdp-summary__row is-addon">'
+                            + '<span>' + escHtml(a.label) + '</span>'
+                            + '<span>' + escHtml(a.priceTag) + '</span>'
+                            + '</div>';
+                    });
+
+                    summaryBox.innerHTML = ''
+                        + '<div class="eco-sab-pdp-summary__lines">' + rowsHtml + '</div>'
+                        + '<div class="eco-sab-pdp-summary__total">'
+                        +   '<div><span class="eco-sab-pdp-summary__total-lbl">Total configurado</span><span class="eco-sab-pdp-summary__tax">IVA incluido</span></div>'
+                        +   '<strong class="eco-sab-pdp-summary__amount">' + escHtml(formatEurPrice(grandTotal)) + '</strong>'
+                        + '</div>';
+                }
+            }
+
+            if (submitBtn) {
+                if (activeVar) {
+                    var unitP = parseFloat(activeVar.display_price || 0);
+                    var totalP = (isFinite(unitP) ? unitP * qty : 0) + addonsTotal;
+                    submitBtn.textContent = baseSubmitText + ' · ' + formatEurPrice(totalP);
+                } else {
+                    submitBtn.textContent = 'Selecciona amperios';
+                }
+            }
+        }
+
+        if (window.jQuery) {
+            window.jQuery(form).on('found_variation reset_data hide_variation woocommerce_update_variation_values woocommerce-product-addons-update', function () {
+                setTimeout(syncFormState, 20);
+            });
+        }
+        varSelects.concat(addonSelects).forEach(function (s) {
+            s.addEventListener('change', function () { setTimeout(syncFormState, 15); });
+        });
+
+        syncFormState();
+    }
+
     function enhanceStandardPdp() {
         if (!document.body.classList.contains('eco-portal-sabway--pdp')) return;
 
@@ -1237,6 +1759,9 @@
                 el.textContent = '5.000 mAh';
             }
         });
+
+        // Upgrade every standard battery variation/add-on form (Desktop, Tablet & Mobile)
+        document.querySelectorAll('.elementor-2553 form.variations_form.cart, .elementor-2553 form.cart').forEach(upgradeSabwayPdpForm);
     }
 
     /* ------------------------------------------------------------------------
@@ -1410,6 +1935,44 @@
         }
     }
 
+    /* ========================================================================
+       9B. CHECKOUT — Hide orphan Stripe Express "— O —" when no Express buttons render
+       ======================================================================== */
+    function enhanceCheckoutPage() {
+        if (!document.body.classList.contains('eco-portal-sabway--checkout')) return;
+
+        function syncExpressSeparator() {
+            var sep = document.getElementById('wc-stripe-express-checkout-button-separator');
+            var el = document.getElementById('wc-stripe-express-checkout-element');
+            if (!sep) return;
+            var iframes = el ? el.querySelectorAll('iframe') : [];
+            var maxIframeH = 0;
+            for (var i = 0; i < iframes.length; i++) {
+                var h = iframes[i].getBoundingClientRect().height || 0;
+                if (h > maxIframeH) maxIframeH = h;
+            }
+            var hasVisibleBtn = maxIframeH >= 20;
+            sep.setAttribute('data-eco-empty', hasVisibleBtn ? '0' : '1');
+        }
+
+        syncExpressSeparator();
+        setTimeout(syncExpressSeparator, 600);
+        setTimeout(syncExpressSeparator, 1800);
+        setTimeout(syncExpressSeparator, 3500);
+
+        var el = document.getElementById('wc-stripe-express-checkout-element');
+        if (el && typeof ResizeObserver !== 'undefined') {
+            try {
+                new ResizeObserver(syncExpressSeparator).observe(el);
+            } catch (e) {}
+        }
+        if (window.jQuery) {
+            window.jQuery(document.body).on('updated_checkout', function () {
+                setTimeout(syncExpressSeparator, 250);
+            });
+        }
+    }
+
     function init() {
         enhanceHeader();
         enhanceMiniCart();
@@ -1420,6 +1983,7 @@
         enhanceStandardPdp();
         enhanceReparacionesPage();
         enhanceCartPage();
+        enhanceCheckoutPage();
     }
 
     if (document.readyState === 'loading') {

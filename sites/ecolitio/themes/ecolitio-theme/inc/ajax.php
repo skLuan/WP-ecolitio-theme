@@ -703,22 +703,45 @@ function ecolitio_get_battery_pricing_matrix_ajax() {
     // }
 
     try {
-        // Query all variable products with 'sabway' tag
-        $args = array(
-            'type' => 'variable',
-            'status' => 'publish',
-            'limit' => -1,
-            'tax_query' => array(
-                array(
-                    'taxonomy' => 'product_tag',
-                    'field' => 'slug',
-                    'terms' => array('sabway', 'taller-del-patinete', 'bateria-a-medida', 'custom-battery-system'),
-                    'operator' => 'IN'
-                )
-            )
-        );
+        /* ECOLITIO_MATRIX_ISOLATED_BY_PRODUCT */
+        $target_product_id = isset($_REQUEST['product_id']) ? intval($_REQUEST['product_id']) : 0;
+        if (!$target_product_id && !empty($_SERVER['HTTP_REFERER'])) {
+            $ref_id = url_to_postid(esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])));
+            if ($ref_id) {
+                $ref_prod = wc_get_product($ref_id);
+                if ($ref_prod && $ref_prod->is_type('variable')) {
+                    $target_product_id = (int) $ref_id;
+                }
+            }
+        }
+        if (!$target_product_id && function_exists('user_has_taller_role') && user_has_taller_role('taller_sabway')) {
+            $target_product_id = 4562;
+        }
 
-        $variable_products = wc_get_products($args);
+        $variable_products = array();
+        if ($target_product_id > 0) {
+            $single_var_prod = wc_get_product($target_product_id);
+            if ($single_var_prod && $single_var_prod->is_type('variable') && $single_var_prod->get_status() === 'publish') {
+                $variable_products = array($single_var_prod);
+            }
+        }
+
+        if (empty($variable_products)) {
+            $args = array(
+                'type' => 'variable',
+                'status' => 'publish',
+                'limit' => -1,
+                'tax_query' => array(
+                    array(
+                        'taxonomy' => 'product_tag',
+                        'field'    => 'slug',
+                        'terms'    => array('bateria-a-medida', 'custom-battery-system', 'taller-del-patinete'),
+                        'operator' => 'IN'
+                    )
+                )
+            );
+            $variable_products = wc_get_products($args);
+        }
 
         if (empty($variable_products)) {
             wp_send_json_error(array(
@@ -909,7 +932,7 @@ function validate_sabway_form_data($data) {
          }
      }
      
-     // Numeric validations
+     // Numeric validations (distance lookup table spans 2 km for 12V-5AH up to 317 km for 60V-40AH)
      if ($data['distance_range_km'] < 1 || $data['distance_range_km'] > 500) {
          $errors[] = __('Rango de distancia debe estar entre 1 y 500 km', 'ecolitio-theme');
      }

@@ -4211,22 +4211,625 @@ body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-price {
     margin: 6px 0 12px !important;
 }
 
+/* ============================================================================
+   6A. INTERACTIVE OPTION STUDIO SELECTORS (Sabway Standard Battery PDPs)
+   Replaces harsh native OS <select> dropdowns with obsidian/crimson option cards
+   ============================================================================ */
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded {
+    gap: 18px !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .variations,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .variations > div,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .wc-pao-addons-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 16px !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .variations > div.eco-sab-var-row > .label,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .variations a.reset_variations,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .wc-pao-addon-container.eco-sab-addon-upgraded > label.wc-pao-addon-name,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .woocommerce-variation-price,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded #product-addons-total {
+    display: none !important;
+}
+
+/* Keep native <select> alive & synced in DOM without any visible OS chrome */
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded select.eco-sab-opt-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .variations .value,
+body.eco-portal-sabway--pdp .elementor-2553 form.eco-sab-opts-upgraded .wc-pao-addon-wrap {
+    position: relative !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-head__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(217, 35, 41, 0.14);
+    border: 1px solid rgba(217, 35, 41, 0.36);
+    color: #FCA5A5;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-title {
+    color: #FFFFFF;
+    font-family: var(--sab-font);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sab-subtle);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--sab-hairline);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-head__right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--sab-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--sab-hairline);
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-pill.is-required {
+    color: #FCA5A5;
+    background: rgba(217, 35, 41, 0.10);
+    border-color: rgba(217, 35, 41, 0.28);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-pill.is-active {
+    color: #FFFFFF;
+    background: rgba(217, 35, 41, 0.16);
+    border-color: rgba(217, 35, 41, 0.44);
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-clear {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 2px 4px !important;
+    color: var(--sab-muted) !important;
+    font-family: var(--sab-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    text-decoration: underline !important;
+    text-underline-offset: 2px !important;
+    transition: color 0.15s ease !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-pill[hidden],
+body.eco-portal-sabway--pdp .eco-sab-opt-clear[hidden] {
+    display: none !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-opt-clear:hover {
+    color: #FFFFFF !important;
+}
+
+/* 01. Amperios / Variation 4-column interactive card grid */
+body.eco-portal-sabway--pdp .eco-sab-amp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-height: 62px !important;
+    padding: 11px 8px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+    background: #0A0D13 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #FFFFFF !important;
+    font-family: var(--sab-font) !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card:hover:not(.is-disabled):not(.is-selected) {
+    background: #121722 !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
+    transform: translateY(-1px) !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card.is-selected {
+    background: linear-gradient(180deg, rgba(217, 35, 41, 0.22) 0%, rgba(217, 35, 41, 0.08) 100%) !important;
+    border-color: var(--sab-crimson) !important;
+    box-shadow: 0 0 0 1px rgba(217, 35, 41, 0.30), 0 8px 20px rgba(217, 35, 41, 0.16) !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card.is-disabled {
+    opacity: 0.38 !important;
+    cursor: not-allowed !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--sab-crimson);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.65);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__check svg {
+    width: 9px;
+    height: 9px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card.is-selected .eco-sab-amp-card__check,
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-compact.is-selected .eco-sab-amp-card__check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    flex-shrink: 0;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__val {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #F4F6FA;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card.is-selected .eco-sab-amp-card__val {
+    color: #FFFFFF;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__price {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--sab-muted);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card.is-selected .eco-sab-amp-card__price {
+    color: #FDE2E4;
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-card__price.is-oos {
+    color: #F87171;
+}
+
+/* 02 & 03. Add-On Interactive Grids (Cable 2x2 cards & Bolsa 4x1 compact cards) */
+body.eco-portal-sabway--pdp .eco-sab-addon-grid {
+    display: grid;
+    gap: 9px;
+    width: 100%;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-grid.is-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-grid.is-compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 46px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    background: #0A0D13 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #E4E4E7 !important;
+    font-family: var(--sab-font) !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-compact {
+    flex-direction: column !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+    min-height: 58px !important;
+    padding: 10px 8px !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card:hover:not(.is-disabled):not(.is-selected) {
+    background: #121722 !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-1px) !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-selected {
+    background: linear-gradient(180deg, rgba(217, 35, 41, 0.20) 0%, rgba(217, 35, 41, 0.08) 100%) !important;
+    border-color: var(--sab-crimson) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 1px rgba(217, 35, 41, 0.26) !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-none.is-selected {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-radio {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: #06080C;
+    flex-shrink: 0;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-selected .eco-sab-addon-radio {
+    border-color: var(--sab-crimson);
+    background: var(--sab-crimson);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-none.is-selected .eco-sab-addon-radio {
+    border-color: #D4D8E1;
+    background: #D4D8E1;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-none.is-selected .eco-sab-addon-radio::after {
+    background: #090B0E;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-selected .eco-sab-addon-radio::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card__label {
+    font-size: 12.8px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #E4E4E7;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-compact .eco-sab-addon-card__label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-selected .eco-sab-addon-card__label {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card__price {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #D4D8E1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card.is-selected:not(.is-none) .eco-sab-addon-card__price {
+    color: #FCA5A5;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-addon-card__price.is-muted {
+    color: var(--sab-subtle);
+    font-weight: 500;
+}
+
+/* 04. Live Configuration Breakdown Summary Card */
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary {
+    width: 100%;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 4px 0 12px;
+    background: #090C11;
+    border: 1px solid var(--sab-hairline);
+    box-sizing: border-box;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary.is-ready {
+    border-color: rgba(217, 35, 41, 0.30);
+    background: linear-gradient(180deg, rgba(16, 20, 29, 0.96) 0%, rgba(10, 13, 19, 0.98) 100%);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__prompt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.8px;
+    line-height: 1.45;
+    color: var(--sab-text-2);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__prompt strong {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sab-crimson);
+    box-shadow: 0 0 0 3px rgba(217, 35, 41, 0.22);
+    flex-shrink: 0;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__hint {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 11.8px;
+    color: var(--sab-muted);
+    line-height: 1.45;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__hint strong {
+    color: #E4E4E7;
+    font-weight: 500;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.8px;
+    color: #E4E4E7;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__row strong {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__row.is-addon {
+    color: var(--sab-muted);
+    font-size: 12.2px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__total-lbl {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__tax {
+    display: block;
+    font-size: 11px;
+    color: var(--sab-muted);
+}
+
+body.eco-portal-sabway--pdp .eco-sab-pdp-summary__amount {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tactile PDP Quantity Stepper (- 1 +) flush with CTA */
+body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-add-to-cart {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin-top: 0 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .quantity.eco-sab-pdp-qty {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 48px !important;
+    background: #090C11 !important;
+    border: 1px solid var(--sab-hairline-strong) !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .eco-sab-pdp-qty__btn {
+    width: 36px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #D4D8E1 !important;
+    font-family: var(--sab-font) !important;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .eco-sab-pdp-qty__btn:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .quantity.eco-sab-pdp-qty input.qty {
+    width: 38px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #FFFFFF !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    -moz-appearance: textfield !important;
+}
+
+body.eco-portal-sabway--pdp .elementor-2553 .quantity.eco-sab-pdp-qty input.qty::-webkit-inner-spin-button,
+body.eco-portal-sabway--pdp .elementor-2553 .quantity.eco-sab-pdp-qty input.qty::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+}
+
 body.eco-portal-sabway--pdp .elementor-2553 button.single_add_to_cart_button {
+    flex: 1 1 auto !important;
+    height: 48px !important;
     background: var(--sab-crimson) !important;
     border: 0 !important;
-    border-radius: 9px !important;
+    border-radius: 10px !important;
     color: #FFFFFF !important;
     font-family: var(--sab-font) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
-    padding: 13px 26px !important;
+    padding: 0 22px !important;
     box-shadow: none !important;
     opacity: 1 !important;
     transition: background-color 0.16s ease, opacity 0.16s ease !important;
 }
 
 body.eco-portal-sabway--pdp .elementor-2553 button.single_add_to_cart_button.disabled {
-    opacity: 0.62 !important;
+    background: #1C202B !important;
+    color: #9CA3AF !important;
+    border: 1px solid var(--sab-hairline) !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
 }
 
 body.eco-portal-sabway--pdp .elementor-2553 button.single_add_to_cart_button:hover:not(.disabled) {
@@ -4920,6 +5523,10 @@ body.eco-portal-sabway--checkout .elementor-2116 #wc-stripe-express-checkout-but
     margin: 14px 0 26px !important;
 }
 
+body.eco-portal-sabway--checkout .elementor-2116 #wc-stripe-express-checkout-button-separator[data-eco-empty="1"] {
+    display: none !important;
+}
+
 /* WooCommerce validation notices & alerts */
 body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-NoticeGroup-checkout,
 body.eco-portal-sabway--checkout .elementor-2116 ul.woocommerce-error,
@@ -5385,6 +5992,12 @@ body.eco-portal-sabway--checkout .elementor-2116 #payment ul.wc_payment_methods 
     width: auto !important;
     margin: 0 !important;
     vertical-align: middle !important;
+    border-radius: 4px !important;
+}
+
+body.eco-portal-sabway .viabill-pricetag,
+body.eco-portal-sabway [class*="viabill-pricetag"] {
+    display: none !important;
 }
 
 body.eco-portal-sabway--checkout .elementor-2116 #payment ul.wc_payment_methods > li.payment_method_viabill_official > label img {
@@ -5501,6 +6114,31 @@ body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_t
     background: transparent !important;
 }
 
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_table td a {
+    color: #F4F6FA !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order table.shop_table td a:hover {
+    color: #FFFFFF !important;
+    text-decoration: underline !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta li,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta p {
+    color: #C4CCD8 !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta .wc-item-meta-label,
+body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-order .wc-item-meta strong {
+    color: #8E99AC !important;
+    font-weight: 500 !important;
+}
+
 /* ============================================================================
    9. RESPONSIVE (Tablet <= 1024px & Mobile <= 767px — Zero Horizontal Overflow)
    ============================================================================ */
@@ -5606,6 +6244,22 @@ body.eco-portal-sabway--checkout .elementor-2116 {
     body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-checkout .e-checkout__order_review,
     body.eco-portal-sabway--checkout .elementor-2116 .woocommerce-checkout #payment {
         padding: 20px 16px !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation {
+        grid-template-columns: 1fr !important;
+        gap: 2px !important;
+        padding: 10px 12px !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation dd {
+        margin-bottom: 6px !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    body.eco-portal-sabway--checkout .elementor-2116 table.woocommerce-checkout-review-order-table td.product-name dl.variation dd:last-child {
+        margin-bottom: 0 !important;
     }
 
     body.eco-portal-sabway .eco-sab-topbar-brand {
@@ -5749,4 +6403,63 @@ body.eco-portal-sabway--checkout .elementor-2116 {
     body.eco-portal-sabway--cart .elementor-2115 .coupon button[name="apply_coupon"] {
         width: 100% !important;
     }
+
+    /* Sabway Standard Battery PDP Interactive Option Grids (Mobile 390px) */
+    body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-4ae3e15,
+    body.eco-portal-sabway--pdp .elementor-2553 .elementor-element-84cb4ae {
+        padding: 20px 16px !important;
+    }
+
+    body.eco-portal-sabway--pdp .eco-sab-amp-grid,
+    body.eco-portal-sabway--pdp .eco-sab-addon-grid.is-compact {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.eco-portal-sabway--pdp .eco-sab-addon-grid.is-cards {
+        grid-template-columns: 1fr !important;
+    }
+
+    body.eco-portal-sabway--pdp .elementor-2553 .woocommerce-variation-add-to-cart {
+        flex-wrap: wrap !important;
+    }
+
+    body.eco-portal-sabway--pdp .elementor-2553 .quantity.eco-sab-pdp-qty {
+        width: auto !important;
+    }
+
+    body.eco-portal-sabway--pdp .elementor-2553 button.single_add_to_cart_button {
+        flex: 1 1 180px !important;
+        padding: 0 14px !important;
+        font-size: 13.5px !important;
+    }
+}
+
+
+/* ECOLITIO_SABWAY_PDP_ALIGNMENT_11_12 */
+body.eco-portal-sabway--pdp form.eco-sab-opts-upgraded,
+body.eco-portal-sabway--pdp .eco-sab-amp-grid,
+body.eco-portal-sabway--pdp .eco-sab-addon-grid {
+    --button-spacing: 0px !important;
+}
+
+body.eco-portal-sabway--pdp .eco-sab-amp-grid,
+body.eco-portal-sabway--pdp .eco-sab-addon-grid {
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    grid-auto-rows: 1fr !important;
+}
+
+body.eco-portal-sabway--pdp form.cart button.eco-sab-amp-card,
+body.eco-portal-sabway--pdp form.cart button.eco-sab-amp-card:not(:first-child),
+body.eco-portal-sabway--pdp form.cart button.eco-sab-addon-card,
+body.eco-portal-sabway--pdp form.cart button.eco-sab-addon-card:not(:first-child) {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: 0 !important;
+    box-sizing: border-box !important;
 }

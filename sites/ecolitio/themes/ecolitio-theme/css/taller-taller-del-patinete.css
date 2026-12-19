@@ -3404,12 +3404,54 @@ body.eco-portal-tdp--pdp .elementor-2553 {
     padding: 36px 0 76px !important;
 }
 
+body.eco-portal-tdp--pdp .elementor-2553 > .elementor-element-7fd609e,
+body.eco-portal-tdp--pdp .elementor-2553 > .elementor-element-7fd609e > .e-con-inner {
+    overflow: visible !important;
+}
+
 body.eco-portal-tdp--pdp .elementor-2553 > .elementor-element-7fd609e > .e-con-inner {
     max-width: 1280px !important;
     margin: 0 auto !important;
     padding: 0 28px !important;
     gap: 32px !important;
     align-items: flex-start !important;
+}
+
+/* Disable broken Elementor JS sticky on left buy-box (4447c30) preventing scroll overlap */
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-4447c30 {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-4447c30.elementor-sticky__spacer,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-84cb4ae.elementor-sticky__spacer {
+    display: none !important;
+}
+
+@media (min-width: 1025px) {
+    body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-246c8f8 {
+        position: sticky !important;
+        top: 124px !important;
+        align-self: flex-start !important;
+    }
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-84cb4ae {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
 }
 
 body.eco-portal-tdp--pdp .eco-tdp-pdp-back {
@@ -3431,13 +3473,16 @@ body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-4ae3e15,
 body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-84cb4ae {
     border: 1px solid var(--tdp-hairline) !important;
     border-radius: 16px !important;
-    background: rgba(14, 17, 23, 0.86) !important;
+    background: rgba(14, 17, 23, 0.88) !important;
     backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     box-shadow: none !important;
     padding: 28px !important;
+    box-sizing: border-box !important;
 }
 
 body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-4447c30,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-512ced5,
 body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4,
 body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-246c8f8,
 body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-bef0ecd,
@@ -3446,6 +3491,80 @@ body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-e88c185 {
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 {
+    margin-top: 28px !important;
+    padding-top: 24px !important;
+    border-top: 1px solid var(--tdp-hairline) !important;
+    width: 100% !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 p {
+    color: var(--tdp-text-2) !important;
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+    margin: 0 0 18px !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 1px solid var(--tdp-hairline) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    margin: 18px 0 0 !important;
+    background: #090C11 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr td,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr th {
+    padding: 12px 16px !important;
+    font-size: 13.5px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055) !important;
+    background: transparent !important;
+    color: #E4E4E7 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:nth-child(even) td,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:nth-child(even) th {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:last-child td,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table tr:last-child th {
+    border-bottom: 0 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table td:first-child,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table th:first-child {
+    color: var(--tdp-muted) !important;
+    font-weight: 500 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table td:last-child,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-a63fbb4 table th:last-child {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-bef0ecd,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-e88c185 {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+    width: 100% !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-bef0ecd > *,
+body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-e88c185 > * {
+    width: 100% !important;
+    max-width: 100% !important;
 }
 
 body.eco-portal-tdp--pdp .elementor-2553 .woocommerce-product-gallery {
@@ -3463,7 +3582,9 @@ body.eco-portal-tdp--pdp .elementor-2553 h1.product_title {
     margin: 0 0 8px !important;
 }
 
-body.eco-portal-tdp--pdp .elementor-2553 .price {
+body.eco-portal-tdp--pdp .elementor-2553 .price,
+body.eco-portal-tdp--pdp .elementor-2553 .woocommerce-variation-price .price,
+body.eco-portal-tdp--pdp .elementor-2553 .woocommerce-variation-price .price ins {
     font-size: 1.6rem !important;
     font-weight: 700 !important;
     color: #FFFFFF !important;
@@ -3471,22 +3592,613 @@ body.eco-portal-tdp--pdp .elementor-2553 .price {
     margin: 0 !important;
 }
 
+/* ============================================================================
+   6A. INTERACTIVE OPTION STUDIO SELECTORS (TDP Standard Battery PDPs — #8FBE21)
+   ============================================================================ */
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded {
+    gap: 18px !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .variations,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .variations > div,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .wc-pao-addons-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 16px !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .variations > div.eco-tdp-var-row > .label,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .variations a.reset_variations,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .wc-pao-addon-container.eco-tdp-addon-upgraded > label.wc-pao-addon-name,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .woocommerce-variation-price,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded #product-addons-total {
+    display: none !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded select.eco-tdp-opt-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .variations .value,
+body.eco-portal-tdp--pdp .elementor-2553 form.eco-tdp-opts-upgraded .wc-pao-addon-wrap {
+    position: relative !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-head__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(143, 190, 33, 0.14);
+    border: 1px solid rgba(143, 190, 33, 0.38);
+    color: #C5E86C;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-title {
+    color: #FFFFFF;
+    font-family: var(--tdp-font);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tdp-subtle);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--tdp-hairline);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-head__right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--tdp-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--tdp-hairline);
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-pill.is-required {
+    color: #C5E86C;
+    background: rgba(143, 190, 33, 0.11);
+    border-color: rgba(143, 190, 33, 0.32);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-clear {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 2px 4px !important;
+    color: var(--tdp-muted) !important;
+    font-family: var(--tdp-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    text-decoration: underline !important;
+    text-underline-offset: 2px !important;
+    transition: color 0.15s ease !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-pill[hidden],
+body.eco-portal-tdp--pdp .eco-tdp-opt-clear[hidden] {
+    display: none !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-opt-clear:hover {
+    color: #FFFFFF !important;
+}
+
+/* 01. Amperios / Variation 4-column interactive card grid */
+body.eco-portal-tdp--pdp .eco-tdp-amp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-height: 62px !important;
+    padding: 11px 8px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+    background: #0A0D13 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #FFFFFF !important;
+    font-family: var(--tdp-font) !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card:hover:not(.is-disabled):not(.is-selected) {
+    background: #121722 !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
+    transform: translateY(-1px) !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card.is-selected {
+    background: linear-gradient(180deg, rgba(143, 190, 33, 0.20) 0%, rgba(143, 190, 33, 0.07) 100%) !important;
+    border-color: var(--tdp-accent) !important;
+    box-shadow: 0 0 0 1px rgba(143, 190, 33, 0.30), 0 8px 20px rgba(143, 190, 33, 0.13) !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card.is-disabled {
+    opacity: 0.38 !important;
+    cursor: not-allowed !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--tdp-accent);
+    color: var(--tdp-accent-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.65);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__check svg {
+    width: 9px;
+    height: 9px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card.is-selected .eco-tdp-amp-card__check,
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-compact.is-selected .eco-tdp-amp-card__check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    flex-shrink: 0;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__val {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #F4F6FA;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card.is-selected .eco-tdp-amp-card__val {
+    color: #FFFFFF;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__price {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--tdp-muted);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card.is-selected .eco-tdp-amp-card__price {
+    color: #D9F395;
+    font-weight: 600;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-card__price.is-oos {
+    color: #F87171;
+}
+
+/* 02 & 03. Add-On Interactive Grids (Bolsa 4x1 compact & Cable 2x2 cards) */
+body.eco-portal-tdp--pdp .eco-tdp-addon-grid {
+    display: grid;
+    gap: 9px;
+    width: 100%;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-grid.is-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-grid.is-compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 46px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    background: #0A0D13 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    color: #E4E4E7 !important;
+    font-family: var(--tdp-font) !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-compact {
+    flex-direction: column !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+    min-height: 58px !important;
+    padding: 10px 8px !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card:hover:not(.is-disabled):not(.is-selected) {
+    background: #121722 !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-1px) !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-selected {
+    background: linear-gradient(180deg, rgba(143, 190, 33, 0.19) 0%, rgba(143, 190, 33, 0.07) 100%) !important;
+    border-color: var(--tdp-accent) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 1px rgba(143, 190, 33, 0.26) !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-none.is-selected {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(255, 255, 255, 0.34) !important;
+    box-shadow: none !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-radio {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: #06080C;
+    flex-shrink: 0;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--tdp-accent-ink);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-selected .eco-tdp-addon-radio {
+    border-color: var(--tdp-accent);
+    background: var(--tdp-accent);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-none.is-selected .eco-tdp-addon-radio {
+    border-color: #D4D8E1;
+    background: #D4D8E1;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-selected .eco-tdp-addon-radio::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card__label {
+    font-size: 12.8px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #E4E4E7;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-compact .eco-tdp-addon-card__label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-selected .eco-tdp-addon-card__label {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card__price {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #D4D8E1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card.is-selected:not(.is-none) .eco-tdp-addon-card__price {
+    color: #C5E86C;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-addon-card__price.is-muted {
+    color: var(--tdp-subtle);
+    font-weight: 500;
+}
+
+/* 04. Live Configuration Breakdown Summary Card */
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary {
+    width: 100%;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 4px 0 12px;
+    background: #090C11;
+    border: 1px solid var(--tdp-hairline);
+    box-sizing: border-box;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary.is-ready {
+    border-color: rgba(143, 190, 33, 0.32);
+    background: linear-gradient(180deg, rgba(16, 20, 29, 0.96) 0%, rgba(10, 13, 19, 0.98) 100%);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__prompt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.8px;
+    line-height: 1.45;
+    color: var(--tdp-text-2);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__prompt strong {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tdp-accent);
+    box-shadow: 0 0 0 3px rgba(143, 190, 33, 0.22);
+    flex-shrink: 0;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__hint {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 11.8px;
+    color: var(--tdp-muted);
+    line-height: 1.45;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__hint strong {
+    color: #E4E4E7;
+    font-weight: 500;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.8px;
+    color: #E4E4E7;
+    font-variant-numeric: tabular-nums;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__row strong {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__row.is-addon {
+    color: var(--tdp-muted);
+    font-size: 12.2px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__total-lbl {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__tax {
+    display: block;
+    font-size: 11px;
+    color: var(--tdp-muted);
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-pdp-summary__amount {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tactile PDP Quantity Stepper (- 1 +) flush with CTA */
+body.eco-portal-tdp--pdp .elementor-2553 .woocommerce-variation-add-to-cart {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin-top: 0 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .quantity.eco-tdp-pdp-qty {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 48px !important;
+    background: #090C11 !important;
+    border: 1px solid var(--tdp-hairline-strong) !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .eco-tdp-pdp-qty__btn {
+    width: 36px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #D4D8E1 !important;
+    font-family: var(--tdp-font) !important;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .eco-tdp-pdp-qty__btn:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #FFFFFF !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .quantity.eco-tdp-pdp-qty input.qty {
+    width: 38px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #FFFFFF !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    -moz-appearance: textfield !important;
+}
+
+body.eco-portal-tdp--pdp .elementor-2553 .quantity.eco-tdp-pdp-qty input.qty::-webkit-inner-spin-button,
+body.eco-portal-tdp--pdp .elementor-2553 .quantity.eco-tdp-pdp-qty input.qty::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+}
+
 body.eco-portal-tdp--pdp .elementor-2553 button.single_add_to_cart_button {
+    flex: 1 1 auto !important;
+    height: 48px !important;
     background: var(--tdp-accent) !important;
     border: 0 !important;
-    border-radius: 9px !important;
+    border-radius: 10px !important;
     color: var(--tdp-accent-ink) !important;
     font-family: var(--tdp-font) !important;
     font-size: 14px !important;
     font-weight: 700 !important;
-    padding: 13px 26px !important;
+    padding: 0 22px !important;
     box-shadow: none !important;
     opacity: 1 !important;
     transition: background-color 0.16s ease, opacity 0.16s ease !important;
 }
 
 body.eco-portal-tdp--pdp .elementor-2553 button.single_add_to_cart_button.disabled {
-    opacity: 0.62 !important;
+    background: #1C202B !important;
+    color: #9CA3AF !important;
+    border: 1px solid var(--tdp-hairline) !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
 }
 
 body.eco-portal-tdp--pdp .elementor-2553 button.single_add_to_cart_button:hover:not(.disabled) {
@@ -4810,4 +5522,93 @@ body.eco-portal-tdp--checkout .elementor-2116 .woocommerce-order table.shop_tabl
     body.eco-portal-tdp--cart .elementor-2115 .coupon { flex-direction: column !important; align-items: stretch !important; }
     body.eco-portal-tdp--cart .elementor-2115 .coupon input#coupon_code,
     body.eco-portal-tdp--cart .elementor-2115 .coupon button[name="apply_coupon"] { width: 100% !important; }
+
+    /* TDP Standard Battery PDP Interactive Option Grids (Mobile 390px) */
+    body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-4ae3e15,
+    body.eco-portal-tdp--pdp .elementor-2553 .elementor-element-84cb4ae {
+        padding: 20px 16px !important;
+    }
+
+    body.eco-portal-tdp--pdp .eco-tdp-amp-grid,
+    body.eco-portal-tdp--pdp .eco-tdp-addon-grid.is-compact {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.eco-portal-tdp--pdp .eco-tdp-addon-grid.is-cards {
+        grid-template-columns: 1fr !important;
+    }
+
+    body.eco-portal-tdp--pdp .elementor-2553 .woocommerce-variation-add-to-cart {
+        flex-wrap: wrap !important;
+    }
+
+    body.eco-portal-tdp--pdp .elementor-2553 .quantity.eco-tdp-pdp-qty {
+        width: auto !important;
+    }
+
+    body.eco-portal-tdp--pdp .elementor-2553 button.single_add_to_cart_button {
+        flex: 1 1 180px !important;
+        padding: 0 14px !important;
+        font-size: 13.5px !important;
+    }
+}
+
+
+/* ECOLITIO_TDP_PDP_ALIGNMENT_11_12 */
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded,
+body.eco-portal-tdp--pdp .eco-tdp-amp-grid,
+body.eco-portal-tdp--pdp .eco-tdp-addon-grid {
+    --button-spacing: 0px !important;
+}
+
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded .variations > div.eco-tdp-var-row > .label,
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded .variations tr.eco-tdp-var-row > th.label,
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded .variations a.reset_variations,
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded .wc-pao-addon-container.eco-tdp-addon-upgraded > label.wc-pao-addon-name,
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded .woocommerce-variation-price,
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded #product-addons-total {
+    display: none !important;
+}
+
+body.eco-portal-tdp--pdp form.eco-tdp-opts-upgraded select.eco-tdp-opt-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+
+body.eco-portal-tdp--pdp .eco-tdp-amp-grid,
+body.eco-portal-tdp--pdp .eco-tdp-addon-grid {
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    grid-auto-rows: 1fr !important;
+}
+
+body.eco-portal-tdp--pdp form.cart button.eco-tdp-amp-card,
+body.eco-portal-tdp--pdp form.cart button.eco-tdp-amp-card:not(:first-child),
+body.eco-portal-tdp--pdp form.cart button.eco-tdp-addon-card,
+body.eco-portal-tdp--pdp form.cart button.eco-tdp-addon-card:not(:first-child) {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: 0 !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 1024px) {
+    body.eco-portal-tdp--pdp .eco-tdp-amp-grid,
+    body.eco-portal-tdp--pdp .eco-tdp-addon-grid.is-compact {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
 }

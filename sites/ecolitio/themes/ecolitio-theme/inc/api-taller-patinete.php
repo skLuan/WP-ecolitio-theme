@@ -1,4 +1,10 @@
 <?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/* ECOLITIO_TDP_B2B_API_START */
 /**
  * EcoLitio B2B Manufacturing API — Taller del Patinete Integration
  *
@@ -20,10 +26,6 @@
  * @package Ecolitio
  * @since   1.5.0
  */
-
-if (!defined('ABSPATH')) {
-    exit;
-}
 
 define('ECOLITIO_TDP_API_NAMESPACE', 'ecolitio-b2b/v1');
 define('ECOLITIO_TDP_KEYS_OPTION', 'ecolitio_tdp_api_keys_v1');
@@ -362,6 +364,299 @@ function ecolitio_tdp_pick($src, $keys, $default = null)
         }
     }
     return $default;
+}
+
+/**
+ * Normalize country input ("España" / "Spain" / "es") to ISO-2 code.
+ *
+ * @param string $raw_country Raw country value.
+ * @return string
+ */
+function ecolitio_tdp_normalize_country($raw_country)
+{
+    $c = trim((string) $raw_country);
+    if ($c === '') {
+        return 'ES';
+    }
+    $norm = strtoupper(remove_accents($c));
+    $map  = array(
+        'ES' => 'ES', 'ESP' => 'ES', 'ESPANA' => 'ES', 'SPAIN' => 'ES',
+        'PT' => 'PT', 'PRT' => 'PT', 'PORTUGAL' => 'PT',
+        'AD' => 'AD', 'AND' => 'AD', 'ANDORRA' => 'AD',
+        'FR' => 'FR', 'FRA' => 'FR', 'FRANCIA' => 'FR', 'FRANCE' => 'FR',
+        'IT' => 'IT', 'ITA' => 'IT', 'ITALIA' => 'IT', 'ITALY' => 'IT',
+        'DE' => 'DE', 'DEU' => 'DE', 'ALEMANIA' => 'DE', 'GERMANY' => 'DE',
+    );
+    if (isset($map[$norm])) {
+        return $map[$norm];
+    }
+    if (preg_match('/^[A-Z]{2}$/', $norm)) {
+        return $norm;
+    }
+    return sanitize_text_field($c);
+}
+
+/**
+ * Resolve WooCommerce state/province code (e.g. "Madrid" -> "M", or CP "41001" -> "SE")
+ * so GLS / WooCommerce shipping labels always show the exact official province.
+ */
+function ecolitio_tdp_resolve_wc_state($raw_state, $postcode = '', $country = 'ES')
+{
+    $s         = trim((string) $raw_state);
+    $wc_states = (function_exists('WC') && WC()->countries) ? WC()->countries->get_states($country) : array();
+
+    if ($s !== '' && is_array($wc_states) && !empty($wc_states)) {
+        $up = strtoupper($s);
+        if (isset($wc_states[$up])) {
+            return $up;
+        }
+        $clean = strtolower(trim(preg_replace('/[^a-z0-9\s\/]+/i', ' ', remove_accents($s))));
+        $clean = preg_replace('/\s+/', ' ', $clean);
+
+        if ($country === 'ES') {
+            $es_aliases = array(
+                'la coruna' => 'C', 'a coruna' => 'C', 'coruna' => 'C',
+                'orense' => 'OR', 'ourense' => 'OR',
+                'gerona' => 'GI', 'girona' => 'GI',
+                'lerida' => 'L', 'lleida' => 'L',
+                'vizcaya' => 'BI', 'bizkaia' => 'BI',
+                'guipuzcoa' => 'SS', 'gipuzkoa' => 'SS',
+                'alava' => 'VI', 'araba' => 'VI', 'araba/alava' => 'VI',
+                'baleares' => 'PM', 'islas baleares' => 'PM', 'illes balears' => 'PM', 'balears' => 'PM', 'mallorca' => 'PM', 'menorca' => 'PM', 'ibiza' => 'PM', 'eivissa' => 'PM',
+                'las palmas' => 'GC', 'gran canaria' => 'GC',
+                'santa cruz de tenerife' => 'TF', 'tenerife' => 'TF',
+                'castellon' => 'CS', 'castello' => 'CS',
+                'alicante' => 'A', 'alacant' => 'A',
+                'valencia' => 'V',
+                'navarra' => 'NA', 'nafarroa' => 'NA',
+                'la rioja' => 'LO', 'rioja' => 'LO',
+                'asturias' => 'O', 'principado de asturias' => 'O',
+                'cantabria' => 'S',
+                'murcia' => 'MU', 'region de murcia' => 'MU',
+                'comunidad de madrid' => 'M', 'madrid' => 'M',
+            );
+            if (isset($es_aliases[$clean])) {
+                return $es_aliases[$clean];
+            }
+        }
+
+        foreach ($wc_states as $code => $label) {
+            $norm_lbl = strtolower(trim(preg_replace('/[^a-z0-9\s\/]+/i', ' ', remove_accents(wp_strip_all_tags((string) $label)))));
+            $norm_lbl = preg_replace('/\s+/', ' ', $norm_lbl);
+            if ($norm_lbl === $clean) {
+                return (string) $code;
+            }
+        }
+    }
+
+    if ($country === 'ES') {
+        $cp_digits = preg_replace('/\D+/', '', (string) $postcode);
+        if (strlen($cp_digits) === 5) {
+            $prefix = substr($cp_digits, 0, 2);
+            $cp_map = array(
+                '01' => 'VI', '02' => 'AB', '03' => 'A',  '04' => 'AL', '05' => 'AV',
+                '06' => 'BA', '07' => 'PM', '08' => 'B',  '09' => 'BU', '10' => 'CC',
+                '11' => 'CA', '12' => 'CS', '13' => 'CR', '14' => 'CO', '15' => 'C',
+                '16' => 'CU', '17' => 'GI', '18' => 'GR', '19' => 'GU', '20' => 'SS',
+                '21' => 'H',  '22' => 'HU', '23' => 'J',  '24' => 'LE', '25' => 'L',
+                '26' => 'LO', '27' => 'LU', '28' => 'M',  '29' => 'MA', '30' => 'MU',
+                '31' => 'NA', '32' => 'OR', '33' => 'O',  '34' => 'P',  '35' => 'GC',
+                '36' => 'PO', '37' => 'SA', '38' => 'TF', '39' => 'S',  '40' => 'SG',
+                '41' => 'SE', '42' => 'SO', '43' => 'T',  '44' => 'TE', '45' => 'TO',
+                '46' => 'V',  '47' => 'VA', '48' => 'BI', '49' => 'ZA', '50' => 'Z',
+                '51' => 'CE', '52' => 'ML',
+            );
+            if (isset($cp_map[$prefix])) {
+                return $cp_map[$prefix];
+            }
+        }
+    }
+
+    return sanitize_text_field($s);
+}
+
+/**
+ * Build clean default B2B billing array for Taller del Patinete (Customer 7).
+ */
+function ecolitio_tdp_get_default_b2b_billing($b2b_user_id)
+{
+    $u_obj = $b2b_user_id ? get_userdata($b2b_user_id) : null;
+    $city  = ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_city', true) : '') ?: 'Tarragona';
+    $city  = trim(preg_replace('/,\s*Espa(?:ñ|n)a$/iu', '', (string) $city)) ?: 'Tarragona';
+    $cp    = ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_postcode', true) : '') ?: '43006';
+    $state = ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_state', true) : '') ?: 'T';
+    if (strpos(trim((string) $cp), '43') === 0 && strtoupper(trim((string) $state)) === 'B') {
+        $state = 'T';
+    }
+
+    return array(
+        'first_name' => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_first_name', true) : '') ?: 'Raul',
+        'last_name'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_last_name', true) : '') ?: 'Gaya Molina',
+        'company'    => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_company', true) : '') ?: 'Taller del Patinete',
+        'email'      => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_email', true) : '') ?: ($u_obj ? $u_obj->user_email : 'Tallerdelpatinete@gmail.com'),
+        'phone'      => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_phone', true) : '') ?: '679190653',
+        'address_1'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_address_1', true) : '') ?: 'Camí Vell de Salou, 2',
+        'address_2'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_address_2', true) : '') ?: 'Nave 4B GAMO',
+        'city'       => $city,
+        'state'      => $state,
+        'postcode'   => $cp,
+        'country'    => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_country', true) : '') ?: 'ES',
+    );
+}
+
+/**
+ * Extract optional end-customer shipping address from API payload.
+ * Supports Spanish and WooCommerce keys under nested objects (`cliente`, `datos_envio`,
+ * `envio_cliente`, `direccion_envio`, `shipping`, `destinatario`, `datos_cliente`, `envio`, `customer`)
+ * or flat root keys (`cliente_*`, `envio_*`, `shipping_*`).
+ * When absent or empty, cleanly falls back to Taller del Patinete default B2B address.
+ * When present, validates essential delivery fields (`nombre`, `direccion`, `codigo_postal`, `ciudad`)
+ * and normalizes Spanish WooCommerce province codes (`Madrid` -> `M`, CP `41001` -> `SE`).
+ */
+function ecolitio_tdp_resolve_shipping_override($payload, $default_billing)
+{
+    $default_shipping = $default_billing;
+    unset($default_shipping['email']);
+
+    // Allow explicit opt-out ("tipo_envio": "taller" or "al_cliente": false)
+    $tipo_envio = strtolower(trim((string) ecolitio_tdp_pick($payload, array('tipo_envio', 'destino_envio', 'shipping_target'), '')));
+    $al_cliente_raw = ecolitio_tdp_pick($payload, array('al_cliente', 'enviar_al_cliente', 'envio_directo'), null);
+    if (
+        in_array($tipo_envio, array('taller', 'taller_del_patinete', 'defecto', 'default'), true)
+        || (!is_array($al_cliente_raw) && ($al_cliente_raw === false || in_array(strtolower(trim((string) $al_cliente_raw)), array('false', '0', 'no', 'off', 'taller'), true)))
+    ) {
+        return array(
+            'target'         => 'taller',
+            'valid'          => true,
+            'errors'         => array(),
+            'address'        => $default_shipping,
+            'email'          => '',
+            'shipping_notes' => '',
+        );
+    }
+
+    $forced_direct = (
+        in_array($tipo_envio, array('cliente', 'cliente_final', 'directo'), true)
+        || (!is_array($al_cliente_raw) && ($al_cliente_raw === true || in_array(strtolower(trim((string) $al_cliente_raw)), array('true', '1', 'si', 'sí', 'yes', 'cliente'), true)))
+    );
+
+    // 1. Collect candidate object from nested aliases
+    $raw_ship = null;
+    foreach (array('cliente', 'datos_envio', 'datos_cliente', 'envio_cliente', 'direccion_envio', 'shipping', 'destinatario', 'customer', 'envio') as $k) {
+        if (isset($payload[$k]) && is_array($payload[$k]) && !empty($payload[$k])) {
+            if ($k === 'envio') {
+                // Only treat `envio` as recipient address if it contains recipient/address keys (not carrier tracking)
+                $is_addr = false;
+                foreach (array('nombre', 'nombre_completo', 'first_name', 'direccion', 'address_1', 'codigo_postal', 'cp', 'postcode') as $ak) {
+                    if (!empty($payload['envio'][$ak])) {
+                        $is_addr = true;
+                        break;
+                    }
+                }
+                if (!$is_addr) {
+                    continue;
+                }
+            }
+            $raw_ship = $payload[$k];
+            break;
+        }
+    }
+
+    // 2. Also support flat root keys (`cliente_nombre`, `envio_direccion`, `shipping_address_1`, etc.)
+    if (!is_array($raw_ship)) {
+        $raw_ship = array();
+    }
+    $flat_map = array(
+        'first_name' => array('cliente_nombre', 'cliente_nombre_completo', 'envio_nombre', 'shipping_first_name', 'destinatario_nombre'),
+        'last_name'  => array('cliente_apellidos', 'envio_apellidos', 'shipping_last_name', 'destinatario_apellidos'),
+        'company'    => array('cliente_empresa', 'envio_empresa', 'shipping_company'),
+        'address_1'  => array('cliente_direccion', 'cliente_direccion_1', 'envio_direccion', 'envio_direccion_1', 'shipping_address_1', 'destinatario_direccion'),
+        'address_2'  => array('cliente_direccion_2', 'envio_direccion_2', 'shipping_address_2', 'envio_piso', 'cliente_piso'),
+        'city'       => array('cliente_ciudad', 'cliente_localidad', 'envio_ciudad', 'envio_localidad', 'shipping_city'),
+        'state'      => array('cliente_provincia', 'envio_provincia', 'shipping_state'),
+        'postcode'   => array('cliente_cp', 'cliente_codigo_postal', 'envio_cp', 'envio_codigo_postal', 'shipping_postcode'),
+        'country'    => array('cliente_pais', 'envio_pais', 'shipping_country'),
+        'phone'      => array('cliente_telefono', 'envio_telefono', 'shipping_phone', 'destinatario_telefono'),
+        'email'      => array('cliente_email', 'envio_email', 'shipping_email', 'destinatario_email'),
+        'notes'      => array('notas_envio', 'observaciones_envio', 'instrucciones_entrega', 'shipping_notes'),
+    );
+    foreach ($flat_map as $norm_k => $aliases) {
+        if (!array_key_exists($norm_k, $raw_ship) || $raw_ship[$norm_k] === '' || $raw_ship[$norm_k] === null) {
+            $v = ecolitio_tdp_pick($payload, $aliases, '');
+            if ($v !== '' && $v !== null) {
+                $raw_ship[$norm_k] = $v;
+            }
+        }
+    }
+
+    // 3. Read normalized fields supporting Spanish & English aliases (NEVER inherit Taller del Patinete data!)
+    $first_name = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('first_name', 'nombre', 'nombre_completo', 'full_name', 'name', 'destinatario'), ''));
+    $last_name  = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('last_name', 'apellidos', 'apellido'), ''));
+    if ($first_name !== '' && $last_name === '' && strpos($first_name, ' ') !== false) {
+        $parts      = preg_split('/\s+/', $first_name, 2);
+        $first_name = trim((string) ($parts[0] ?? ''));
+        $last_name  = trim((string) ($parts[1] ?? ''));
+    }
+
+    $company    = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('company', 'empresa', 'razon_social'), ''));
+    $address_1  = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('address_1', 'direccion_1', 'direccion', 'address', 'calle', 'domicilio'), ''));
+    $address_2  = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('address_2', 'direccion_2', 'piso', 'puerta', 'bloque', 'escalera', 'complemento'), ''));
+    $city       = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('city', 'ciudad', 'localidad', 'poblacion', 'población', 'municipio'), ''));
+    $raw_state  = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('state', 'provincia', 'estado'), ''));
+    $postcode   = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('postcode', 'codigo_postal', 'cp', 'postal_code', 'zip'), ''));
+    $country    = ecolitio_tdp_normalize_country((string) ecolitio_tdp_pick($raw_ship, array('country', 'pais', 'país'), ''));
+    $state      = ecolitio_tdp_resolve_wc_state($raw_state, $postcode, $country);
+    $phone      = sanitize_text_field((string) ecolitio_tdp_pick($raw_ship, array('phone', 'telefono', 'teléfono', 'tel', 'movil', 'móvil'), ''));
+    $email      = sanitize_email((string) ecolitio_tdp_pick($raw_ship, array('email', 'correo', 'correo_electronico', 'mail'), ''));
+    $ship_notes = sanitize_textarea_field((string) ecolitio_tdp_pick($raw_ship, array('notas', 'notas_envio', 'observaciones', 'observaciones_envio', 'notes', 'instrucciones'), ''));
+
+    // If no customer shipping fields were provided (and direct shipping was not forced), use Taller del Patinete default
+    $has_customer_data = ($first_name !== '' || $last_name !== '' || $company !== '' || $address_1 !== '' || $address_2 !== '' || $city !== '' || $raw_state !== '' || $postcode !== '' || $phone !== '' || $email !== '');
+    if (!$has_customer_data && !$forced_direct) {
+        return array(
+            'target'         => 'taller',
+            'valid'          => true,
+            'errors'         => array(),
+            'address'        => $default_shipping,
+            'email'          => '',
+            'shipping_notes' => '',
+        );
+    }
+
+    // Validate mandatory delivery fields when direct customer shipping is active
+    $errors = array();
+    if ($first_name === '') {
+        $errors[] = 'Envío directo al cliente: falta el campo obligatorio "nombre" (en "cliente" o "datos_envio").';
+    }
+    if ($address_1 === '') {
+        $errors[] = 'Envío directo al cliente: falta el campo obligatorio "direccion" (en "cliente" o "datos_envio").';
+    }
+    if ($postcode === '') {
+        $errors[] = 'Envío directo al cliente: falta el campo obligatorio "codigo_postal" o "cp" (en "cliente" o "datos_envio").';
+    }
+    if ($city === '') {
+        $errors[] = 'Envío directo al cliente: falta el campo obligatorio "ciudad" (en "cliente" o "datos_envio").';
+    }
+
+    return array(
+        'target'         => 'cliente',
+        'valid'          => empty($errors),
+        'errors'         => $errors,
+        'address'        => array(
+            'first_name' => $first_name,
+            'last_name'  => $last_name,
+            'company'    => $company,
+            'address_1'  => $address_1,
+            'address_2'  => $address_2,
+            'city'       => $city,
+            'state'      => $state,
+            'postcode'   => $postcode,
+            'country'    => $country,
+            'phone'      => $phone,
+        ),
+        'email'          => $email,
+        'shipping_notes' => $ship_notes,
+    );
 }
 
 /**
@@ -741,24 +1036,51 @@ function ecolitio_tdp_get_status_label($status_slug)
 {
     $slug       = preg_replace('/^wc-/', '', strtolower(trim((string) $status_slug)));
     $status_map = array(
-        'pending'    => 'Pendiente',
-        'on-hold'    => 'En espera',
-        'processing' => 'En fabricación (Procesando)',
-        'shipped'    => 'Enviado',
-        'completed'  => 'Completado / Listo',
-        'cancelled'  => 'Anulado',
-        'refunded'   => 'Reembolsado',
-        'failed'     => 'Fallido',
+        'pending'       => 'Pendiente',
+        'received'      => 'Recibido',
+        'on-hold'       => 'En espera',
+        'processing'    => 'En fabricación (Procesando)',
+        'awaiting-ship' => 'En espera de envío',
+        'manufacturing' => 'En fabricación',
+        'repairing'     => 'En reparación',
+        'shipped'       => 'En tránsito',
+        'completed'     => 'Completado / Listo',
+        'cancelled'     => 'Anulado',
+        'refunded'      => 'Reembolsado',
+        'failed'        => 'Fallido',
     );
     return $status_map[$slug] ?? ucfirst($slug);
 }
 
 /**
- * Register custom WooCommerce order status `wc-shipped` ("Enviado").
+ * Register custom WooCommerce order statuses:
+ * - `wc-received` ("Recibido")
+ * - `wc-awaiting-ship` ("En espera de envío")
+ * - `wc-shipped` ("Enviado")
  */
 add_action('init', 'ecolitio_tdp_register_shipped_order_status', 10);
 function ecolitio_tdp_register_shipped_order_status()
 {
+    register_post_status('wc-received', array(
+        'label'                     => 'Recibido',
+        'public'                    => true,
+        'exclude_from_search'       => false,
+        'show_in_admin_all_list'    => true,
+        'show_in_admin_status_list' => true,
+        /* translators: %s: order count */
+        'label_count'               => _n_noop('Recibido <span class="count">(%s)</span>', 'Recibidos <span class="count">(%s)</span>', 'ecolitio'),
+    ));
+
+    register_post_status('wc-awaiting-ship', array(
+        'label'                     => 'En espera de envío',
+        'public'                    => true,
+        'exclude_from_search'       => false,
+        'show_in_admin_all_list'    => true,
+        'show_in_admin_status_list' => true,
+        /* translators: %s: order count */
+        'label_count'               => _n_noop('En espera de envío <span class="count">(%s)</span>', 'En espera de envío <span class="count">(%s)</span>', 'ecolitio'),
+    ));
+
     register_post_status('wc-shipped', array(
         'label'                     => 'Enviado',
         'public'                    => true,
@@ -773,17 +1095,27 @@ function ecolitio_tdp_register_shipped_order_status()
 add_filter('wc_order_statuses', 'ecolitio_tdp_add_shipped_to_wc_statuses', 20);
 function ecolitio_tdp_add_shipped_to_wc_statuses($order_statuses)
 {
-    $updated = array();
-    $added   = false;
+    $updated        = array();
+    $added_received = false;
+    $added_shipping = false;
     foreach ($order_statuses as $key => $label) {
         $updated[$key] = $label;
+        if ($key === 'wc-pending') {
+            $updated['wc-received'] = 'Recibido';
+            $added_received         = true;
+        }
         if ($key === 'wc-processing') {
-            $updated['wc-shipped'] = 'Enviado';
-            $added                 = true;
+            $updated['wc-awaiting-ship'] = 'En espera de envío';
+            $updated['wc-shipped']       = 'Enviado';
+            $added_shipping              = true;
         }
     }
-    if (!$added) {
-        $updated['wc-shipped'] = 'Enviado';
+    if (!$added_received) {
+        $updated['wc-received'] = 'Recibido';
+    }
+    if (!$added_shipping) {
+        $updated['wc-awaiting-ship'] = 'En espera de envío';
+        $updated['wc-shipped']       = 'Enviado';
     }
     return $updated;
 }
@@ -791,8 +1123,10 @@ function ecolitio_tdp_add_shipped_to_wc_statuses($order_statuses)
 add_filter('woocommerce_order_is_paid_statuses', 'ecolitio_tdp_include_shipped_paid_status');
 function ecolitio_tdp_include_shipped_paid_status($statuses)
 {
-    if (!in_array('shipped', $statuses, true)) {
-        $statuses[] = 'shipped';
+    foreach (array('received', 'awaiting-ship', 'shipped') as $st) {
+        if (!in_array($st, $statuses, true)) {
+            $statuses[] = $st;
+        }
     }
     return $statuses;
 }
@@ -800,10 +1134,47 @@ function ecolitio_tdp_include_shipped_paid_status($statuses)
 add_filter('woocommerce_reports_order_statuses', 'ecolitio_tdp_include_shipped_reports_status');
 function ecolitio_tdp_include_shipped_reports_status($statuses)
 {
-    if (is_array($statuses) && !in_array('shipped', $statuses, true)) {
-        $statuses[] = 'shipped';
+    if (is_array($statuses)) {
+        foreach (array('received', 'awaiting-ship', 'shipped') as $st) {
+            if (!in_array($st, $statuses, true)) {
+                $statuses[] = $st;
+            }
+        }
     }
     return $statuses;
+}
+
+// Acciones en lote compatibles con HPOS y Legacy CPT para Recibido, En espera de envío y Enviado
+add_filter('bulk_actions-woocommerce_page_wc-orders', 'ecolitio_tdp_add_custom_statuses_bulk_actions');
+add_filter('bulk_actions-edit-shop_order', 'ecolitio_tdp_add_custom_statuses_bulk_actions');
+function ecolitio_tdp_add_custom_statuses_bulk_actions($actions)
+{
+    $actions['mark_received']      = 'Cambiar estado a Recibido';
+    $actions['mark_awaiting_ship'] = 'Cambiar estado a En espera de envío';
+    $actions['mark_shipped']       = 'Cambiar estado a Enviado';
+    return $actions;
+}
+
+add_filter('handle_bulk_actions-woocommerce_page_wc-orders', 'ecolitio_tdp_handle_custom_statuses_bulk_actions', 10, 3);
+add_filter('handle_bulk_actions-edit-shop_order', 'ecolitio_tdp_handle_custom_statuses_bulk_actions', 10, 3);
+function ecolitio_tdp_handle_custom_statuses_bulk_actions($redirect_to, $action, $ids)
+{
+    $map = array(
+        'mark_received'      => array('received', 'Estado cambiado a Recibido en lote.'),
+        'mark_awaiting_ship' => array('awaiting-ship', 'Estado cambiado a En espera de envío en lote.'),
+        'mark_shipped'       => array('shipped', 'Estado cambiado a Enviado en lote.'),
+    );
+    if (!isset($map[$action]) || empty($ids)) {
+        return $redirect_to;
+    }
+    list($new_status, $note) = $map[$action];
+    foreach ((array) $ids as $oid) {
+        $ord = wc_get_order((int) $oid);
+        if ($ord && is_a($ord, 'WC_Order')) {
+            $ord->update_status($new_status, $note);
+        }
+    }
+    return $redirect_to;
 }
 
 add_action('admin_head', 'ecolitio_tdp_shipped_status_admin_css');
@@ -811,13 +1182,54 @@ function ecolitio_tdp_shipped_status_admin_css()
 {
     ?>
     <style>
+        .order-status.status-received {
+            background: #ccfbf1 !important;
+            color: #0f766e !important;
+            font-weight: 700;
+        }
+        .order-status.status-awaiting-ship {
+            background: #fef3c7 !important;
+            color: #b45309 !important;
+            font-weight: 700;
+        }
         .order-status.status-shipped {
             background: #dbeafe !important;
             color: #1d4ed8 !important;
-            font-weight: 600;
+            font-weight: 700;
         }
     </style>
     <?php
+}
+
+// Tarjetas informativas en "Mi Cuenta -> Ver Pedido" para "Recibido" y "En espera de envío"
+add_action('woocommerce_order_details_before_order_table', 'ecolitio_render_customer_custom_status_box', 9, 1);
+function ecolitio_render_customer_custom_status_box($order)
+{
+    if (!is_a($order, 'WC_Order')) {
+        return;
+    }
+    $st = $order->get_status();
+    if ($st === 'received') {
+        ?>
+        <div id="ecolitio-customer-received-card" style="background:#11161d;color:#ffffff;border:1.5px solid #b6e925;border-radius:14px;padding:18px 22px;margin:0 0 22px 0;box-shadow:0 10px 26px rgba(0,0,0,0.28);">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="display:inline-block;background:#b6e925;color:#0b0f14;font-size:11px;font-weight:900;letter-spacing:0.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px;">RECIBIDO</span>
+                <strong style="font-size:16px;letter-spacing:0.2px;color:#ffffff;">Hemos recibido tu pedido</strong>
+            </div>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#cbd5e1;">Nuestro equipo técnico ya tiene registrado tu pedido y lo revisará para pasar a preparación y fabricación. Podrás consultar cualquier actualización directamente desde aquí.</p>
+        </div>
+        <?php
+    } elseif ($st === 'awaiting-ship') {
+        ?>
+        <div id="ecolitio-customer-awaiting-ship-card" style="background:#11161d;color:#ffffff;border:1.5px solid #b6e925;border-radius:14px;padding:18px 22px;margin:0 0 22px 0;box-shadow:0 10px 26px rgba(0,0,0,0.28);">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:900;letter-spacing:0.8px;text-transform:uppercase;padding:4px 10px;border-radius:999px;">EN ESPERA DE ENVÍO</span>
+                <strong style="font-size:16px;letter-spacing:0.2px;color:#ffffff;">Tu pedido está listo para salir</strong>
+            </div>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#cbd5e1;">Tu pedido ya está fabricado y preparado en nuestras instalaciones, a la espera de recogida por parte de la agencia de transporte.</p>
+        </div>
+        <?php
+    }
 }
 
 /**
@@ -1127,8 +1539,10 @@ function ecolitio_tdp_render_shipping_metabox($post_or_order)
         return;
     }
 
-    $is_tdp   = ($order->get_meta('_tdp_api_order', true) === '1');
-    $ext_ref  = (string) $order->get_meta('_tdp_external_ref', true);
+    $is_tdp      = ($order->get_meta('_tdp_api_order', true) === '1');
+    $ext_ref     = (string) $order->get_meta('_tdp_external_ref', true);
+    $ship_target = (string) $order->get_meta('_tdp_shipping_target', true);
+    $cli_email   = (string) $order->get_meta('_tdp_client_email', true);
     $carrier  = (string) $order->get_meta('_tdp_shipping_carrier', true);
     $tracking = (string) $order->get_meta('_tdp_shipping_tracking', true);
     $url      = (string) $order->get_meta('_tdp_shipping_url', true);
@@ -1147,6 +1561,14 @@ function ecolitio_tdp_render_shipping_metabox($post_or_order)
     <?php if ($is_tdp) : ?>
         <p style="margin:0 0 10px;padding:6px 8px;background:#f0fdf4;border-left:3px solid #16a34a;font-size:12px;">
             <strong>Pedido API Taller del Patinete</strong><?php echo $ext_ref ? '<br>Ref.: <code>' . esc_html($ext_ref) . '</code>' : ''; ?>
+            <?php if ($ship_target === 'cliente') : ?>
+                <br><span style="color:#b45309;font-weight:700;">Envío directo al cliente final</span>
+                <?php if ($cli_email !== '') : ?>
+                    <br>Email cliente: <code><?php echo esc_html($cli_email); ?></code>
+                <?php endif; ?>
+            <?php else : ?>
+                <br><span>Destino: Taller del Patinete</span>
+            <?php endif; ?>
         </p>
     <?php endif; ?>
     <p style="margin:0 0 8px;">
@@ -1176,11 +1598,11 @@ function ecolitio_tdp_render_shipping_metabox($post_or_order)
         <input type="datetime-local" id="tdp_shipping_date" name="tdp_shipping_date" value="<?php echo esc_attr($date_local); ?>" style="width:100%;">
         <span style="font-size:11px;color:#646970;">Si se deja vacío al guardar el seguimiento, se usa la hora actual.</span>
     </p>
-    <?php if (in_array($order->get_status(), array('on-hold', 'processing', 'pending'), true)) : ?>
+    <?php if (in_array($order->get_status(), array('on-hold', 'pending', 'received', 'processing', 'manufacturing', 'repairing', 'awaiting-ship'), true)) : ?>
         <p style="margin:0 0 6px;">
             <label>
                 <input type="checkbox" name="tdp_mark_as_shipped" value="1" <?php checked($tracking === ''); ?>>
-                Marcar como <strong>Enviado</strong> al guardar seguimiento
+                Marcar como <strong>En tránsito</strong> al guardar seguimiento
             </label>
         </p>
     <?php endif; ?>
@@ -1195,6 +1617,26 @@ function ecolitio_tdp_render_shipping_metabox($post_or_order)
 /**
  * Save Shipping / Tracking Metabox fields & dispatch `envio` webhook if changed.
  */
+add_action('woocommerce_admin_order_data_after_shipping_address', 'ecolitio_tdp_render_admin_shipping_extras', 20, 1);
+function ecolitio_tdp_render_admin_shipping_extras($order)
+{
+    if (!is_a($order, 'WC_Order') || $order->get_meta('_tdp_api_order', true) !== '1') {
+        return;
+    }
+    $target     = (string) $order->get_meta('_tdp_shipping_target', true);
+    $cli_email  = (string) $order->get_meta('_tdp_client_email', true);
+    $ship_notes = (string) $order->get_meta('_tdp_shipping_notes', true);
+    if ($target === 'cliente') {
+        echo '<p style="margin-top:8px;"><strong>Destino B2B:</strong> <span style="color:#b45309;font-weight:700;">Envío directo al cliente final</span></p>';
+    }
+    if ($cli_email !== '') {
+        echo '<p><strong>Email del destinatario:</strong><br><a href="mailto:' . esc_attr($cli_email) . '">' . esc_html($cli_email) . '</a></p>';
+    }
+    if ($ship_notes !== '') {
+        echo '<p><strong>Indicaciones de entrega:</strong><br>' . esc_html($ship_notes) . '</p>';
+    }
+}
+
 add_action('woocommerce_process_shop_order_meta', 'ecolitio_tdp_save_shipping_metabox', 60, 2);
 function ecolitio_tdp_save_shipping_metabox($order_id, $order_or_post = null)
 {
@@ -1302,6 +1744,24 @@ function ecolitio_tdp_serialize_order($order, $idempotent_hit = false)
         );
     }
 
+    $ship_target = (string) $order->get_meta('_tdp_shipping_target', true);
+    if ($ship_target === '') {
+        $ship_target = 'taller';
+    }
+    $shipping_address_out = array(
+        'nombre'        => $order->get_shipping_first_name(),
+        'apellidos'     => $order->get_shipping_last_name(),
+        'empresa'       => $order->get_shipping_company(),
+        'direccion_1'   => $order->get_shipping_address_1(),
+        'direccion_2'   => $order->get_shipping_address_2(),
+        'ciudad'        => $order->get_shipping_city(),
+        'provincia'     => $order->get_shipping_state(),
+        'codigo_postal' => $order->get_shipping_postcode(),
+        'pais'          => $order->get_shipping_country(),
+        'telefono'      => method_exists($order, 'get_shipping_phone') ? $order->get_shipping_phone() : (string) $order->get_meta('_shipping_phone', true),
+        'email'         => (string) $order->get_meta('_tdp_client_email', true),
+    );
+
     return array(
         'ecolitio_order_id'  => $order->get_id(),
         'order_number'       => $order->get_order_number(),
@@ -1310,6 +1770,8 @@ function ecolitio_tdp_serialize_order($order, $idempotent_hit = false)
         'estado_codigo'      => $status_slug,
         'estado_etiqueta'    => ecolitio_tdp_get_status_label($status_slug),
         'idempotent_replay'  => $idempotent_hit,
+        'destino_envio'      => $ship_target,
+        'direccion_envio'    => $shipping_address_out,
         'envio'              => ecolitio_tdp_get_order_shipping_data($order),
         'moneda'             => $order->get_currency(),
         'importes'           => array(
@@ -1353,7 +1815,7 @@ function ecolitio_tdp_find_order_by_external_ref($external_ref, $include_cancell
         return null;
     }
 
-    $statuses = array('wc-pending', 'wc-on-hold', 'wc-processing', 'wc-shipped', 'wc-completed');
+    $statuses = array('wc-pending', 'wc-received', 'wc-on-hold', 'wc-processing', 'wc-manufacturing', 'wc-repairing', 'wc-awaiting-ship', 'wc-shipped', 'wc-completed');
     if ($include_cancelled) {
         $statuses[] = 'wc-cancelled';
         $statuses[] = 'wc-refunded';
@@ -1462,6 +1924,21 @@ function ecolitio_tdp_rest_get_catalog_options()
             'voltimetro (true | false)',
             'unidades (por defecto 1)',
             'notas',
+            'tipo_envio ("taller" por defecto | "cliente")',
+            'cliente / direccion_envio (objeto opcional con nombre, apellidos, empresa, direccion, direccion_2, ciudad, provincia, codigo_postal, pais, telefono, email; si se omite se usa Taller del Patinete)',
+        ),
+        'esquema_envio_cliente' => array(
+            'nombre'        => 'string (opcional; si falta junto con direccion se usa Taller del Patinete)',
+            'apellidos'     => 'string',
+            'empresa'       => 'string (opcional)',
+            'direccion'     => 'string (calle y número)',
+            'direccion_2'   => 'string (piso, puerta, etc.)',
+            'ciudad'        => 'string',
+            'provincia'     => 'string',
+            'codigo_postal' => 'string',
+            'pais'          => 'string (por defecto "ES")',
+            'telefono'      => 'string',
+            'email'         => 'string (opcional, útil para seguimiento de agencia)',
         ),
     ), 200);
 }
@@ -1536,6 +2013,12 @@ function ecolitio_tdp_rest_create_battery_order($request)
         } else {
             $normalized_specs[] = $res['spec'];
         }
+    }
+
+    $default_billing = ecolitio_tdp_get_default_b2b_billing($b2b_user_id);
+    $ship_resolved   = ecolitio_tdp_resolve_shipping_override($payload, $default_billing);
+    if (empty($ship_resolved['valid'])) {
+        $all_errors = array_merge($all_errors, $ship_resolved['errors']);
     }
 
     if (!empty($all_errors)) {
@@ -1652,34 +2135,26 @@ function ecolitio_tdp_rest_create_battery_order($request)
         $note_blocks[] = implode("\n", $note_lines);
     }
 
-    // Populate B2B Billing & Shipping from Customer 7 (Taller del Patinete) with defaults & optional shipping override
-    $u_obj = $b2b_user_id ? get_userdata($b2b_user_id) : null;
-    $billing = array(
-        'first_name' => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_first_name', true) : '') ?: 'Raul',
-        'last_name'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_last_name', true) : '') ?: 'Gaya Molina',
-        'company'    => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_company', true) : '') ?: 'Taller del Patinete',
-        'email'      => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_email', true) : '') ?: ($u_obj ? $u_obj->user_email : 'Tallerdelpatinete@gmail.com'),
-        'phone'      => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_phone', true) : '') ?: '679190653',
-        'address_1'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_address_1', true) : '') ?: 'Camí Vell de Salou, 2',
-        'address_2'  => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_address_2', true) : '') ?: 'Nave 4B GAMO',
-        'city'       => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_city', true) : '') ?: 'Tarragona',
-        'state'      => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_state', true) : '') ?: 'T',
-        'postcode'   => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_postcode', true) : '') ?: '43006',
-        'country'    => ($b2b_user_id ? get_user_meta($b2b_user_id, 'billing_country', true) : '') ?: 'ES',
-    );
+    // Populate B2B Billing (always Taller del Patinete) & Shipping (validated above via $ship_resolved)
+    $billing = $default_billing;
     $order->set_address($billing, 'billing');
+    $ship_target    = $ship_resolved['target'];
+    $shipping       = $ship_resolved['address'];
+    $client_email   = $ship_resolved['email'];
+    $shipping_notes = $ship_resolved['shipping_notes'];
 
-    $shipping = $billing;
-    unset($shipping['email']);
-    $ship_override = ecolitio_tdp_pick($payload, array('direccion_envio', 'shipping'), null);
-    if (is_array($ship_override)) {
-        foreach (array('first_name', 'last_name', 'company', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country', 'phone') as $sk) {
-            if (!empty($ship_override[$sk])) {
-                $shipping[$sk] = sanitize_text_field((string) $ship_override[$sk]);
-            }
-        }
-    }
     $order->set_address($shipping, 'shipping');
+    if (method_exists($order, 'set_shipping_phone')) {
+        $order->set_shipping_phone((string) ($shipping['phone'] ?? ''));
+    }
+    $order->update_meta_data('_tdp_shipping_target', $ship_target);
+    if ($client_email !== '') {
+        $order->update_meta_data('_tdp_client_email', $client_email);
+        $order->update_meta_data('_shipping_email', $client_email);
+    }
+    if ($shipping_notes !== '') {
+        $order->update_meta_data('_tdp_shipping_notes', $shipping_notes);
+    }
 
     if ($global_notes !== '') {
         $order->set_customer_note($global_notes);
@@ -1709,6 +2184,18 @@ function ecolitio_tdp_rest_create_battery_order($request)
     }
     if ($worker_name !== '') {
         $header_lines[] = 'Enviado por: ' . $worker_name;
+    }
+    if ($ship_target === 'cliente') {
+        $header_lines[] = 'ENVÍO DIRECTO AL CLIENTE FINAL: ' . trim(($shipping['first_name'] ?? '') . ' ' . ($shipping['last_name'] ?? ''))
+            . ' | ' . trim(($shipping['address_1'] ?? '') . ' ' . ($shipping['address_2'] ?? ''))
+            . ' | ' . trim(($shipping['postcode'] ?? '') . ' ' . ($shipping['city'] ?? ''))
+            . (!empty($shipping['phone']) ? ' | Tel: ' . $shipping['phone'] : '')
+            . ($client_email !== '' ? ' | Email: ' . $client_email : '');
+        if ($shipping_notes !== '') {
+            $header_lines[] = 'Indicaciones entrega: ' . $shipping_notes;
+        }
+    } else {
+        $header_lines[] = 'Envío: Taller del Patinete (por defecto)';
     }
     if ($global_notes !== '') {
         $header_lines[] = 'Observaciones: ' . $global_notes;
@@ -2234,9 +2721,22 @@ function ecolitio_tdp_render_admin_page()
     "mochila": true,
     "modelo_patinete": "Smartgyro Speedway",
     "conector_descarga": "XT60",
-    "notas": "Fabricación prioritaria"
+    "notas": "Fabricación prioritaria",
+    "cliente": {
+      "nombre": "Nombre del cliente",
+      "apellidos": "Apellidos",
+      "direccion": "Calle Ejemplo 12, 3º B",
+      "ciudad": "Madrid",
+      "provincia": "Madrid",
+      "codigo_postal": "28001",
+      "pais": "ES",
+      "telefono": "600123456",
+      "email": "cliente@ejemplo.com"
+    }
   }'</pre>
+            <p style="color:#50575e;font-size:13px;margin:8px 0 0;"><strong>Nota sobre envío directo al cliente:</strong> el bloque <code>cliente</code> (también válido como <code>direccion_envio</code> o <code>shipping</code>) es totalmente <strong>opcional</strong>. Si no se envía o llega vacío, el pedido se registra automáticamente con la dirección de <strong>Taller del Patinete</strong> por defecto. La facturación B2B siempre se mantiene a nombre de Taller del Patinete.</p>
         </div>
     </div>
     <?php
 }
+/* ECOLITIO_TDP_B2B_API_END */
