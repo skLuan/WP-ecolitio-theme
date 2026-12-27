@@ -1,0 +1,348 @@
+{
+  "timestamp": "2026-12-23 23:49:04",
+  "products": {
+    "55806": {
+      "id": 55806,
+      "name": "Patinete Eléctrico Rovoron S7 Carbon Edition 84V 37Ah Homologado DGT",
+      "type": "simple",
+      "price": "2489",
+      "regular_price": "2489",
+      "sale_price": "",
+      "variations": []
+    },
+    "55551": {
+      "id": 55551,
+      "name": "Patinete Eléctrico Ecoxtrem Armored Dual PRO Homologado DGT",
+      "type": "variable",
+      "price": "895",
+      "regular_price": "",
+      "sale_price": "",
+      "variations": [
+        {
+          "id": 57128,
+          "sku": "ECO-W57128",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Verde"
+            }
+          ]
+        },
+        {
+          "id": 56966,
+          "sku": "ECO-W56966",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Lila"
+            }
+          ]
+        },
+        {
+          "id": 56965,
+          "sku": "ECO-W56965",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Celeste"
+            }
+          ]
+        },
+        {
+          "id": 56964,
+          "sku": "ECO-W56964",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Negro"
+            }
+          ]
+        },
+        {
+          "id": 56672,
+          "sku": "ECO-W56672",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Amarillo"
+            }
+          ]
+        },
+        {
+          "id": 56671,
+          "sku": "ECO-W56671",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Blanco"
+            }
+          ]
+        },
+        {
+          "id": 56670,
+          "sku": "ECO-W56670",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Rojo"
+            }
+          ]
+        },
+        {
+          "id": 56669,
+          "sku": "ECO-W56669",
+          "price": "895",
+          "regular_price": "949",
+          "sale_price": "895",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Azul"
+            }
+          ]
+        }
+      ]
+    },
+    "55542": {
+      "id": 55542,
+      "name": "Patinete Eléctrico Ecoxtrem Deimos 500W Homologado DGT",
+      "type": "variable",
+      "price": "499",
+      "regular_price": "",
+      "sale_price": "",
+      "variations": [
+        {
+          "id": 55546,
+          "sku": "ECO-W55546",
+          "price": "499",
+          "regular_price": "549",
+          "sale_price": "499",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Negro"
+            }
+          ]
+        },
+        {
+          "id": 55545,
+          "sku": "ECO-W55545",
+          "price": "499",
+          "regular_price": "549",
+          "sale_price": "499",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Naranja"
+            }
+          ]
+        },
+        {
+          "id": 55544,
+          "sku": "ECO-W55544",
+          "price": "499",
+          "regular_price": "549",
+          "sale_price": "499",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Verde"
+            }
+          ]
+        },
+        {
+          "id": 55543,
+          "sku": "ECO-W55543",
+          "price": "499",
+          "regular_price": "549",
+          "sale_price": "499",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Morado"
+            }
+          ]
+        }
+      ]
+    },
+    "55452": {
+      "id": 55452,
+      "name": "Patinete Eléctrico Ecoxtrem Deimos DGT Dual Motor",
+      "type": "variable",
+      "price": "649",
+      "regular_price": "",
+      "sale_price": "",
+      "variations": [
+        {
+          "id": 55454,
+          "sku": "ECO-W55454",
+          "price": "649",
+          "regular_price": "699",
+          "sale_price": "649",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Naranja"
+            }
+          ]
+        },
+        {
+          "id": 55453,
+          "sku": "ECO-W55453",
+          "price": "649",
+          "regular_price": "699",
+          "sale_price": "649",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Verde"
+            }
+          ]
+        }
+      ]
+    },
+    "55466": {
+      "id": 55466,
+      "name": "Patinete Eléctrico Ecoxtrem M41 Armored One Pro Homologado DGT",
+      "type": "variable",
+      "price": "699",
+      "regular_price": "",
+      "sale_price": "",
+      "variations": [
+        {
+          "id": 56532,
+          "sku": "ECO-W56532",
+          "price": "699",
+          "regular_price": "749",
+          "sale_price": "699",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Rojo"
+            }
+          ]
+        },
+        {
+          "id": 56531,
+          "sku": "ECO-W56531",
+          "price": "699",
+          "regular_price": "749",
+          "sale_price": "699",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Verde"
+            }
+          ]
+        },
+        {
+          "id": 56530,
+          "sku": "ECO-W56530",
+          "price": "699",
+          "regular_price": "749",
+          "sale_price": "699",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Negro"
+            }
+          ]
+        },
+        {
+          "id": 56529,
+          "sku": "ECO-W56529",
+          "price": "699",
+          "regular_price": "749",
+          "sale_price": "699",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Naranja"
+            }
+          ]
+        },
+        {
+          "id": 56528,
+          "sku": "ECO-W56528",
+          "price": "699",
+          "regular_price": "749",
+          "sale_price": "699",
+          "attributes": [
+            {
+              "id": 0,
+              "name": "Escoge el color",
+              "slug": "escoge-el-color",
+              "option": "Blanco"
+            }
+          ]
+        }
+      ]
+    },
+    "57285": {
+      "id": 57285,
+      "name": "Patinete Eléctrico SmartGyro K1 Homologado DGT",
+      "type": "simple",
+      "price": "427",
+      "regular_price": "459",
+      "sale_price": "427",
+      "variations": []
+    }
+  }
+}

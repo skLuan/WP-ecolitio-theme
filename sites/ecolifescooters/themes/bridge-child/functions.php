@@ -12912,30 +12912,19 @@ function ecolife_render_semana_del_xtreme_home_stage() {
     if ( is_admin() || ! function_exists( 'is_front_page' ) || ! is_front_page() || ! function_exists( 'wc_get_product' ) ) {
         return;
     }
-
-    // Cargar los patinetes Xtreme principales (#53168 F1 New 2026 y #56253 F1 Max) + cualquier otro de marca xtreme
-    $target_ids = array( 53168, 56253 );
-    $extra_ids  = get_posts( array(
-        'post_type'      => 'product',
-        'post_status'    => 'publish',
-        'posts_per_page' => 6,
-        'fields'         => 'ids',
-        'tax_query'      => array(
-            array(
-                'taxonomy' => 'product_brand',
-                'field'    => 'slug',
-                'terms'    => 'xtreme',
-            ),
-        ),
-    ) );
-    if ( is_array( $extra_ids ) ) {
-        foreach ( $extra_ids as $eid ) {
-            $eid = (int) $eid;
-            if ( $eid > 0 && ! in_array( $eid, $target_ids, true ) ) {
-                $target_ids[] = $eid;
-            }
-        }
+    // Promoción Descuento de Navidad y Reyes válida hasta el 6 de enero inclusive (cierre automático 7 de enero 00:00)
+    if ( current_time( 'timestamp' ) >= strtotime( '2027-01-07 00:00:00' ) ) {
+        return;
     }
+
+    // Patinetes en promoción Descuento de Navidad y Reyes (orden oficial):
+    // 1. Rovoron S7 Carbon Edition (#55806)
+    // 2. Armored Dual PRO (#55551)
+    // 3. Ecoxtrem Deimos 500W Single (#55542)
+    // 4. Ecoxtrem Deimos Dual Motor (#55452)
+    // 5. Ecoxtrem M41 Armored One Pro (#55466)
+    // 6. SmartGyro K1 (#57285)
+    $target_ids = array( 55806, 55551, 55542, 55452, 55466, 57285 );
 
     $xt_products = array();
     foreach ( $target_ids as $pid ) {
@@ -12949,19 +12938,31 @@ function ecolife_render_semana_del_xtreme_home_stage() {
     }
 
     $specs_map = array(
-        53168 => '800 W (1000 W pico) · 48 V 15 Ah · Rueda 10" · DGT',
-        56253 => 'Dual Motor 2000 W · 52 V 20,8 Ah · Rueda 11" · DGT',
+        55806 => 'Carbon Edition · Samsung 84 V 37,1 Ah · Frenos 4 pistones · DGT',
+        55551 => 'Dual Motor 2x1000 W · 60 V 24 Ah · Rueda 11" · DGT',
+        55542 => '500 W (1000 W pico) · 48 V · Rueda 10" · DGT',
+        55452 => 'Dual Motor 2x500 W · 48 V 20 Ah · Rueda 10" · DGT',
+        55466 => '1000 W (2000 W pico) · 52 V 20 Ah · Rueda 11" · DGT',
+        57285 => '500 W (1300 W pico) · 36 V 13 Ah · Rueda 10" · DGT',
+        52959 => 'Dual Motor 2x1000 W · 60 V 30 Ah · EY4 · DGT',
+        55695 => 'Dual Motor 2x1000 W · 60 V 30 Ah · EY4 · DGT',
     );
     $color_hex = array(
-        'naranja' => '#FB8C00',
-        'azul'    => '#1E88E5',
-        'rojo'    => '#E53935',
-        'verde'   => '#43A047',
-        'negro'   => '#181818',
-        'blanco'  => '#FFFFFF',
+        'naranja'  => '#FB8C00',
+        'azul'     => '#1E88E5',
+        'rojo'     => '#E53935',
+        'verde'    => '#43A047',
+        'negro'    => '#181818',
+        'blanco'   => '#FFFFFF',
+        'amarillo' => '#FACC15',
+        'celeste'  => '#38BDF8',
+        'lila'     => '#C084FC',
+        'morado'   => '#9333EA',
+        'gris'     => '#64748B',
+        'carbono'  => '#27272A',
     );
-    $xtreme_cat_url = home_url( '/categoria-producto/patinetes-electricos/?product_brand=xtreme' );
-    $grid_cols_cls  = count( $xt_products ) <= 2 ? 'is-two-col' : 'is-multi-col';
+    $all_scooters_url = home_url( '/categoria-producto/patinetes-electricos/' );
+    $grid_cols_cls    = count( $xt_products ) <= 2 ? 'is-two-col' : 'is-multi-col';
     ?>
     <style id="ecolife-semana-xtreme-css">
         #ecolife-semana-xtreme-section {
@@ -13026,7 +13027,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         .eco-xt-inner {
             position: relative !important;
             z-index: 2 !important;
-            max-width: 1120px !important;
+            max-width: 1140px !important;
             margin: 0 auto !important;
             display: flex !important;
             flex-direction: column !important;
@@ -13038,8 +13039,8 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             flex-direction: column !important;
             align-items: center !important;
             gap: 10px !important;
-            margin-bottom: 30px !important;
-            max-width: 820px !important;
+            margin-bottom: 32px !important;
+            max-width: 860px !important;
         }
         .eco-xt-kicker {
             display: inline-flex !important;
@@ -13078,12 +13079,12 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             align-items: center !important;
             justify-content: center !important;
             gap: 10px !important;
-            margin-top: 2px !important;
+            margin-top: 4px !important;
         }
         .eco-xt-sub-pill {
             display: inline-flex !important;
             align-items: center !important;
-            padding: 5px 13px !important;
+            padding: 6px 13px !important;
             border-radius: 8px !important;
             background: rgba(14, 16, 14, 0.88) !important;
             border: 1px solid rgba(206, 255, 0, 0.35) !important;
@@ -13098,7 +13099,9 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             display: inline-flex !important;
             align-items: center !important;
             gap: 6px !important;
-            padding: 5px 14px !important;
+            padding: 7px 16px !important;
+            min-height: 32px !important;
+            box-sizing: border-box !important;
             border-radius: 8px !important;
             background: #CEFF00 !important;
             color: #090A09 !important;
@@ -13127,8 +13130,8 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
         .eco-xt-grid.is-multi-col {
-            max-width: 1120px !important;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important;
+            max-width: 1140px !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         }
         .eco-xt-card {
             position: relative !important;
@@ -13141,6 +13144,9 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             text-decoration: none !important;
             box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78), 0 0 22px rgba(206, 255, 0, 0.24) !important;
             transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease !important;
+        }
+        .eco-xt-card.eco-xmas-card-dressed {
+            overflow: visible !important;
         }
         .eco-xt-card:hover {
             transform: translateY(-6px) !important;
@@ -13168,8 +13174,10 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         }
         .eco-xt-img-wrap {
             width: 100% !important;
-            height: 270px !important;
+            height: 265px !important;
             background: #FFFFFF !important;
+            border-radius: 14px 14px 0 0 !important;
+            overflow: hidden !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -13193,11 +13201,13 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             gap: 8px !important;
             flex: 1 1 auto !important;
             border-top: 1px solid #F1F5F9 !important;
+            border-radius: 0 0 14px 14px !important;
+            background: #FFFFFF !important;
         }
         .eco-xt-card-title {
             margin: 0 !important;
             font-family: "Montserrat", sans-serif !important;
-            font-size: 16px !important;
+            font-size: 15.5px !important;
             font-weight: 800 !important;
             color: #0F172A !important;
             line-height: 1.28 !important;
@@ -13212,6 +13222,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         }
         .eco-xt-colors-row {
             display: flex !important;
+            flex-wrap: wrap !important;
             align-items: center !important;
             gap: 6px !important;
             margin-top: 2px !important;
@@ -13229,7 +13240,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             height: 14px !important;
             border-radius: 50% !important;
             display: inline-block !important;
-            border: 1.5px solid rgba(15, 23, 42, 0.18) !important;
+            border: 1.5px solid rgba(15, 23, 42, 0.22) !important;
             box-sizing: border-box !important;
         }
         .eco-xt-price-row {
@@ -13270,12 +13281,18 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             letter-spacing: 0.03em !important;
             white-space: nowrap !important;
         }
+        @media (max-width: 991px) {
+            .eco-xt-grid.is-multi-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 20px !important;
+            }
+        }
         @media (max-width: 767px) {
             #ecolife-semana-xtreme-section {
                 padding: 42px 14px 48px !important;
             }
             .eco-xt-head {
-                margin-bottom: 22px !important;
+                margin-bottom: 24px !important;
                 gap: 8px !important;
             }
             .eco-xt-kicker {
@@ -13283,17 +13300,19 @@ function ecolife_render_semana_del_xtreme_home_stage() {
                 padding: 4px 11px !important;
             }
             .eco-xt-heading {
-                font-size: 25px !important;
+                font-size: 24px !important;
             }
             .eco-xt-sub-pill,
             .eco-xt-cta-pill {
                 font-size: 10px !important;
-                padding: 4px 10px !important;
+                padding: 5px 11px !important;
             }
-            .eco-xt-grid.is-two-col {
+            .eco-xt-grid.is-two-col,
+            .eco-xt-grid.is-multi-col {
                 grid-template-columns: 1fr !important;
-                gap: 18px !important;
+                gap: 20px !important;
                 max-width: 420px !important;
+                margin: 0 auto !important;
             }
             .eco-xt-img-wrap {
                 height: 235px !important;
@@ -13309,15 +13328,15 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             }
         }
     </style>
-    <section id="ecolife-semana-xtreme-section" aria-label="Semana del Xtreme" style="display:none;">
+    <section id="ecolife-semana-xtreme-section" aria-label="Descuento de Navidad y Reyes" style="display:none;">
         <span class="eco-xt-topline" aria-hidden="true"></span>
         <div class="eco-xt-inner">
             <div class="eco-xt-head">
-                <span class="eco-xt-kicker">EDICIÓN ESPECIAL · GAMA XTREME DGT</span>
-                <h2 class="eco-xt-heading" id="semana-del-xtreme">SEMANA DEL <span class="eco-xt-heading-accent">XTREME</span></h2>
+                <span class="eco-xt-kicker">PATINETES HOMOLOGADOS DGT</span>
+                <h2 class="eco-xt-heading" id="semana-del-xtreme">DESCUENTO DE <span class="eco-xt-heading-accent">NAVIDAD Y REYES</span></h2>
                 <div class="eco-xt-meta-row">
-                    <span class="eco-xt-sub-pill">HOMOLOGADOS DGT · 4 COLORES DISPONIBLES</span>
-                    <a class="eco-xt-cta-pill" href="<?php echo esc_url( $xtreme_cat_url ); ?>">Ver gama Xtreme &rarr;</a>
+                    <span class="eco-xt-sub-pill">VÁLIDO HASTA EL 6 DE ENERO · ENVÍO RÁPIDO Y TALLER PROPIO</span>
+                    <a class="eco-xt-cta-pill eco-xt-cta" href="<?php echo esc_url( $all_scooters_url ); ?>">Ver todos los patinetes &rarr;</a>
                 </div>
             </div>
             <div class="eco-xt-grid <?php echo esc_attr( $grid_cols_cls ); ?>">
@@ -13335,7 +13354,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
                         : (float) $xp->get_regular_price();
                     $xsale  = ( $xreg > $xprice && $xprice > 0 );
                     $xsave  = $xsale ? (int) round( $xreg - $xprice ) : 0;
-                    $xbadge = $xsave >= 5 ? ( 'SEMANA XTREME · -' . $xsave . '€' ) : 'SEMANA DEL XTREME';
+                    $xbadge = $xsave >= 5 ? ( 'AHORRA ' . $xsave . '€' ) : 'OFERTA';
                     $xp_fmt = number_format( $xprice, 2, ',', '.' ) . '€';
                     $xr_fmt = number_format( $xreg, 2, ',', '.' ) . '€';
                     $xspecs = isset( $specs_map[ $xid ] ) ? $specs_map[ $xid ] : 'Homologado DGT · Envío rápido España';
@@ -13389,6 +13408,11 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         function mountSemanaXtreme() {
             var sec = document.getElementById('ecolife-semana-xtreme-section');
             if (!sec || sec.dataset.ecoXtMounted === '1') return;
+            // Salvaguarda anti-caché LiteSpeed: ocultar automáticamente a partir del 7 de enero (00:00 CET)
+            if (new Date() >= new Date('2027-01-07T00:00:00+01:00')) {
+                if (sec.parentNode) sec.parentNode.removeChild(sec);
+                return;
+            }
             var hero = document.querySelector('.elementor-element-ed99d94');
             var nov  = document.getElementById('ecolife-novedades-section');
             var mat  = document.querySelector('.elementor-element-35e7646');
