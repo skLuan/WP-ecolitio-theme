@@ -16755,3 +16755,43 @@ add_action( 'wp_footer', function() {
     <?php
 }, 96 );
 /* ECOLIFE_ECOLITIO_SYNC_BRIDGE_END */
+
+/* ECOLIFE_SEO_301_REDIRECTS_START */
+add_action( 'template_redirect', 'ecolife_seo_numeric_slug_301_redirects', 1 );
+function ecolife_seo_numeric_slug_301_redirects() {
+    if ( is_admin() || empty( $_SERVER['REQUEST_URI'] ) ) {
+        return;
+    }
+    $req_path = parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
+    if ( ! is_string( $req_path ) ) {
+        return;
+    }
+    if ( ! preg_match( '#^/producto/(\d+)/?$#', $req_path, $m ) ) {
+        return;
+    }
+    $map = array(
+        '51690' => 'suspension-trasera-monorim-xiaomi',
+        '51711' => 'timbre-patinete-electrico-xiaomi',
+        '52050' => 'vinilo-suspension-monorim-redbull-azul',
+        '52238' => 'pastilla-freno-resina-disco-hidraulico-1048',
+        '52382' => 'una-cierre-reforzada-acero-inox-304-xiaomi-m365-pro',
+        '53002' => 'controladora-deslimitar-smartgyro-crossover-dual-max-lr',
+        '54050' => 'neumatico-tubeless-liso-9-5x2-6-1',
+        '55739' => 'patinete-electrico-zlion-x-max-homologado-dgt',
+        '55755' => 'patinete-electrico-zcougar-homologado-dgt',
+        '55862' => 'patinete-electrico-navee-st3-homologado-dgt',
+        '55876' => 'patinete-electrico-navee-gt3-max-homologado-dgt',
+    );
+    $old = $m[1];
+    if ( ! isset( $map[ $old ] ) ) {
+        return;
+    }
+    $dest = home_url( '/producto/' . $map[ $old ] . '/' );
+    $qs   = parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_QUERY );
+    if ( ! empty( $qs ) ) {
+        $dest .= '?' . $qs;
+    }
+    wp_safe_redirect( $dest, 301 );
+    exit;
+}
+/* ECOLIFE_SEO_301_REDIRECTS_END */

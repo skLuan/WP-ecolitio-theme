@@ -1,0 +1,302 @@
+{
+  "timestamp": "2026-12-26 20:50:53",
+  "slugs": {
+    "55876": {
+      "old_slug": "55876",
+      "target_slug": "patinete-electrico-navee-gt3-max-homologado-dgt"
+    },
+    "55862": {
+      "old_slug": "55862",
+      "target_slug": "patinete-electrico-navee-st3-homologado-dgt"
+    },
+    "55755": {
+      "old_slug": "55755",
+      "target_slug": "patinete-electrico-zcougar-homologado-dgt"
+    },
+    "55739": {
+      "old_slug": "55739",
+      "target_slug": "patinete-electrico-zlion-x-max-homologado-dgt"
+    },
+    "54050": {
+      "old_slug": "54050",
+      "target_slug": "neumatico-tubeless-liso-9-5x2-6-1"
+    },
+    "53002": {
+      "old_slug": "53002",
+      "target_slug": "controladora-deslimitar-smartgyro-crossover-dual-max-lr"
+    },
+    "52382": {
+      "old_slug": "52382",
+      "target_slug": "una-cierre-reforzada-acero-inox-304-xiaomi-m365-pro"
+    },
+    "52238": {
+      "old_slug": "52238",
+      "target_slug": "pastilla-freno-resina-disco-hidraulico-1048"
+    },
+    "52050": {
+      "old_slug": "52050",
+      "target_slug": "vinilo-suspension-monorim-redbull-azul"
+    },
+    "51711": {
+      "old_slug": "51711",
+      "target_slug": "timbre-patinete-electrico-xiaomi"
+    },
+    "51690": {
+      "old_slug": "51690",
+      "target_slug": "suspension-trasera-monorim-xiaomi"
+    }
+  },
+  "categories": {
+    "54233": {
+      "old_cats": [
+        {
+          "id": 96,
+          "slug": "ruedas"
+        },
+        {
+          "id": 68,
+          "slug": "ruedas-macizas"
+        },
+        {
+          "id": 23,
+          "slug": "sin-categorizar"
+        }
+      ],
+      "new_cats": [
+        {
+          "id": 96
+        },
+        {
+          "id": 68
+        }
+      ]
+    },
+    "52953": {
+      "old_cats": [
+        {
+          "id": 25,
+          "slug": "patinetes-electricos"
+        },
+        {
+          "id": 23,
+          "slug": "sin-categorizar"
+        }
+      ],
+      "new_cats": [
+        {
+          "id": 25
+        }
+      ]
+    }
+  },
+  "short_descriptions": {
+    "55806": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Rovoron S7 Carbon Edition 84V 37Ah Homologado DGT es el buque insignia de Rovoron (Minimotors): un VMP de gama extrema con acabado exclusivo Carbon Edition (carbono forjado), batería Samsung de 84V 37,1Ah con hasta 140 km de autonomía, frenos hidráulicos de 4 pistones, suspensión de cartuchos intercambiables y pantalla EY4 LCD Bluetooth, homologado oficialmente por la DGT (BOE-A-2022-987).</p>"
+    },
+    "55794": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Rovoron R7 Pro 60V 42Ah IPX6 Homologado DGT es la versión de gran autonomía de la gama R7: equipa una impresionante batería Samsung de 60V 42,4Ah capaz de alcanzar hasta 125 km de autonomía, frenos hidráulicos NUTT de disco y resistencia al agua IPX6, todo bajo homologación oficial VMP de la DGT (BOE-A-2022-987).</p>"
+    },
+    "55801": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Rovoron R7 60V 28Ah IPX6 Homologado DGT combina la ingeniería de alto rendimiento de Minimotors con un diseño robusto en acabado negro, preparado para ofrecer potencia, estabilidad y autonomía real en ciudad y trayectos largos cumpliendo con la normativa española vigente (Certificado VMP DGT BOE-A-2022-987).</p>"
+    },
+    "56800": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Rovoron R5 Pro Homologado DGT es un patinete eléctrico de altas prestaciones diseñado para ofrecer una combinación perfecta de potencia, autonomía, confort y seguridad, cumpliendo con la normativa vigente para Vehículos de Movilidad Personal (VMP) en España.</p>"
+    },
+    "55876": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee GT3 Max Homologado DGT es una solución avanzada para la movilidad urbana que combina potencia, autonomía y seguridad. Equipa un motor de 400W nominales con tracción trasera y hasta 1000W de potencia máxima, ofreciendo una conducción ágil con velocidad máxima de 25 km/h, limitada según la normativa vigente de la DGT.</p>"
+    },
+    "55871": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee N65i Homologado DGT es una opción ideal para quienes buscan una movilidad urbana cómoda, eficiente y segura. Incorpora un motor con potencia nominal de 450W y potencia máxima de 1000W, que ofrece una conducción equilibrada y potente, manteniendo una velocidad máxima de 25 km/h conforme a la normativa vigente de la DGT.</p>"
+    },
+    "55868": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee ST3 Pro Homologado DGT es una solución avanzada para la movilidad urbana, diseñada para ofrecer potencia, seguridad y comodidad en cada trayecto.</p>"
+    },
+    "55862": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee ST3 Homologado DGT combina potencia, confort y seguridad para ofrecer una excelente experiencia de movilidad urbana.</p>"
+    },
+    "55860": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee V25 Homologado DGT es una solución práctica y eficiente para los desplazamientos diarios por la ciudad. Incorpora un motor de 600W que ofrece un rendimiento ágil y una velocidad máxima de 25 km/h, cumpliendo con la normativa vigente de la DGT.</p>"
+    },
+    "55858": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee XT5 Ultra Homologado DGT está diseñado para ofrecer el máximo rendimiento, confort y seguridad en todo tipo de recorridos. Equipa un motor de alto rendimiento con una potencia máxima de 4400W, que proporciona una conducción potente y eficiente, con una velocidad máxima de 25 km/h, cumpliendo con la normativa vigente de la DGT.</p>"
+    },
+    "55855": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee XT5 Max Homologado DGT está diseñado para ofrecer el máximo rendimiento, una autonomía excepcional y una conducción segura tanto en ciudad como en recorridos de mayor distancia.</p>"
+    },
+    "55846": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee GT3 Homologado DGT es una opción práctica, cómoda y segura para los desplazamientos diarios por la ciudad.</p>"
+    },
+    "55851": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico NAVEE S40 Homologado DGT es la opción perfecta para una movilidad urbana segura, eficiente y cómoda. Cumple con la normativa vigente de la DGT y ofrece una velocidad máxima de 25 km/h, el límite permitido para los vehículos de movilidad personal en España.</p>"
+    },
+    "55849": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico NAVEE N65i 2 Homologado DGT está diseñado para ofrecer potencia, autonomía y seguridad en cada recorrido. Cumple con la normativa vigente de la DGT y alcanza una velocidad máxima de 25 km/h, el límite legal para los vehículos de movilidad personal en España.</p>"
+    },
+    "55847": {
+      "old_short_description": "",
+      "new_short_description": "<p>El patinete eléctrico NAVEE C5 Max esta diseñado para ofrecer potencia, comodidad y seguridad en tus desplazamientos urbanos. Equipada con un motor trasero de 500W (hasta 1000W de potencia pico) y una autonomía de hasta 45 km, proporciona un rendimiento eficiente para el día a día.</p>"
+    },
+    "55843": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee S60 Homologado DGT combina potencia, comodidad y tecnología para ofrecer una experiencia de conducción superior en ciudad. Dispone de una potencia máxima de 1000W, una autonomía de hasta 60 km y una velocidad máxima de 25 km/h, cumpliendo con la normativa vigente de la DGT.</p>"
+    },
+    "55841": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee XT5 Pro Homologado está diseñado para ofrecer un rendimiento excepcional, gran autonomía y la máxima comodidad en cualquier recorrido.</p>"
+    },
+    "55839": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Navee G5 es una excelente opción para quienes buscan un patinete eléctrico potente, cómodo y seguro para sus desplazamientos diarios. Equipa un motor de 800W que ofrece una conducción ágil y un excelente rendimiento en ciudad, con una velocidad máxima de 25 km/h, cumpliendo con la normativa vigente de la DGT.</p>"
+    },
+    "55838": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZCougar DUO Homologado DGT destaca por su gran potencia, autonomía y seguridad, siendo una excelente opción para la movilidad urbana avanzada.</p>"
+    },
+    "55834": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZCougar PLUS Homologado DGT es un modelo de altas prestaciones diseñado para ofrecer potencia, autonomía y seguridad en la movilidad urbana. Incorpora un motor de 800W nominales con una potencia pico de 1600W, una batería de 48V 20.000mAh que proporciona una autonomía de más de 70 km, ideal para trayectos largos sin recargas frecuentes.</p>"
+    },
+    "55828": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel Zwolf es una excelente opción para quienes buscan un patinete eléctrico potente, seguro y con gran autonomía para sus desplazamientos diarios.</p>"
+    },
+    "55821": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel Zwolf Plus está diseñado para quienes buscan la máxima potencia, autonomía y seguridad en sus desplazamientos. Incorpora un motor de 1000W nominales con una potencia pico de 2000W, una batería de 48V 20Ah que ofrece una autonomía de más de 70 km y una velocidad máxima de 25 km/h, conforme a la normativa vigente de la DGT.</p>"
+    },
+    "55819": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel T4 DUO Homologado DGT combina potencia, estabilidad y seguridad para ofrecer una experiencia de conducción superior en ciudad.</p>"
+    },
+    "55814": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZFox Homologado DGT es la opción perfecta para quienes buscan un vehículo práctico, ligero y eficiente para sus desplazamientos urbanos.</p>"
+    },
+    "55812": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZLion Pro Homologado DGT está diseñado para ofrecer un excelente rendimiento, seguridad y comodidad en los desplazamientos urbanos.</p>"
+    },
+    "55810": {
+      "old_short_description": "",
+      "new_short_description": "<p>El ZFOX Dark Max Urban es un patinete eléctrico diseñado para ofrecer un equilibrio perfecto entre rendimiento, comodidad y seguridad en la movilidad urbana.</p>"
+    },
+    "55791": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Kamikaze K1 es un patinete eléctrico homologado DGT diseñado para ofrecer un equilibrio perfecto entre potencia, autonomía y seguridad en la movilidad urbana. Equipado con un motor de 1000W y una batería de 48V 15Ah, proporciona una autonomía de hasta 60 km, ideal para desplazamientos diarios y trayectos de media distancia.</p>"
+    },
+    "55789": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Kamikaze K1 Plus es un patinete eléctrico homologado DGT diseñado para ofrecer un alto rendimiento, gran autonomía y seguridad en la movilidad urbana. Equipado con un motor de 1000W y una batería de 48V 20Ah, proporciona una autonomía de hasta 80 km, ideal para desplazamientos largos y uso intensivo.</p>"
+    },
+    "55788": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Kamikaze K1 Lite Pro es un patinete eléctrico homologado DGT diseñado para ofrecer una conducción cómoda, segura y eficiente en los desplazamientos urbanos. Equipado con un motor de 800W y una batería de 48V 13,5Ah, proporciona una autonomía de hasta 55 km, ideal para el uso diario y trayectos de media distancia.</p>"
+    },
+    "55779": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Kukirin G2 Pro es un patinete eléctrico homologado DGT diseñado para ofrecer una conducción equilibrada, segura y eficiente en la movilidad urbana. Equipado con un motor de 500W y una batería de 48V 15,6Ah, proporciona una autonomía de hasta 55 km, ideal para desplazamientos diarios y trayectos de media distancia.</p>"
+    },
+    "55775": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Kukirin G2 es un patinete eléctrico homologado DGT diseñado para ofrecer un excelente equilibrio entre potencia, autonomía y comodidad en los desplazamientos urbanos. Equipado con un motor de 500W y una batería de 48V 15,6Ah, proporciona una autonomía de hasta 55 km, ideal para el uso diario y trayectos de media distancia.</p>"
+    },
+    "55772": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZRino DUO Homologado DGT es un patinete eléctrico de doble motor diseñado para ofrecer potencia, autonomía y seguridad en la movilidad urbana.</p>"
+    },
+    "55770": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel ZRino es un patinete eléctrico homologado DGT diseñado para ofrecer una conducción segura, cómoda y eficiente en la movilidad urbana. Equipado con un motor de 500W nominales (800W de potencia pico) y una batería de 48V 10Ah, proporciona una autonomía de hasta 35 km, ideal para los desplazamientos diarios por ciudad.</p>"
+    },
+    "55765": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZFox Plus es un patinete eléctrico homologado DGT diseñado para ofrecer una movilidad urbana cómoda, eficiente y segura. Equipado con un motor de 300W nominales (600W de potencia pico) y una batería de 36V 10.400 mAh, proporciona una autonomía de hasta 35 km, ideal para los desplazamientos diarios por ciudad.</p>"
+    },
+    "55763": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZFox Max es un patinete eléctrico homologado DGT diseñado para ofrecer una excelente combinación de autonomía, comodidad y seguridad en la movilidad urbana.</p>"
+    },
+    "55759": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel E9D es un patinete eléctrico homologado DGT diseñado para ofrecer una movilidad urbana práctica, segura y eficiente. Equipado con un motor de 350W nominales (700W de potencia pico) y una batería de 36V 7,5Ah, proporciona una autonomía de hasta 25 km, ideal para desplazamientos diarios de corta y media distancia.</p>"
+    },
+    "55755": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico ZCougar es un patinete eléctrico homologado DGT diseñado para ofrecer potencia, seguridad y comodidad en la movilidad urbana. Equipado con un motor de 800W nominales (1.600W de potencia pico) y una batería de 48V 10Ah, proporciona una autonomía de hasta 35 km, ideal para los desplazamientos diarios por ciudad.</p>"
+    },
+    "55742": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel ZRino es un patinete eléctrico homologado DGT diseñado para ofrecer un equilibrio perfecto entre potencia, autonomía y seguridad en la movilidad urbana.</p>"
+    },
+    "55739": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel ZLion X Max es un patinete eléctrico homologado DGT diseñado para ofrecer una conducción cómoda, eficiente y segura en la movilidad urbana. Equipado con un motor de 500W nominales (800W de potencia pico) y una batería de 36V 12,5Ah, proporciona una autonomía de hasta 45 km, ideal para los desplazamientos diarios.</p>"
+    },
+    "55737": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Eléctrico Zwheel Zwolf DUO es un patinete eléctrico homologado DGT diseñado para ofrecer un excelente equilibrio entre potencia, autonomía y seguridad en la movilidad urbana.</p>"
+    },
+    "55733": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Patinete Zwheel ZRino Duo Max es un patinete eléctrico homologado DGT diseñado para ofrecer potencia, autonomía y seguridad en la movilidad urbana. Equipa un doble motor de 500W (2.000W de potencia pico) y una batería de 48V 20Ah, que proporciona una autonomía de hasta 70 km, ideal para desplazamientos diarios y recorridos de larga distancia.</p>"
+    },
+    "55727": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Achilleus Ltd es un patinete eléctrico homologado DGT diseñado para ofrecer una combinación excepcional de autonomía, seguridad y rendimiento en la movilidad urbana. Equipado con un doble motor de 500W (1.000W en total) y una batería de 60V 35Ah, proporciona una autonomía de hasta 120 km, ideal para desplazamientos largos y un uso intensivo.</p>"
+    },
+    "55719": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Forever Limited Max es un patinete eléctrico homologado DGT diseñado para ofrecer un equilibrio perfecto entre potencia, autonomía y seguridad en la movilidad urbana. Equipa un doble motor de 900W (1.800W en total) y una batería de 60V 30Ah, que proporciona una autonomía de hasta 100 km, ideal para desplazamientos largos y un uso intensivo.</p>"
+    },
+    "55712": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Thunder 3 72V 40Ah LG es un patinete eléctrico homologado DGT diseñado para ofrecer el máximo nivel de potencia, autonomía y seguridad.</p>"
+    },
+    "55695": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Victor Luxury 60V 30Ah EY4 Certificado es un patinete eléctrico homologado DGT diseñado para ofrecer una combinación excepcional de potencia, autonomía y seguridad. Equipado con un doble motor de 1.000W (2.000W en total) y una batería de 60V 30Ah, proporciona una autonomía de hasta 100 km, ideal para desplazamientos largos y un uso intensivo.</p>"
+    },
+    "55687": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Victor Luxury Plus 60V EY4 Certificado es un patinete eléctrico homologado DGT diseñado para ofrecer el máximo rendimiento, autonomía y seguridad en la movilidad urbana.</p>"
+    },
+    "55680": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Forever Certificado es un patinete eléctrico homologado DGT diseñado para ofrecer un excelente equilibrio entre potencia, autonomía y seguridad en la movilidad urbana.</p>"
+    },
+    "55558": {
+      "old_short_description": "",
+      "new_short_description": "<p>Ecoxtrem M41 Tank Dual Motor + Frenos Hidráulicos: Doble Tracción y Frenada de Precisión El Patinete Eléctrico Ecoxtrem M41 Tank Dual Motor con Frenos Hidráulicos combina la potencia de su sistema de doble motor con el plus de seguridad y tacto progresivo de sus frenos de disco hidráulicos.</p>"
+    },
+    "55527": {
+      "old_short_description": "",
+      "new_short_description": "<p>Ecoxtrem Tank M41 Ultimate DGT: Robustez, Potencia y Comodidad en Cada Trayecto El Patinete Eléctrico Ecoxtrem Tank M41 Ultimate DGT es la evolución más equilibrada de la exitosa familia M41 Tank.</p>"
+    },
+    "55488": {
+      "old_short_description": "",
+      "new_short_description": "<p>Ecoxtrem M41 Tank Xanzer DGT (3 Ruedas): Estabilidad Superior y Doble Motor El Patinete Eléctrico Ecoxtrem M41 Tank Xanzer DGT destaca por su exclusivo diseño de tres ruedas (doble rueda trasera independiente), que proporciona un aplomo y una estabilidad extraordinarios en curvas, frenadas y superficies irregulares.</p>"
+    },
+    "54589": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Zwolf fusiona la potencia imponente del ZCougar con la suspensión inigualable del ZRino, creando el patinete eléctrico más versátil y cómodo de la gama. Diseñado para quienes no se conforman con el asfalto liso y exigen un rendimiento excepcional en cualquier condición urbana.</p>"
+    },
+    "52962": {
+      "old_short_description": "",
+      "new_short_description": "<p>El Dualtron Victor 60V 24Ah EY4 Certificado es un patinete eléctrico homologado DGT diseñado para ofrecer un excelente equilibrio entre potencia, autonomía y seguridad. Equipado con un doble motor de 1.000W (2.000W en total) y una batería de 60V 24Ah, proporciona una autonomía de hasta 100 km, ideal para desplazamientos largos y un uso intensivo.</p>"
+    }
+  }
+}
