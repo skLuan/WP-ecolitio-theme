@@ -10390,32 +10390,44 @@ function ecolife_large_screen_responsive_styles() {
                 object-position: center center !important;
                 display: block !important;
             }
-            .elementor-element-08350e5 .swiper-pagination {
+            html body .elementor-element-08350e5 .swiper-pagination,
+            html body .elementor-element-08350e5 .swiper-pagination-bullets.swiper-pagination-horizontal {
                 position: absolute !important;
-                bottom: 16px !important;
+                top: auto !important;
+                bottom: 18px !important;
                 left: 50% !important;
+                right: auto !important;
                 transform: translateX(-50%) !important;
+                margin: 0 !important;
                 width: auto !important;
+                height: auto !important;
                 display: inline-flex !important;
                 align-items: center !important;
-                gap: 6px !important;
+                justify-content: center !important;
+                gap: 7px !important;
                 padding: 6px 14px !important;
                 border-radius: 999px !important;
-                background: rgba(10, 12, 16, 0.62) !important;
-                -webkit-backdrop-filter: blur(6px) !important;
-                backdrop-filter: blur(6px) !important;
-                border: 1px solid rgba(255, 255, 255, 0.14) !important;
-                z-index: 12 !important;
+                background: rgba(10, 12, 16, 0.66) !important;
+                -webkit-backdrop-filter: blur(8px) !important;
+                backdrop-filter: blur(8px) !important;
+                border: 1px solid rgba(255, 255, 255, 0.18) !important;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38) !important;
+                z-index: 18 !important;
+                line-height: 0 !important;
             }
-            .elementor-element-08350e5 .swiper-pagination-bullet {
+            html body .elementor-element-08350e5 .swiper-pagination-bullet {
+                width: 8px !important;
+                height: 8px !important;
                 margin: 0 !important;
-                background: rgba(255, 255, 255, 0.55) !important;
+                background: rgba(255, 255, 255, 0.52) !important;
                 opacity: 1 !important;
-                transition: all 0.25s ease !important;
+                border-radius: 999px !important;
+                transition: width 0.25s ease, background 0.25s ease !important;
             }
-            .elementor-element-08350e5 .swiper-pagination-bullet-active {
+            html body .elementor-element-08350e5 .swiper-pagination-bullet-active {
                 background: #CEFF00 !important;
-                width: 22px !important;
+                width: 24px !important;
+                height: 8px !important;
                 border-radius: 999px !important;
             }
         }
