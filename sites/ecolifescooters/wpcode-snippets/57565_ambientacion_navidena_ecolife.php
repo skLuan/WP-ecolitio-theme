@@ -82,6 +82,7 @@ add_action( 'wp_head', function() {
 }
 
 #ecolife-xmas-header-garland.is-compact .eco-xmas-garland-center {
+  display: none !important; /* retirada 28/12/2026 */
   transform: translateY(-7px);
 }
 
@@ -1159,11 +1160,9 @@ add_action( 'wp_footer', function() {
   headerGarland.id = 'ecolife-xmas-header-garland';
   headerGarland.setAttribute('aria-hidden', 'true');
   headerGarland.innerHTML =
-    '<div class="eco-xmas-garland-center"></div>' +
     '<div class="eco-xmas-bough eco-xmas-bough--left">' + buildCornerSvg('ecoHdrL_', false, false) + '</div>' +
     '<div class="eco-xmas-bough eco-xmas-bough--right">' + buildCornerSvg('ecoHdrR_', true, false) + '</div>';
   document.body.appendChild(headerGarland);
-  headerGarland.querySelector('.eco-xmas-garland-center').style.backgroundImage = buildCenterGarlandDataUri();
 
   function syncHeaderPosition() {
     const headerBar =
