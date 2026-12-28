@@ -16795,3 +16795,766 @@ function ecolife_seo_numeric_slug_301_redirects() {
     exit;
 }
 /* ECOLIFE_SEO_301_REDIRECTS_END */
+/* ECOLIFE_MINI_RIDERS_HOME_START */
+if ( ! defined( 'ECOLIFE_MINI_RIDERS_LABEL' ) ) {
+    define( 'ECOLIFE_MINI_RIDERS_LABEL', 'Mini Riders' );
+}
+if ( ! defined( 'ECOLIFE_MINI_RIDERS_CAT_SLUG' ) ) {
+    define( 'ECOLIFE_MINI_RIDERS_CAT_SLUG', 'movilidad-infantil' );
+}
+if ( ! defined( 'ECOLIFE_MINI_RIDERS_CARD_IMG' ) ) {
+    define( 'ECOLIFE_MINI_RIDERS_CARD_IMG', 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-mini-riders-cat-card.jpg' );
+}
+
+function ecolife_get_mini_riders_url() {
+    $term = get_term_by( 'slug', ECOLIFE_MINI_RIDERS_CAT_SLUG, 'product_cat' );
+    if ( $term && ! is_wp_error( $term ) ) {
+        $link = get_term_link( $term );
+        if ( ! is_wp_error( $link ) ) {
+            return $link;
+        }
+    }
+    return home_url( '/categoria-producto/patinetes-electricos/movilidad-infantil/' );
+}
+
+// URL corta amigable /mini-riders/ -> categoría infantil
+add_action( 'template_redirect', function() {
+    if ( is_admin() || empty( $_SERVER['REQUEST_URI'] ) ) {
+        return;
+    }
+    $path = parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
+    if ( is_string( $path ) && preg_match( '#^/(mini-riders|zona-kids)/?$#i', $path ) ) {
+        $dest = ecolife_get_mini_riders_url();
+        $qs   = parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_QUERY );
+        if ( ! empty( $qs ) ) {
+            $dest .= ( strpos( $dest, '?' ) === false ? '?' : '&' ) . $qs;
+        }
+        wp_safe_redirect( $dest, 301 );
+        exit;
+    }
+}, 2 );
+
+add_action( 'wp_footer', 'ecolife_render_mini_riders_home_stage', 91 );
+function ecolife_render_mini_riders_home_stage() {
+    if ( is_admin() || ! ( is_front_page() || is_home() ) || ! function_exists( 'wc_get_products' ) ) {
+        return;
+    }
+
+    $mr_url   = ecolife_get_mini_riders_url();
+    $mr_label = ECOLIFE_MINI_RIDERS_LABEL;
+    $mr_parts = preg_split( '/\s+/', trim( $mr_label ), 2 );
+    $mr_w1    = isset( $mr_parts[0] ) ? strtoupper( $mr_parts[0] ) : 'MINI';
+    $mr_w2    = isset( $mr_parts[1] ) ? strtoupper( $mr_parts[1] ) : 'RIDERS';
+
+    // Prioridad de orden para las fichas principales; cualquier producto nuevo en #33 se suma automáticamente
+    $preferred_order = array( 51532, 51539, 52325, 54910, 51542, 51524 );
+    $raw_products    = wc_get_products( array(
+        'status'   => 'publish',
+        'limit'    => 12,
+        'category' => array( ECOLIFE_MINI_RIDERS_CAT_SLUG ),
+    ) );
+    if ( empty( $raw_products ) ) {
+        return;
+    }
+
+    $by_id = array();
+    foreach ( $raw_products as $p ) {
+        if ( $p && is_a( $p, 'WC_Product' ) ) {
+            $by_id[ $p->get_id() ] = $p;
+        }
+    }
+    $mr_products = array();
+    foreach ( $preferred_order as $pid ) {
+        if ( isset( $by_id[ $pid ] ) ) {
+            $mr_products[] = $by_id[ $pid ];
+            unset( $by_id[ $pid ] );
+        }
+    }
+    foreach ( $by_id as $extra_p ) {
+        $mr_products[] = $extra_p;
+    }
+
+    $meta_map = array(
+        51532 => array( 'tag' => 'MOTO ELÉCTRICA',   'specs' => 'Motor 300W · Batería Litio 36V 4Ah · Hasta 20 km/h' ),
+        51539 => array( 'tag' => 'QUAD INFANTIL',    'specs' => 'Motor 1000W · 36V 12Ah · Frenos de disco · 30 km' ),
+        52325 => array( 'tag' => 'HOVERBOARD LED',   'specs' => 'Doble motor 2×350W · Ruedas 6,5" · Bluetooth y LED' ),
+        54910 => array( 'tag' => 'BICI ELÉCTRICA 14"', 'specs' => 'Ruedas 14" · Estilo cross infantil · Freno de disco' ),
+        51542 => array( 'tag' => 'BUGGY INFANTIL',   'specs' => 'Motor 500W · 48V 20Ah · Hasta 40 km · Soporta 70 kg' ),
+        51524 => array( 'tag' => 'VESPA INFANTIL',   'specs' => 'Motor 300W · Litio 16,8V 12Ah · Edad 8–13 años' ),
+    );
+
+    $card_bg_url = ECOLIFE_MINI_RIDERS_CARD_IMG;
+    ?>
+    <style id="ecolife-mini-riders-home-css">
+        #ecolife-mini-riders-section {
+            position: relative !important;
+            width: 100% !important;
+            padding: 66px 24px 72px !important;
+            background:
+                radial-gradient(ellipse 68% 50% at 12% 0%, rgba(206, 255, 0, 0.10), transparent 65%),
+                radial-gradient(ellipse 60% 50% at 88% 100%, rgba(56, 189, 248, 0.11), transparent 65%),
+                linear-gradient(180deg, #0b0f15 0%, #101620 52%, #0a0d12 100%) !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+            border-top: 2px solid rgba(206, 255, 0, 0.30) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-inner {
+            max-width: 1240px !important;
+            margin: 0 auto !important;
+            position: relative !important;
+            z-index: 2 !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-head {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            margin-bottom: 32px !important;
+            gap: 10px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-kicker {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 5px 14px !important;
+            border-radius: 999px !important;
+            background: rgba(206, 255, 0, 0.12) !important;
+            border: 1px solid rgba(206, 255, 0, 0.42) !important;
+            color: #CEFF00 !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            letter-spacing: 1.5px !important;
+            text-transform: uppercase !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-heading {
+            margin: 0 !important;
+            font-size: clamp(28px, 3.6vw, 44px) !important;
+            line-height: 1.08 !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.5px !important;
+            color: #ffffff !important;
+            text-transform: uppercase !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-heading-accent {
+            color: #CEFF00 !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-sub {
+            margin: 0 !important;
+            color: #cbd5e1 !important;
+            font-size: 15px !important;
+            max-width: 680px !important;
+            line-height: 1.45 !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-chips {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            margin-top: 6px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-chip {
+            padding: 5px 12px !important;
+            border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            border: 1px solid rgba(255, 255, 255, 0.13) !important;
+            color: #e2e8f0 !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-cta-row {
+            margin-top: 10px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-cta-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 11px 22px !important;
+            border-radius: 999px !important;
+            background: #CEFF00 !important;
+            color: #0b0e12 !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.4px !important;
+            text-decoration: none !important;
+            box-shadow: 0 8px 26px rgba(206, 255, 0, 0.28) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-cta-btn:hover {
+            transform: translateY(-2px) !important;
+            background: #dcff4a !important;
+            box-shadow: 0 12px 32px rgba(206, 255, 0, 0.40) !important;
+            color: #0b0e12 !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 22px !important;
+            align-items: stretch !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-card {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background: #151b24 !important;
+            border: 1px solid rgba(255, 255, 255, 0.10) !important;
+            border-radius: 16px !important;
+            overflow: hidden !important;
+            text-decoration: none !important;
+            transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30) !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-card:hover {
+            transform: translateY(-5px) !important;
+            border-color: rgba(206, 255, 0, 0.72) !important;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(206, 255, 0, 0.22) !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-tag {
+            position: absolute !important;
+            top: 12px !important;
+            left: 12px !important;
+            z-index: 3 !important;
+            padding: 4px 10px !important;
+            border-radius: 999px !important;
+            background: #0d1117 !important;
+            border: 1px solid rgba(206, 255, 0, 0.55) !important;
+            color: #CEFF00 !important;
+            font-size: 10.5px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.7px !important;
+            text-transform: uppercase !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-img-wrap {
+            width: 100% !important;
+            height: 240px !important;
+            background: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 16px !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-img-wrap img {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain !important;
+            transition: transform 0.32s ease !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-card:hover .eco-mr-img-wrap img {
+            transform: scale(1.05) !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-body {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            padding: 18px 18px 20px !important;
+            gap: 8px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-title {
+            margin: 0 !important;
+            color: #ffffff !important;
+            font-size: 16.5px !important;
+            font-weight: 800 !important;
+            line-height: 1.3 !important;
+            min-height: 43px !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-specs {
+            color: #94a3b8 !important;
+            font-size: 12.5px !important;
+            line-height: 1.4 !important;
+            min-height: 35px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-foot {
+            margin-top: auto !important;
+            padding-top: 12px !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-price {
+            color: #CEFF00 !important;
+            font-size: 20px !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.3px !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-view {
+            color: #e2e8f0 !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.5px !important;
+            text-transform: uppercase !important;
+            transition: color 0.2s ease, transform 0.2s ease !important;
+        }
+        #ecolife-mini-riders-section .eco-mr-card:hover .eco-mr-view {
+            color: #CEFF00 !important;
+            transform: translateX(3px) !important;
+        }
+
+        /* 6 tarjetas simétricas (3x2 en PC / 2x3 en móvil) en Categorías Principales al sumar Mini Riders */
+        .elementor-element-d68a566.eco-cats-6-ready {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 20px !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a {
+            width: 100% !important;
+            min-height: 245px !important;
+            background-size: cover !important;
+            background-position: center !important;
+            border-radius: 16px !important;
+            overflow: hidden !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-end !important;
+            text-decoration: none !important;
+            background-image: url('<?php echo esc_url( $card_bg_url ); ?>') !important;
+            background-position: center 22% !important;
+            background-size: cover !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-overlay {
+            width: 100% !important;
+            padding: 64px 20px 20px !important;
+            box-sizing: border-box !important;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(7, 10, 14, 0.72) 52%, rgba(7, 10, 14, 0.94) 100%) !important;
+            display: flex !important;
+            align-items: flex-end !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-title {
+            margin: 0 0 3px 0 !important;
+            color: #ffffff !important;
+            font-size: 22px !important;
+            font-weight: 800 !important;
+            line-height: 1.15 !important;
+            text-transform: none !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-sub {
+            margin: 0 !important;
+            color: #e2e8f0 !important;
+            font-size: 13.5px !important;
+            line-height: 1.3 !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-arrow {
+            flex: 0 0 32px !important;
+            width: 32px !important;
+            height: 32px !important;
+            fill: #CEFF00 !important;
+            transition: transform 0.2s ease !important;
+        }
+        .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile:hover .eco-mr-cat-arrow {
+            transform: translateX(3px) !important;
+        }
+
+        @media screen and (max-width: 1024px) {
+            #ecolife-mini-riders-section .eco-mr-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 16px !important;
+            }
+        }
+        @media screen and (max-width: 640px) {
+            #ecolife-mini-riders-section {
+                padding: 46px 14px 52px !important;
+            }
+            #ecolife-mini-riders-section .eco-mr-grid {
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+            #ecolife-mini-riders-section .eco-mr-img-wrap {
+                height: 215px !important;
+            }
+            .elementor-element-d68a566.eco-cats-6-ready {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+            }
+            .elementor-element-d68a566.eco-cats-6-ready > a {
+                min-height: 195px !important;
+            }
+            .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-title {
+                font-size: 18px !important;
+            }
+            .elementor-element-d68a566.eco-cats-6-ready > a.eco-mr-cat-tile .eco-mr-cat-sub {
+                font-size: 12px !important;
+            }
+        }
+    </style>
+
+    <section id="ecolife-mini-riders-section" aria-label="<?php echo esc_attr( $mr_label ); ?>" style="display:none;">
+        <div class="eco-mr-inner">
+            <div class="eco-mr-head">
+                <span class="eco-mr-kicker">ZONA INFANTIL · MOVILIDAD PARA NIÑOS</span>
+                <h2 class="eco-mr-heading" id="zona-mini-riders"><?php echo esc_html( $mr_w1 ); ?> <span class="eco-mr-heading-accent"><?php echo esc_html( $mr_w2 ); ?></span></h2>
+                <p class="eco-mr-sub">Su primera gran aventura sobre ruedas: vehículos eléctricos infantiles con garantía y taller propio en España.</p>
+                <div class="eco-mr-chips" aria-label="Tipos de vehículos infantiles">
+                    <span class="eco-mr-chip">Motos eléctricas</span>
+                    <span class="eco-mr-chip">Quads infantiles</span>
+                    <span class="eco-mr-chip">Hoverboards</span>
+                    <span class="eco-mr-chip">Bicicletas eléctricas</span>
+                    <span class="eco-mr-chip">Buggies infantiles</span>
+                </div>
+                <div class="eco-mr-cta-row">
+                    <a class="eco-mr-cta-btn" href="<?php echo esc_url( $mr_url ); ?>">Ver toda la zona <?php echo esc_html( $mr_label ); ?> &rarr;</a>
+                </div>
+            </div>
+
+            <div class="eco-mr-grid">
+                <?php foreach ( $mr_products as $mp ) :
+                    $mid    = $mp->get_id();
+                    $mname  = $mp->get_name();
+                    $murl   = get_permalink( $mid );
+                    $mimg   = wp_get_attachment_image_url( $mp->get_image_id(), 'woocommerce_single' );
+                    if ( ! $mimg ) {
+                        $mimg = wp_get_attachment_image_url( $mp->get_image_id(), 'full' );
+                    }
+                    $mprice = (float) $mp->get_price();
+                    $mp_fmt = $mprice > 0 ? ( number_format( $mprice, 2, ',', '.' ) . '€' ) : 'Consultar';
+                    $mtag   = isset( $meta_map[ $mid ] ) ? $meta_map[ $mid ]['tag'] : 'MINI RIDERS';
+                    $mspecs = isset( $meta_map[ $mid ] ) ? $meta_map[ $mid ]['specs'] : 'Vehículo eléctrico infantil · Garantía EcoLife';
+                ?>
+                <a class="eco-mr-card" href="<?php echo esc_url( $murl ); ?>">
+                    <span class="eco-mr-tag"><?php echo esc_html( $mtag ); ?></span>
+                    <div class="eco-mr-img-wrap">
+                        <?php if ( $mimg ) : ?>
+                            <img src="<?php echo esc_url( $mimg ); ?>" alt="<?php echo esc_attr( $mname ); ?>" loading="lazy">
+                        <?php endif; ?>
+                    </div>
+                    <div class="eco-mr-body">
+                        <h3 class="eco-mr-title"><?php echo esc_html( $mname ); ?></h3>
+                        <span class="eco-mr-specs"><?php echo esc_html( $mspecs ); ?></span>
+                        <div class="eco-mr-foot">
+                            <span class="eco-mr-price"><?php echo esc_html( $mp_fmt ); ?></span>
+                            <span class="eco-mr-view">VER MODELO &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    (function() {
+        function mountMiniRidersHome() {
+            var sec = document.getElementById('ecolife-mini-riders-section');
+            if (sec && sec.dataset.ecoMrMounted !== '1') {
+                var nov = document.getElementById('ecolife-novedades-section');
+                var xt  = document.getElementById('ecolife-semana-xtreme-section');
+                var mat = document.querySelector('.elementor-element-35e7646');
+                if (nov && nov.parentNode) {
+                    nov.insertAdjacentElement('afterend', sec);
+                } else if (xt && xt.parentNode) {
+                    xt.insertAdjacentElement('afterend', sec);
+                } else if (mat && mat.parentNode) {
+                    mat.parentNode.insertBefore(sec, mat);
+                }
+                sec.dataset.ecoMrMounted = '1';
+                sec.style.display = 'block';
+            }
+
+            // Añadir tarjeta #6 "Mini Riders" en Categorías Principales (3x2 simétrico)
+            var catsGrid = document.querySelector('.elementor-element-d68a566');
+            if (catsGrid && !catsGrid.querySelector('.eco-mr-cat-tile')) {
+                catsGrid.classList.add('eco-cats-6-ready');
+                var tile = document.createElement('a');
+                tile.className = 'eco-mr-cat-tile';
+                tile.href = <?php echo wp_json_encode( $mr_url ); ?>;
+                tile.setAttribute('aria-label', <?php echo wp_json_encode( $mr_label . ' — Su primera gran aventura' ); ?>);
+                tile.innerHTML =
+                    '<div class="eco-mr-cat-overlay">' +
+                        '<div>' +
+                            '<h2 class="eco-mr-cat-title">' + <?php echo wp_json_encode( $mr_label ); ?> + '</h2>' +
+                            '<p class="eco-mr-cat-sub">Su primera gran aventura</p>' +
+                        '</div>' +
+                        '<svg class="eco-mr-cat-arrow" viewBox="0 0 512 512" aria-hidden="true">' +
+                            '<path d="M256 8c137 0 248 111 248 248S393 504 256 504 8 393 8 256 119 8 256 8zm-28.9 143.6l75.5 72.4H120c-13.3 0-24 10.7-24 24v16c0 13.3 10.7 24 24 24h182.6l-75.5 72.4c-9.7 9.3-9.9 24.8-.4 34.3l11 10.9c9.4 9.4 24.6 9.4 33.9 0L404.3 273c9.4-9.4 9.4-24.6 0-33.9L271.6 106.3c-9.4-9.4-24.6-9.4-33.9 0l-11 10.9c-9.5 9.6-9.3 25.1.4 34.4z"></path>' +
+                        '</svg>' +
+                    '</div>';
+                catsGrid.appendChild(tile);
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { setTimeout(mountMiniRidersHome, 90); });
+        } else {
+            setTimeout(mountMiniRidersHome, 90);
+        }
+    })();
+    </script>
+    <?php
+}
+/* ECOLIFE_MINI_RIDERS_HOME_END */
+
+/* ECOLIFE_MINI_RIDERS_POPUP_START */
+if ( ! defined( 'ECOLIFE_MINI_RIDERS_POPUP_ENABLED' ) ) {
+    define( 'ECOLIFE_MINI_RIDERS_POPUP_ENABLED', true );
+}
+if ( ! defined( 'ECOLIFE_MINI_RIDERS_POPUP_IMG' ) ) {
+    define( 'ECOLIFE_MINI_RIDERS_POPUP_IMG', 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-mini-riders-reyes-popup.jpg' );
+}
+
+add_action( 'wp_footer', 'ecolife_render_mini_riders_welcome_popup', 99 );
+function ecolife_render_mini_riders_welcome_popup() {
+    if ( ! ECOLIFE_MINI_RIDERS_POPUP_ENABLED || is_admin() || isset( $_GET['elementor-preview'] ) ) {
+        return;
+    }
+    if ( isset( $_GET['sin_popup'] ) && '1' === $_GET['sin_popup'] ) {
+        return;
+    }
+    if ( function_exists( 'is_cart' ) && is_cart() ) {
+        return;
+    }
+    if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+        return;
+    }
+    if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+        return;
+    }
+    if ( is_tax( 'product_cat', ECOLIFE_MINI_RIDERS_CAT_SLUG ) ) {
+        return;
+    }
+
+    $mr_url   = ecolife_get_mini_riders_url();
+    $mr_label = ECOLIFE_MINI_RIDERS_LABEL;
+    $img_url  = ECOLIFE_MINI_RIDERS_POPUP_IMG;
+    ?>
+    <style id="ecolife-mr-popup-css">
+        #ecolife-mr-popup-backdrop {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483000 !important;
+            background: rgba(5, 8, 14, 0.78) !important;
+            -webkit-backdrop-filter: blur(6px) !important;
+            backdrop-filter: blur(6px) !important;
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 16px !important;
+            box-sizing: border-box !important;
+            opacity: 0;
+            transition: opacity 0.28s ease !important;
+        }
+        #ecolife-mr-popup-backdrop.is-open {
+            display: flex !important;
+        }
+        #ecolife-mr-popup-backdrop.is-visible {
+            opacity: 1 !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-dialog {
+            position: relative !important;
+            width: min(94vw, 760px) !important;
+            max-height: 92dvh !important;
+            background: #0b0e14 !important;
+            border: 1.5px solid rgba(206, 255, 0, 0.45) !important;
+            border-radius: 20px !important;
+            overflow: hidden !important;
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        #ecolife-mr-popup-backdrop.is-visible .eco-mr-popup-dialog {
+            transform: translateY(0) scale(1) !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-close {
+            position: absolute !important;
+            top: 12px !important;
+            right: 12px !important;
+            z-index: 5 !important;
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 999px !important;
+            background: rgba(10, 12, 18, 0.86) !important;
+            color: #ffffff !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-close:hover {
+            background: #CEFF00 !important;
+            color: #0b0e14 !important;
+            border-color: #CEFF00 !important;
+            transform: scale(1.06) !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-link {
+            display: block !important;
+            line-height: 0 !important;
+            text-decoration: none !important;
+            background: #0b0e14 !important;
+            cursor: pointer !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-link img {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: calc(92dvh - 58px) !important;
+            object-fit: contain !important;
+            transition: filter 0.22s ease !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-link:hover img {
+            filter: brightness(1.04) !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-bar {
+            background: #0b0e14 !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 10px 18px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            box-sizing: border-box !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-hint {
+            color: #94a3b8 !important;
+            font-size: 12.5px !important;
+            line-height: 1.3 !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-hint strong {
+            color: #CEFF00 !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-dismiss {
+            appearance: none !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            border-radius: 999px !important;
+            padding: 7px 16px !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        #ecolife-mr-popup-backdrop .eco-mr-popup-dismiss:hover {
+            background: rgba(255, 255, 255, 0.14) !important;
+            border-color: rgba(255, 255, 255, 0.38) !important;
+            color: #ffffff !important;
+        }
+        @media screen and (max-width: 540px) {
+            #ecolife-mr-popup-backdrop {
+                padding: 12px !important;
+            }
+            #ecolife-mr-popup-backdrop .eco-mr-popup-dialog {
+                width: 96vw !important;
+                border-radius: 16px !important;
+            }
+            #ecolife-mr-popup-backdrop .eco-mr-popup-close {
+                width: 36px !important;
+                height: 36px !important;
+                top: 8px !important;
+                right: 8px !important;
+                font-size: 20px !important;
+            }
+            #ecolife-mr-popup-backdrop .eco-mr-popup-bar {
+                justify-content: center !important;
+                padding: 9px 12px !important;
+            }
+            #ecolife-mr-popup-backdrop .eco-mr-popup-hint {
+                display: none !important;
+            }
+            #ecolife-mr-popup-backdrop .eco-mr-popup-dismiss {
+                width: 100% !important;
+                text-align: center !important;
+                padding: 9px 14px !important;
+                font-size: 13px !important;
+            }
+        }
+    </style>
+
+    <div id="ecolife-mr-popup-backdrop" role="dialog" aria-modal="true" aria-label="Descubre <?php echo esc_attr( $mr_label ); ?> en Ecolife Scooters">
+        <div class="eco-mr-popup-dialog">
+            <button type="button" class="eco-mr-popup-close" aria-label="Cerrar anuncio">&times;</button>
+            <a class="eco-mr-popup-link" href="<?php echo esc_url( $mr_url ); ?>">
+                <img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $mr_label ); ?> — Este Reyes, regala su primera gran aventura" width="1400" height="933" decoding="async">
+            </a>
+            <div class="eco-mr-popup-bar">
+                <span class="eco-mr-popup-hint">Pulsa la imagen para entrar en <strong><?php echo esc_html( $mr_label ); ?></strong></span>
+                <button type="button" class="eco-mr-popup-dismiss">&times;&nbsp; Seguir navegando</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var STORAGE_KEY = 'ecolife_mr_popup_seen_v1';
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('sin_popup') === '1' || params.has('cupon')) {
+            return;
+        }
+        var forceShow = params.get('ver_popup_miniriders') === '1';
+        try {
+            if (!forceShow && sessionStorage.getItem(STORAGE_KEY) === '1') {
+                return;
+            }
+        } catch (e) {}
+
+        var backdrop = document.getElementById('ecolife-mr-popup-backdrop');
+        if (!backdrop) return;
+        var closeBtn   = backdrop.querySelector('.eco-mr-popup-close');
+        var dismissBtn = backdrop.querySelector('.eco-mr-popup-dismiss');
+        var ctaLink    = backdrop.querySelector('.eco-mr-popup-link');
+
+        function markSeen() {
+            try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
+        }
+        function closePopup() {
+            markSeen();
+            backdrop.classList.remove('is-visible');
+            document.documentElement.style.overflow = '';
+            setTimeout(function() {
+                backdrop.classList.remove('is-open');
+            }, 280);
+        }
+        function openPopup() {
+            backdrop.classList.add('is-open');
+            document.documentElement.style.overflow = 'hidden';
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    backdrop.classList.add('is-visible');
+                });
+            });
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', closePopup);
+        if (dismissBtn) dismissBtn.addEventListener('click', closePopup);
+        if (ctaLink) ctaLink.addEventListener('click', markSeen);
+        backdrop.addEventListener('click', function(ev) {
+            if (ev.target === backdrop) closePopup();
+        });
+        document.addEventListener('keydown', function(ev) {
+            if (ev.key === 'Escape' && backdrop.classList.contains('is-open')) {
+                closePopup();
+            }
+        });
+
+        var delay = forceShow ? 120 : 650;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { setTimeout(openPopup, delay); });
+        } else {
+            setTimeout(openPopup, delay);
+        }
+    })();
+    </script>
+    <?php
+}
+/* ECOLIFE_MINI_RIDERS_POPUP_END */
