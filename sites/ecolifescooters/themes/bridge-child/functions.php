@@ -10394,18 +10394,18 @@ function ecolife_large_screen_responsive_styles() {
             html body .elementor-element-08350e5 .swiper-pagination-bullets.swiper-pagination-horizontal {
                 position: absolute !important;
                 top: auto !important;
-                bottom: 18px !important;
-                left: auto !important;
-                right: 28px !important;
-                transform: none !important;
+                bottom: 8px !important;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
                 margin: 0 !important;
                 width: auto !important;
                 height: auto !important;
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                gap: 7px !important;
-                padding: 6px 14px !important;
+                gap: 6px !important;
+                padding: 4px 12px !important;
                 border-radius: 999px !important;
                 background: rgba(10, 12, 16, 0.66) !important;
                 -webkit-backdrop-filter: blur(8px) !important;
@@ -10416,8 +10416,8 @@ function ecolife_large_screen_responsive_styles() {
                 line-height: 0 !important;
             }
             html body .elementor-element-08350e5 .swiper-pagination-bullet {
-                width: 8px !important;
-                height: 8px !important;
+                width: 7px !important;
+                height: 7px !important;
                 margin: 0 !important;
                 background: rgba(255, 255, 255, 0.52) !important;
                 opacity: 1 !important;
@@ -10426,8 +10426,8 @@ function ecolife_large_screen_responsive_styles() {
             }
             html body .elementor-element-08350e5 .swiper-pagination-bullet-active {
                 background: #CEFF00 !important;
-                width: 24px !important;
-                height: 8px !important;
+                width: 22px !important;
+                height: 7px !important;
                 border-radius: 999px !important;
             }
         }
