@@ -10395,9 +10395,9 @@ function ecolife_large_screen_responsive_styles() {
                 position: absolute !important;
                 top: auto !important;
                 bottom: 18px !important;
-                left: 50% !important;
-                right: auto !important;
-                transform: translateX(-50%) !important;
+                left: auto !important;
+                right: 28px !important;
+                transform: none !important;
                 margin: 0 !important;
                 width: auto !important;
                 height: auto !important;
