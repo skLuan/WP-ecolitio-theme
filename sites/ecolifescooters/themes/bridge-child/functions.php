@@ -10364,6 +10364,62 @@ function ecolife_large_screen_responsive_styles() {
            - 100% neutro en móvil (<= 1024px) y portátil estándar (1366-1519px)
            ===================================================================== */
 
+
+        /* 0. Banner Hero Principal Full-Bleed edge-to-edge en todos los anchos + paginación flotante limpia */
+        @media (min-width: 769px) {
+            .elementor-element-ed99d94,
+            .elementor-element-08350e5 {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                position: relative !important;
+            }
+            .elementor-element-08350e5 .swiper,
+            .elementor-element-08350e5 .swiper-wrapper,
+            .elementor-element-08350e5 .swiper-slide {
+                width: 100% !important;
+                padding-bottom: 0 !important;
+                margin-bottom: 0 !important;
+            }
+            .elementor-element-08350e5 .swiper-slide img {
+                width: 100% !important;
+                height: auto !important;
+                max-height: min(82vh, 880px) !important;
+                object-fit: cover !important;
+                object-position: center center !important;
+                display: block !important;
+            }
+            .elementor-element-08350e5 .swiper-pagination {
+                position: absolute !important;
+                bottom: 16px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: auto !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                padding: 6px 14px !important;
+                border-radius: 999px !important;
+                background: rgba(10, 12, 16, 0.62) !important;
+                -webkit-backdrop-filter: blur(6px) !important;
+                backdrop-filter: blur(6px) !important;
+                border: 1px solid rgba(255, 255, 255, 0.14) !important;
+                z-index: 12 !important;
+            }
+            .elementor-element-08350e5 .swiper-pagination-bullet {
+                margin: 0 !important;
+                background: rgba(255, 255, 255, 0.55) !important;
+                opacity: 1 !important;
+                transition: all 0.25s ease !important;
+            }
+            .elementor-element-08350e5 .swiper-pagination-bullet-active {
+                background: #CEFF00 !important;
+                width: 22px !important;
+                border-radius: 999px !important;
+            }
+        }
+
         /* 1. Menú principal de 6 categorías (con Mini Riders) siempre en 1 sola línea limpia sin solapar iconos */
         @media (min-width: 1025px) and (max-width: 1679px) {
             .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu,
@@ -10490,15 +10546,23 @@ function ecolife_large_screen_responsive_styles() {
                 max-width: var(--ecolife-container-max) !important;
             }
 
-            /* Banner Hero principal: fondo oscuro full-bleed + slider centrado sin deformar ni crecer 1000px+ */
+            /* Banner Hero principal: 100% full-bleed de borde a borde sin franjas negras laterales */
+            .elementor-element-ed99d94,
             .elementor-element-08350e5 {
-                max-width: 1680px !important;
-                margin-left: auto !important;
-                margin-right: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
             }
-            .e-con:has(> .elementor-element-08350e5),
-            .e-con-inner:has(> .elementor-element-08350e5) {
-                background-color: #080808 !important;
+            .elementor-element-08350e5 .swiper-slide img {
+                width: 100% !important;
+                height: auto !important;
+                max-height: min(82vh, 880px) !important;
+                object-fit: cover !important;
+                object-position: center center !important;
+                display: block !important;
             }
         }
 
@@ -10595,7 +10659,8 @@ function ecolife_large_screen_responsive_styles() {
                 font-size: 16.5px;
             }
             .elementor-element-08350e5 {
-                max-width: 1760px !important;
+                width: 100% !important;
+                max-width: 100% !important;
             }
             .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item {
                 font-size: 17.5px !important;
