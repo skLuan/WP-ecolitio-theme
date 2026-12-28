@@ -18454,13 +18454,7 @@ function ecolife_render_baterias_editorial_showcase() {
             <div class="eco-bat-head">
                 <h2 class="eco-bat-title">
                     <span class="eco-bat-line">BATERÍAS</span>
-                    <span class="eco-bat-line eco-bat-line--bolt">
-                        DE LITIO
-                        <svg class="eco-bat-bolt" viewBox="0 0 56 64" fill="none" aria-hidden="true">
-                            <path d="M33.5 3.5L8.5 35.5H27L21.5 60.5L48.5 26.5H30L33.5 3.5Z" stroke="#a2f200" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M31.5 11.5L15 32.5H29L25.5 49.5L42 29H28L31.5 11.5Z" fill="#a2f200" fill-opacity="0.22"/>
-                        </svg>
-                    </span>
+                    <span class="eco-bat-line">DE LITIO</span>
                 </h2>
 
                 <div class="eco-bat-head-right">
