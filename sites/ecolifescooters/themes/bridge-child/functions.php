@@ -18613,8 +18613,14 @@ function ecolife_unified_product_cards_css() {
             display: flex !important;
         }
         .elementor-widget-loop-carousel .swiper-slide.e-loop-item > .eco-xmas-card-sprig {
-            right: 5px !important;
-            top: -1px !important;
+            right: 9px !important;
+            top: 2px !important;
+            width: 46px !important;
+            height: 46px !important;
+        }
+        /* Retirar los montículos blancos de nieve (.eco-xmas-card-snowcap) sobre tarjetas blancas de Vinilos/Modificaciones (se recortaban arriba y parecían un fallo visual) */
+        html body .e-loop-item .eco-xmas-card-snowcap {
+            display: none !important;
         }
         /* Eliminar el marco cuadrado dorado exterior que pintaba .eco-xmas-card-dressed:hover sobre el contenedor padre */
         html body .e-loop-item.eco-xmas-card-dressed,
@@ -18700,7 +18706,7 @@ function ecolife_unified_product_cards_css() {
             border-radius: 0 !important;
             box-shadow: none !important;
             margin: 0 0 14px 0 !important;
-            padding: 8px !important;
+            padding: 12px 10px !important;
             box-sizing: border-box !important;
             overflow: hidden !important;
         }
