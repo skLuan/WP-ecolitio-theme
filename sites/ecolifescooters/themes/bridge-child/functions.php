@@ -10378,7 +10378,6 @@ function ecolife_large_screen_responsive_styles() {
             .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu {
                 flex-wrap: nowrap !important;
                 justify-content: center !important;
-                align-items: center !important;
             }
             .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item,
             .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item {
