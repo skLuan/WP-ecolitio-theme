@@ -6115,8 +6115,39 @@ function ecolife_render_install_switch( $addon_id, $install_price = 0.00, $is_fr
     <?php
 }
 
+// Productos de la zona infantil / Mini Riders (NO son modificables ni llevan accesorios/DGT de patinete adulto)
+function ecolife_is_kids_product( $product_id ) {
+    $product_id = (int) $product_id;
+    if ( $product_id <= 0 ) {
+        return false;
+    }
+    if ( has_term( array( 'movilidad-infantil', 'infantil', 33, 295 ), 'product_cat', $product_id ) ) {
+        return true;
+    }
+    foreach ( array( 33, 295 ) as $kids_cat_id ) {
+        $kids_subcats = get_term_children( $kids_cat_id, 'product_cat' );
+        if ( ! empty( $kids_subcats ) && ! is_wp_error( $kids_subcats ) && has_term( $kids_subcats, 'product_cat', $product_id ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Ocultar sin parpadeo el encabezado huérfano "Complementa tu patinete:" en fichas de productos infantiles
+add_action( 'wp_head', function() {
+    if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+        return;
+    }
+    if ( ecolife_is_kids_product( get_the_ID() ) ) {
+        echo '<style id="ecolife-kids-clean-pdp-css">.elementor-element-8929a6b,#ecolife-scooter-customizer{display:none!important;}</style>' . "\n";
+    }
+}, 99 );
+
 // Solo patinetes EcoXtrem y Xtrem incluyen el apartado de regalos gratis
 function ecolife_is_ecoxtrem_or_xtrem_scooter( $product_id ) {
+    if ( ecolife_is_kids_product( $product_id ) ) {
+        return false;
+    }
     $known_eco_xtrem = array( 55551, 55466, 55452, 55542, 55538, 55613, 55558, 55527, 55488, 56253, 53168 );
     if ( in_array( (int) $product_id, $known_eco_xtrem, true ) ) {
         return true;
@@ -6139,6 +6170,9 @@ function ecolife_is_ecoxtrem_or_xtrem_scooter( $product_id ) {
 
 // Todos los patinetes eléctricos del catálogo (para accesorios genéricos como Puños, Chaleco y DGT)
 function ecolife_is_scooter_product( $product_id ) {
+    if ( ecolife_is_kids_product( $product_id ) ) {
+        return false;
+    }
     $punos_id  = ecolife_get_punos_product_id();
     $addon_ids = array( 54754, 54774, 56957, 56198, 54814, 52746, 53063, 54786, 55109, 57066, 57069 );
     if ( $punos_id > 0 ) {
@@ -17588,7 +17622,7 @@ function ecolife_enhance_mini_riders_archive_page() {
             if (s.indexOf('hoverboard') !== -1) return 'hoverboard';
             if (s.indexOf('buggy') !== -1 || s.indexOf('buggie') !== -1) return 'buggy';
             if (s.indexOf('bicicleta') !== -1 || s.indexOf('bici') !== -1) return 'bici';
-            if (s.indexOf('moto') !== -1 || s.indexOf('vespa') !== -1) return 'moto';
+            if (s.indexOf('moto') !== -1 || s.indexOf('vespa') !== -1 || s.indexOf('pit bike') !== -1 || s.indexOf('pitbike') !== -1) return 'moto';
             return 'other';
         }
         function mountMiniRidersArchive() {
