@@ -4129,8 +4129,8 @@ add_action( 'wp_footer', function() {
         /* === NOVEDADES: FONDO BLANCO + HUMO VERDE ANIMADO === */
         html body #ecolife-novedades-section {
             background: #FFFFFF !important;
-            border-top: 1px solid #E2E8F0 !important;
-            border-bottom: 1px solid #E2E8F0 !important;
+            border-top: none !important;
+            border-bottom: none !important;
             isolation: isolate !important;
         }
         #ecolife-novedades-section .eco-nov-smoke {

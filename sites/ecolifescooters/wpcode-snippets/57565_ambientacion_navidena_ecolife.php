@@ -176,6 +176,7 @@ body.woocommerce-account .ecolife-after-header > .e-con:first-child {
 }
 
 .eco-xmas-snow-ridge {
+  display: none !important; /* retirada 28/12/2026 */
   position: absolute;
   top: -1px;
   left: 0;
@@ -1221,23 +1222,7 @@ add_action( 'wp_footer', function() {
 
   // 2 y 3. Divisores nevados, esquineras en bloques oscuros y emblemas en títulos (incluyendo Carrito y Mi Cuenta)
   function decorateSectionsAndHeadings() {
-    const lightAfterDarkSelectors = [
-      '#ecolife-novedades-section',
-      '.elementor-element-623b395',
-      '.elementor-element-3f05bbe',
-      '.elementor-element-e2d19de',
-      '.elementor-element-25641dd'
-    ];
-    lightAfterDarkSelectors.forEach(function (sel) {
-      const sec = document.querySelector(sel);
-      if (!sec || sec.querySelector('.eco-xmas-snow-ridge')) return;
-      sec.classList.add('eco-xmas-section-framed');
-      const ridge = document.createElement('div');
-      ridge.className = 'eco-xmas-snow-ridge';
-      ridge.setAttribute('aria-hidden', 'true');
-      ridge.innerHTML = SNOW_RIDGE_SVG;
-      sec.prepend(ridge);
-    });
+    /* Divisores ondulados .eco-xmas-snow-ridge desactivados (28/12/2026) para transición limpia entre secciones */
 
     const darkShowcaseSelectors = [
       '.elementor-element-35e7646',
