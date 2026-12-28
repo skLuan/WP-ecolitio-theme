@@ -3672,32 +3672,24 @@ add_action( 'wp_footer', function() {
         return;
     }
 
-    // Obtener los productos más nuevos de la tienda para el panel "Novedades" (excluyendo seminuevos)
+    // Selección curada de patinetes y accesorios para "Novedades en EcoLife"
+    // (sin arrastrar automáticamente los últimos productos subidos ni mezclar Movilidad Infantil)
     $nov_products = array();
-    if ( function_exists( 'wc_get_products' ) ) {
-        $bw_exclude = array();
-        $nov_raw    = wc_get_products( array(
-            'status'       => 'publish',
-            'stock_status' => 'instock',
-            'orderby'      => 'date',
-            'order'        => 'DESC',
-            'limit'        => 18,
-            'exclude'      => $bw_exclude,
-        ) );
-        foreach ( $nov_raw as $np ) {
-            if ( ! $np || ! is_a( $np, 'WC_Product' ) ) {
-                continue;
-            }
-            $name_l = mb_strtolower( $np->get_name(), 'UTF-8' );
-            if ( strpos( $name_l, 'seminuevo' ) !== false ) {
-                continue;
-            }
-            if ( ! $np->get_image_id() ) {
-                continue;
-            }
-            $nov_products[] = $np;
-            if ( count( $nov_products ) >= 8 ) {
-                break;
+    if ( function_exists( 'wc_get_product' ) ) {
+        $curated_nov_ids = array(
+            57303, // SmartGyro Raptor Dual Evo LR DGT
+            57049, // Puños Aluminio + Goma
+            55699, // Dualtron Victor Limited 60V 37,1Ah DGT (2026)
+            56957, // Bolsa Impermeable 3L
+            55794, // Rovoron R7 Pro 60V 42Ah DGT
+            55351, // Casco Patinete con Luz - Zeeclo
+            57299, // SmartGyro K2 Pro XL DGT
+            57069, // Chaleco Reflectante Obligatorio DGT
+        );
+        foreach ( $curated_nov_ids as $cid ) {
+            $np = wc_get_product( $cid );
+            if ( $np && $np->get_status() === 'publish' && $np->is_in_stock() && $np->get_image_id() ) {
+                $nov_products[] = $np;
             }
         }
     }
@@ -4343,7 +4335,7 @@ add_action( 'wp_footer', function() {
                             : (float) $np->get_regular_price();
                         $has_sale = ( $reg_f > $price_f && $price_f > 0 );
                         $save_eur = $has_sale ? (int) round( $reg_f - $price_f ) : 0;
-                        $badge_tx = $save_eur >= 5 ? 'NUEVO · -' . $save_eur . '€' : 'NUEVO';
+                        $badge_tx = 'NUEVO';
                         $p_fmt    = number_format( $price_f, 2, ',', '.' ) . '€';
                         $r_fmt    = number_format( $reg_f, 2, ',', '.' ) . '€';
                     ?>
