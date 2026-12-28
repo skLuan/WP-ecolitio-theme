@@ -18064,28 +18064,28 @@ function ecolife_render_baterias_editorial_showcase() {
         return;
     }
 
-    // Definición de vistas por pestaña (ritmo simétrico Lima / Negro)
+    // Definición de vistas por pestaña (paleta equilibrada Opción A: cero choque azul/lima)
     $tabs = array(
         'todo' => array(
             'cols'  => 5,
             'stamp' => false,
             'items' => array(
-                array( 'id' => 57411, 'theme' => 'lime' ),
-                array( 'id' => 57338, 'theme' => 'dark' ),
+                array( 'id' => 57411, 'theme' => 'dark' ),
                 array( 'id' => 52371, 'theme' => 'lime' ),
                 array( 'id' => 57458, 'theme' => 'dark' ),
                 array( 'id' => 53158, 'theme' => 'lime' ),
+                array( 'id' => 57338, 'theme' => 'dark' ),
             ),
         ),
         'voltajes' => array(
             'cols'  => 5,
             'stamp' => true,
             'items' => array(
-                array( 'id' => 57402, 'theme' => 'lime' ),
-                array( 'id' => 57411, 'theme' => 'dark' ),
-                array( 'id' => 57421, 'theme' => 'lime' ),
-                array( 'id' => 57430, 'theme' => 'dark' ),
-                array( 'id' => 57439, 'theme' => 'lime' ),
+                array( 'id' => 57402, 'theme' => 'pearl' ),
+                array( 'id' => 57411, 'theme' => 'pearl' ),
+                array( 'id' => 57421, 'theme' => 'dark-featured' ),
+                array( 'id' => 57430, 'theme' => 'pearl' ),
+                array( 'id' => 57439, 'theme' => 'pearl' ),
             ),
         ),
         'externas' => array(
@@ -18284,9 +18284,28 @@ function ecolife_render_baterias_editorial_showcase() {
             background: #a2f200 !important;
             box-shadow: 0 10px 26px rgba(162, 242, 0, 0.16) !important;
         }
-        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-media {
-            background: #0c0d10 !important;
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-media,
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark-featured"] .eco-bat-media {
+            background: radial-gradient(circle at 50% 48%, #1d222c 0%, #0c0e12 76%) !important;
             box-shadow: 0 12px 28px rgba(12, 13, 16, 0.20) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-full="1"][data-theme="dark"] .eco-bat-media {
+            background: #0c0d10 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark-featured"] .eco-bat-media::after {
+            content: "" !important;
+            position: absolute !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            height: 4px !important;
+            background: #a2f200 !important;
+            z-index: 3 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="pearl"] .eco-bat-media {
+            background: linear-gradient(180deg, #f3f6fa 0%, #ebf0f6 100%) !important;
+            border: 1px solid #e1e7ef !important;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05) !important;
         }
         #ecolife-baterias-showcase .eco-bat-card:hover .eco-bat-media {
             transform: translateY(-4px) !important;
@@ -18294,8 +18313,13 @@ function ecolife_render_baterias_editorial_showcase() {
         #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"]:hover .eco-bat-media {
             box-shadow: 0 18px 34px rgba(132, 204, 0, 0.28) !important;
         }
-        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"]:hover .eco-bat-media {
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"]:hover .eco-bat-media,
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark-featured"]:hover .eco-bat-media {
             box-shadow: 0 18px 36px rgba(12, 13, 16, 0.34) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="pearl"]:hover .eco-bat-media {
+            border-color: #cbd5e1 !important;
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.10) !important;
         }
 
         #ecolife-baterias-showcase .eco-bat-img {
@@ -18330,10 +18354,12 @@ function ecolife_render_baterias_editorial_showcase() {
             line-height: 1 !important;
             pointer-events: none !important;
         }
-        #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"] .eco-bat-volt-stamp {
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"] .eco-bat-volt-stamp,
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="pearl"] .eco-bat-volt-stamp {
             color: #0e1014 !important;
         }
-        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-volt-stamp {
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-volt-stamp,
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark-featured"] .eco-bat-volt-stamp {
             color: #a2f200 !important;
         }
 
