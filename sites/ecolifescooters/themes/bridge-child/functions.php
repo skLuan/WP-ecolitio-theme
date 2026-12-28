@@ -18465,7 +18465,7 @@ function ecolife_render_baterias_editorial_showcase() {
 
                 <div class="eco-bat-head-right">
                     <p class="eco-bat-kicker">Fabricación propia EcoLitio</p>
-                    <p class="eco-bat-sub">Celdas Samsung, LG y EVE · Estándar, externas y a medida.</p>
+                    <p class="eco-bat-sub">Celdas Samsung, LG y Molicel · Estándar, externas y a medida.</p>
                     <div class="eco-bat-tabs" role="tablist" aria-label="Filtrar baterías por categoría">
                         <button type="button" class="eco-bat-tab is-active" role="tab" aria-selected="true" data-bat-tab="todo">Todo</button>
                         <button type="button" class="eco-bat-tab" role="tab" aria-selected="false" data-bat-tab="voltajes">24V – 60V</button>
