@@ -10372,17 +10372,33 @@ function ecolife_large_screen_responsive_styles() {
            - 100% neutro en móvil (<= 1024px) y portátil estándar (1366-1519px)
            ===================================================================== */
 
-        /* 1. Evitar que el menú principal salte a 2 líneas en escritorios medianos (1025px–1380px) */
-        @media (min-width: 1025px) and (max-width: 1380px) {
-            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu {
+        /* 1. Menú principal de 6 categorías (con Mini Riders) siempre en 1 sola línea limpia sin solapar iconos */
+        @media (min-width: 1025px) and (max-width: 1679px) {
+            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu,
+            .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu {
                 flex-wrap: nowrap !important;
                 justify-content: center !important;
+                align-items: center !important;
             }
-            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item {
-                font-size: clamp(13px, 1.12vw, 15px) !important;
-                padding-left: clamp(7px, 0.8vw, 12px) !important;
-                padding-right: clamp(7px, 0.8vw, 12px) !important;
+            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item,
+            .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item {
+                font-size: clamp(12px, 0.94vw, 14.5px) !important;
+                padding-left: clamp(5px, 0.52vw, 10px) !important;
+                padding-right: clamp(5px, 0.52vw, 10px) !important;
                 white-space: nowrap !important;
+            }
+            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item .sub-arrow,
+            .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item .sub-arrow {
+                padding-left: 4px !important;
+                padding-right: 0 !important;
+            }
+        }
+        @media (min-width: 1025px) and (max-width: 1360px) {
+            .elementor-element-f11498f nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item,
+            .elementor-element-301a270 nav.elementor-nav-menu--main > ul.elementor-nav-menu > li > a.elementor-item {
+                font-size: clamp(11.5px, 0.92vw, 13px) !important;
+                padding-left: clamp(4px, 0.44vw, 7px) !important;
+                padding-right: clamp(4px, 0.44vw, 7px) !important;
             }
         }
 
