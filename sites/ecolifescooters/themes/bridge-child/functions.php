@@ -1390,7 +1390,7 @@ add_action('wp_head', function() {
         gap: 24px !important;
         width: 100% !important;
         height: auto !important;
-        align-items: start !important;
+        align-items: stretch !important;
     }
     .elementor-element-0dcec6d,
     .elementor-element-b6ad9cc,
@@ -17910,3 +17910,621 @@ function ecolife_render_mini_riders_welcome_popup() {
     <?php
 }
 /* ECOLIFE_MINI_RIDERS_POPUP_END */
+
+/* ECOLIFE_BATERIAS_SHOWCASE_START */
+/**
+ * Escaparate Editorial «BATERÍAS DE LITIO» en la Home de Ecolife Scooters
+ * - Sustituye el antiguo bloque de vídeo estático (.elementor-element-623b395 / ECOLIFE-2.mp4)
+ * - Diseño editorial de alto contraste (verde lima #A2F200 + negro mate #0C0D10 sobre lienzo blanco)
+ * - 100 % dinámico con precios y enlaces en vivo desde WooCommerce + pestañas interactivas por tipo/voltaje
+ */
+add_action( 'wp_footer', 'ecolife_render_baterias_editorial_showcase', 93 );
+function ecolife_render_baterias_editorial_showcase() {
+    if ( is_admin() || isset( $_GET['elementor-preview'] ) ) {
+        return;
+    }
+    if ( ! ( is_front_page() || is_home() ) ) {
+        return;
+    }
+    if ( ! function_exists( 'wc_get_product' ) ) {
+        return;
+    }
+
+    $img_pack_blue  = 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-bat-ecolitio-pack.png';
+    $img_vel_12v    = 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-bat-12v-velocidad.png';
+    $img_ext_xiaomi = 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-bat-externa-xiaomi.png';
+    $img_a_medida   = 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-bat-a-medida-dark.jpg';
+    $img_kit_12v    = 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-bat-kit-velocidad-12v.png';
+
+    $baterias_cat_url = home_url( '/categoria-producto/recambios/baterias/' );
+    $baterias_term    = get_term_by( 'slug', 'baterias', 'product_cat' );
+    if ( $baterias_term && ! is_wp_error( $baterias_term ) ) {
+        $tlink = get_term_link( $baterias_term );
+        if ( ! is_wp_error( $tlink ) ) {
+            $baterias_cat_url = $tlink;
+        }
+    }
+
+    $catalog_defs = array(
+        57411 => array(
+            'title' => 'Batería de Litio 36V · EcoLitio',
+            'img'   => $img_pack_blue,
+            'full'  => false,
+            'volt'  => '36V',
+        ),
+        57338 => array(
+            'title' => 'Batería 12V +Velocidad',
+            'img'   => $img_vel_12v,
+            'full'  => false,
+            'volt'  => '12V',
+        ),
+        52371 => array(
+            'title' => 'Batería Externa Xiaomi',
+            'img'   => $img_ext_xiaomi,
+            'full'  => false,
+            'volt'  => '',
+        ),
+        57458 => array(
+            'title' => 'Batería a medida · EcoLitio',
+            'img'   => $img_a_medida,
+            'full'  => true,
+            'volt'  => '',
+        ),
+        53158 => array(
+            'title' => 'Kit Batería Velocidad 12V',
+            'img'   => $img_kit_12v,
+            'full'  => false,
+            'volt'  => '',
+        ),
+        57402 => array(
+            'title' => 'Batería de Litio 24V · EcoLitio',
+            'img'   => $img_pack_blue,
+            'full'  => false,
+            'volt'  => '24V',
+        ),
+        57421 => array(
+            'title' => 'Batería de Litio 48V · EcoLitio',
+            'img'   => $img_pack_blue,
+            'full'  => false,
+            'volt'  => '48V',
+        ),
+        57430 => array(
+            'title' => 'Batería de Litio 52V · EcoLitio',
+            'img'   => $img_pack_blue,
+            'full'  => false,
+            'volt'  => '52V',
+        ),
+        57439 => array(
+            'title' => 'Batería de Litio 60V · EcoLitio',
+            'img'   => $img_pack_blue,
+            'full'  => false,
+            'volt'  => '60V',
+        ),
+    );
+
+    $resolved = array();
+    foreach ( $catalog_defs as $pid => $meta ) {
+        $prod = wc_get_product( $pid );
+        if ( ! $prod || 'publish' !== $prod->get_status() ) {
+            continue;
+        }
+        $is_var = $prod->is_type( 'variable' );
+        $price  = $is_var ? (float) $prod->get_variation_price( 'min', true ) : (float) $prod->get_price();
+        if ( $price <= 0 ) {
+            $price = (float) $prod->get_regular_price();
+        }
+        $price_str = $price > 0 ? ( number_format( $price, 2, ',', '.' ) . ' €' ) : 'Consultar';
+        $resolved[ $pid ] = array(
+            'id'      => $pid,
+            'title'   => $meta['title'],
+            'url'     => get_permalink( $pid ),
+            'img'     => $meta['img'],
+            'full'    => $meta['full'],
+            'volt'    => $meta['volt'],
+            'is_from' => $is_var && $price > 0,
+            'price'   => $price_str,
+        );
+    }
+
+    if ( empty( $resolved ) ) {
+        return;
+    }
+
+    // Definición de vistas por pestaña (ritmo simétrico Lima / Negro)
+    $tabs = array(
+        'todo' => array(
+            'cols'  => 5,
+            'stamp' => false,
+            'items' => array(
+                array( 'id' => 57411, 'theme' => 'lime' ),
+                array( 'id' => 57338, 'theme' => 'dark' ),
+                array( 'id' => 52371, 'theme' => 'lime' ),
+                array( 'id' => 57458, 'theme' => 'dark' ),
+                array( 'id' => 53158, 'theme' => 'lime' ),
+            ),
+        ),
+        'voltajes' => array(
+            'cols'  => 5,
+            'stamp' => true,
+            'items' => array(
+                array( 'id' => 57402, 'theme' => 'lime' ),
+                array( 'id' => 57411, 'theme' => 'dark' ),
+                array( 'id' => 57421, 'theme' => 'lime' ),
+                array( 'id' => 57430, 'theme' => 'dark' ),
+                array( 'id' => 57439, 'theme' => 'lime' ),
+            ),
+        ),
+        'externas' => array(
+            'cols'  => 4,
+            'stamp' => false,
+            'items' => array(
+                array( 'id' => 52371, 'theme' => 'lime' ),
+                array( 'id' => 57338, 'theme' => 'dark' ),
+                array( 'id' => 53158, 'theme' => 'lime' ),
+                array( 'id' => 57458, 'theme' => 'dark' ),
+            ),
+        ),
+    );
+    ?>
+    <style id="ecolife-baterias-showcase-css">
+        /* Ocultar el antiguo bloque de vídeo de marca estático (ECOLIFE-2.mp4) */
+        body.home .elementor-element-623b395,
+        body.page-id-14 .elementor-element-623b395 {
+            display: none !important;
+        }
+
+        #ecolife-baterias-showcase {
+            position: relative !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            padding: 64px 28px 72px !important;
+            box-sizing: border-box !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            z-index: 4 !important;
+        }
+        /* Proteger estética editorial limpia frente a adornos estacionales */
+        #ecolife-baterias-showcase .eco-xmas-card-sprig,
+        #ecolife-baterias-showcase .eco-xmas-card-snowcap,
+        #ecolife-baterias-showcase .eco-xmas-heading-crest,
+        #ecolife-baterias-showcase .eco-xmas-snow-ridge {
+            display: none !important;
+        }
+
+        #ecolife-baterias-showcase .eco-bat-wrap {
+            max-width: 1340px !important;
+            margin: 0 auto !important;
+            width: 100% !important;
+        }
+
+        /* Cabecera editorial 2 columnas */
+        #ecolife-baterias-showcase .eco-bat-head {
+            display: flex !important;
+            align-items: flex-end !important;
+            justify-content: space-between !important;
+            gap: 28px !important;
+            margin-bottom: 34px !important;
+            flex-wrap: wrap !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-title {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: clamp(36px, 4.3vw, 56px) !important;
+            font-weight: 900 !important;
+            font-style: italic !important;
+            line-height: 0.96 !important;
+            letter-spacing: -0.025em !important;
+            color: #0e1014 !important;
+            text-transform: uppercase !important;
+            text-align: left !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-line {
+            display: block !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-line--bolt {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-bolt {
+            width: clamp(34px, 3.6vw, 48px) !important;
+            height: auto !important;
+            flex: 0 0 auto !important;
+            transform: translateY(-2px) rotate(6deg) !important;
+            overflow: visible !important;
+        }
+
+        #ecolife-baterias-showcase .eco-bat-head-right {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            min-width: 310px !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-kicker {
+            margin: 0 !important;
+            font-size: clamp(19px, 1.8vw, 24px) !important;
+            font-weight: 800 !important;
+            line-height: 1.15 !important;
+            letter-spacing: -0.02em !important;
+            color: #111318 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-sub {
+            margin: 5px 0 18px 0 !important;
+            font-size: 14.5px !important;
+            font-weight: 500 !important;
+            line-height: 1.35 !important;
+            color: #4b5563 !important;
+        }
+
+        /* Barra de pestañas minimalista con subrayado verde lima */
+        #ecolife-baterias-showcase .eco-bat-tabs {
+            display: flex !important;
+            align-items: center !important;
+            gap: 22px !important;
+            border-bottom: 1.5px solid #e5e7eb !important;
+            width: 100% !important;
+            padding-bottom: 0 !important;
+            flex-wrap: nowrap !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-tab,
+        #ecolife-baterias-showcase .eco-bat-all-link {
+            appearance: none !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 3px solid transparent !important;
+            margin: 0 0 -1.5px 0 !important;
+            padding: 0 2px 10px 2px !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #6b7280 !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            transition: color 0.18s ease, border-color 0.18s ease !important;
+            line-height: 1.2 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-tab:hover,
+        #ecolife-baterias-showcase .eco-bat-all-link:hover {
+            color: #0e1014 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-tab.is-active {
+            color: #0e1014 !important;
+            font-weight: 800 !important;
+            border-bottom-color: #a2f200 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-all-link {
+            color: #111318 !important;
+            font-weight: 700 !important;
+            margin-left: 4px !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-all-link:hover {
+            border-bottom-color: #111318 !important;
+        }
+
+        /* Paneles y parrilla de tarjetas */
+        #ecolife-baterias-showcase .eco-bat-panel {
+            display: none !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-panel.is-active {
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            gap: 18px !important;
+            align-items: start !important;
+            animation: ecoBatFadeIn 0.24s ease !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-panel.is-active[data-cols="4"] {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 20px !important;
+        }
+        @keyframes ecoBatFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tarjeta editorial limpia (caja lima/negra + texto limpio debajo) */
+        #ecolife-baterias-showcase .eco-bat-card {
+            display: flex !important;
+            flex-direction: column !important;
+            text-decoration: none !important;
+            color: inherit !important;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            cursor: pointer !important;
+            group: card;
+        }
+        #ecolife-baterias-showcase .eco-bat-media {
+            position: relative !important;
+            width: 100% !important;
+            aspect-ratio: 1 / 1.06 !important;
+            border-radius: 20px !important;
+            overflow: hidden !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"] .eco-bat-media {
+            background: #a2f200 !important;
+            box-shadow: 0 10px 26px rgba(162, 242, 0, 0.16) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-media {
+            background: #0c0d10 !important;
+            box-shadow: 0 12px 28px rgba(12, 13, 16, 0.20) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card:hover .eco-bat-media {
+            transform: translateY(-4px) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"]:hover .eco-bat-media {
+            box-shadow: 0 18px 34px rgba(132, 204, 0, 0.28) !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"]:hover .eco-bat-media {
+            box-shadow: 0 18px 36px rgba(12, 13, 16, 0.34) !important;
+        }
+
+        #ecolife-baterias-showcase .eco-bat-img {
+            width: 90% !important;
+            height: 90% !important;
+            object-fit: contain !important;
+            display: block !important;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.20)) !important;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            pointer-events: none !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-full="1"] .eco-bat-img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            filter: none !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card:hover .eco-bat-img {
+            transform: scale(1.06) translateY(-3px) !important;
+        }
+
+        /* Sello tipográfico limpio de voltaje solo en la pestaña 24V–60V */
+        #ecolife-baterias-showcase .eco-bat-volt-stamp {
+            position: absolute !important;
+            top: 14px !important;
+            left: 16px !important;
+            z-index: 2 !important;
+            font-size: 22px !important;
+            font-weight: 900 !important;
+            font-style: italic !important;
+            letter-spacing: -0.03em !important;
+            line-height: 1 !important;
+            pointer-events: none !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="lime"] .eco-bat-volt-stamp {
+            color: #0e1014 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card[data-theme="dark"] .eco-bat-volt-stamp {
+            color: #a2f200 !important;
+        }
+
+        /* Pie editorial de texto limpio sobre blanco */
+        #ecolife-baterias-showcase .eco-bat-caption {
+            padding: 13px 2px 0 2px !important;
+            text-align: left !important;
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            justify-content: space-between !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-name {
+            margin: 0 !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            font-size: 14.5px !important;
+            font-weight: 700 !important;
+            line-height: 1.3 !important;
+            letter-spacing: -0.01em !important;
+            text-transform: none !important;
+            color: #14171c !important;
+            transition: color 0.18s ease !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-card:hover .eco-bat-name {
+            color: #000000 !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-price {
+            margin: 5px 0 0 0 !important;
+            font-size: 23px !important;
+            font-weight: 900 !important;
+            line-height: 1.1 !important;
+            letter-spacing: -0.025em !important;
+            color: #0b0d11 !important;
+            display: flex !important;
+            align-items: baseline !important;
+            gap: 5px !important;
+        }
+        #ecolife-baterias-showcase .eco-bat-from {
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+            color: #4b5563 !important;
+        }
+
+        /* Tablet */
+        @media screen and (max-width: 1120px) {
+            #ecolife-baterias-showcase .eco-bat-panel.is-active {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active[data-cols="4"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        /* Móvil: cabecera apilada + carrusel horizontal nativo con snap */
+        @media screen and (max-width: 680px) {
+            #ecolife-baterias-showcase {
+                padding: 44px 16px 48px !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-head {
+                align-items: flex-start !important;
+                gap: 18px !important;
+                margin-bottom: 24px !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-head-right {
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-sub {
+                font-size: 13.5px !important;
+                margin-bottom: 14px !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-tabs {
+                gap: 16px !important;
+                overflow-x: auto !important;
+                scrollbar-width: none !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-tabs::-webkit-scrollbar {
+                display: none !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active,
+            #ecolife-baterias-showcase .eco-bat-panel.is-active[data-cols="4"] {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                scroll-snap-type: x mandatory !important;
+                gap: 14px !important;
+                padding-bottom: 8px !important;
+                margin: 0 -16px !important;
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+                scrollbar-width: none !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active::-webkit-scrollbar {
+                display: none !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-card {
+                flex: 0 0 66vw !important;
+                max-width: 260px !important;
+                scroll-snap-align: start !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-media {
+                border-radius: 16px !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-name {
+                font-size: 13.5px !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-price {
+                font-size: 20px !important;
+            }
+        }
+    </style>
+
+    <section id="ecolife-baterias-showcase" aria-label="Baterías de Litio EcoLitio" style="display:none;">
+        <div class="eco-bat-wrap">
+            <div class="eco-bat-head">
+                <h2 class="eco-bat-title">
+                    <span class="eco-bat-line">BATERÍAS</span>
+                    <span class="eco-bat-line eco-bat-line--bolt">
+                        DE LITIO
+                        <svg class="eco-bat-bolt" viewBox="0 0 56 64" fill="none" aria-hidden="true">
+                            <path d="M33.5 3.5L8.5 35.5H27L21.5 60.5L48.5 26.5H30L33.5 3.5Z" stroke="#a2f200" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M31.5 11.5L15 32.5H29L25.5 49.5L42 29H28L31.5 11.5Z" fill="#a2f200" fill-opacity="0.22"/>
+                        </svg>
+                    </span>
+                </h2>
+
+                <div class="eco-bat-head-right">
+                    <p class="eco-bat-kicker">Fabricación propia EcoLitio</p>
+                    <p class="eco-bat-sub">Celdas Samsung, LG y EVE · Estándar, externas y a medida.</p>
+                    <div class="eco-bat-tabs" role="tablist" aria-label="Filtrar baterías por categoría">
+                        <button type="button" class="eco-bat-tab is-active" role="tab" aria-selected="true" data-bat-tab="todo">Todo</button>
+                        <button type="button" class="eco-bat-tab" role="tab" aria-selected="false" data-bat-tab="voltajes">24V – 60V</button>
+                        <button type="button" class="eco-bat-tab" role="tab" aria-selected="false" data-bat-tab="externas">Externas y 12V</button>
+                        <a class="eco-bat-all-link" href="<?php echo esc_url( $baterias_cat_url ); ?>">Ver todas &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <?php foreach ( $tabs as $tab_key => $tab_cfg ) : ?>
+                <div class="eco-bat-panel<?php echo 'todo' === $tab_key ? ' is-active' : ''; ?>" data-bat-panel="<?php echo esc_attr( $tab_key ); ?>" data-cols="<?php echo intval( $tab_cfg['cols'] ); ?>" role="tabpanel">
+                    <?php foreach ( $tab_cfg['items'] as $slot ) :
+                        $pid = $slot['id'];
+                        if ( ! isset( $resolved[ $pid ] ) ) {
+                            continue;
+                        }
+                        $item = $resolved[ $pid ];
+                    ?>
+                        <a class="eco-bat-card" href="<?php echo esc_url( $item['url'] ); ?>" data-theme="<?php echo esc_attr( $slot['theme'] ); ?>" data-full="<?php echo $item['full'] ? '1' : '0'; ?>">
+                            <div class="eco-bat-media">
+                                <?php if ( ! empty( $tab_cfg['stamp'] ) && ! empty( $item['volt'] ) ) : ?>
+                                    <span class="eco-bat-volt-stamp"><?php echo esc_html( $item['volt'] ); ?></span>
+                                <?php endif; ?>
+                                <img class="eco-bat-img" src="<?php echo esc_url( $item['img'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" loading="lazy" decoding="async">
+                            </div>
+                            <div class="eco-bat-caption">
+                                <h3 class="eco-bat-name"><?php echo esc_html( $item['title'] ); ?></h3>
+                                <p class="eco-bat-price">
+                                    <?php if ( $item['is_from'] ) : ?>
+                                        <span class="eco-bat-from">desde</span>
+                                    <?php endif; ?>
+                                    <span><?php echo esc_html( $item['price'] ); ?></span>
+                                </p>
+                            </div>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <script>
+    (function() {
+        function mountBateriasShowcase() {
+            var sec = document.getElementById('ecolife-baterias-showcase');
+            if (!sec || sec.dataset.mounted === '1') return;
+
+            var oldBanner = document.querySelector('.elementor-element-623b395');
+            if (oldBanner && oldBanner.parentNode) {
+                // Pausar vídeo antiguo para no consumir CPU/ancho de banda
+                var oldVid = oldBanner.querySelector('video');
+                if (oldVid) {
+                    try { oldVid.pause(); oldVid.removeAttribute('autoplay'); } catch (e) {}
+                }
+                oldBanner.style.display = 'none';
+                oldBanner.insertAdjacentElement('afterend', sec);
+            } else {
+                var mat = document.querySelector('.elementor-element-35e7646');
+                if (mat && mat.parentNode) {
+                    mat.insertAdjacentElement('afterend', sec);
+                } else {
+                    return;
+                }
+            }
+
+            sec.dataset.mounted = '1';
+            sec.style.display = 'block';
+
+            // Interactividad de pestañas
+            var tabBtns = Array.from(sec.querySelectorAll('.eco-bat-tab'));
+            var panels  = Array.from(sec.querySelectorAll('.eco-bat-panel'));
+            tabBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var target = btn.getAttribute('data-bat-tab');
+                    tabBtns.forEach(function(b) {
+                        var act = b === btn;
+                        b.classList.toggle('is-active', act);
+                        b.setAttribute('aria-selected', act ? 'true' : 'false');
+                    });
+                    panels.forEach(function(p) {
+                        p.classList.toggle('is-active', p.getAttribute('data-bat-panel') === target);
+                    });
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { setTimeout(mountBateriasShowcase, 40); });
+        } else {
+            setTimeout(mountBateriasShowcase, 40);
+        }
+    })();
+    </script>
+    <?php
+}
+/* ECOLIFE_BATERIAS_SHOWCASE_END */
