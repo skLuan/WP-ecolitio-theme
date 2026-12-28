@@ -17238,7 +17238,6 @@ function ecolife_render_mini_riders_home_stage() {
         <div class="eco-mr-inner">
             <div class="eco-mr-head-bar">
                 <div class="eco-mr-head-left">
-                    <span class="eco-mr-kicker">ZONA INFANTIL · ADELANTO</span>
                     <h2 class="eco-mr-heading" id="zona-mini-riders"><?php echo esc_html( $mr_w1 ); ?> <span class="eco-mr-heading-accent"><?php echo esc_html( $mr_w2 ); ?></span></h2>
                     <p class="eco-mr-sub">Motos eléctricas, quads, hoverboards, bicicletas 14&quot; y buggies para su primera gran aventura.</p>
                 </div>
