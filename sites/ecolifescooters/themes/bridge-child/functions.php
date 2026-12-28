@@ -18582,3 +18582,374 @@ function ecolife_render_baterias_editorial_showcase() {
     <?php
 }
 /* ECOLIFE_BATERIAS_SHOWCASE_END */
+
+/* ECOLIFE_UNIFIED_PRODUCT_CARDS_START */
+/**
+ * Unificación visual de tarjetas Elementor Loop (#54320 y #54457) al estilo limpio de "NOVEDADES EN ECOLIFE":
+ * - Elimina el doble borde negro/verde permanente y la capa gris oscura al pasar el cursor (::after)
+ * - Fondo blanco limpio, borde sutil #E2E8F0, elevación suave y borde + halo verde lima al hacer hover
+ * - Pastilla de precio oscura (#0F172A) con importe en verde lima (#CEFF00) + indicador "VER →"
+ * - Aplica en carruseles de Home (Deslimitadores, Tendencias, Vinilos, Modificaciones) y parrillas de catálogo
+ */
+add_action( 'wp_head', 'ecolife_unified_product_cards_css', 1005 );
+function ecolife_unified_product_cards_css() {
+    if ( is_admin() ) {
+        return;
+    }
+    ?>
+    <style id="ecolife-unified-product-cards-css">
+        /* 1. Respiro interno en carruseles Swiper para que la sombra y elevación hover nunca se recorten */
+        .elementor-widget-loop-carousel .swiper {
+            padding: 14px 4px 28px 4px !important;
+            margin: -10px -4px -18px -4px !important;
+        }
+        .elementor-widget-loop-carousel .swiper-wrapper {
+            align-items: stretch !important;
+        }
+        .elementor-widget-loop-carousel .swiper-slide.e-loop-item {
+            padding: 0 7px !important;
+            box-sizing: border-box !important;
+            height: auto !important;
+            display: flex !important;
+        }
+        .elementor-widget-loop-carousel .swiper-slide.e-loop-item > .eco-xmas-card-sprig {
+            right: 5px !important;
+            top: -1px !important;
+        }
+        /* Eliminar el marco cuadrado dorado exterior que pintaba .eco-xmas-card-dressed:hover sobre el contenedor padre */
+        html body .e-loop-item.eco-xmas-card-dressed,
+        html body .e-loop-item.eco-xmas-card-dressed:hover {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+        /* 2. Tarjeta base limpia (idéntica a .eco-nov-card de Novedades) */
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0 {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            height: 100% !important;
+            background: #FFFFFF !important;
+            border: 1.5px solid #E2E8F0 !important;
+            border-image: none !important;
+            border-radius: 18px !important;
+            padding: 16px 18px 18px 18px !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08) !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+            text-decoration: none !important;
+            color: #0F172A !important;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+        }
+
+        /* En 54457 existe un .e-con-inner interno: hacerlo 100% transparente y flex vertical */
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0 > .e-con-inner {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            background: transparent !important;
+        }
+
+        /* 3. Estado HOVER limpio: elevación + borde y halo verde lima (CERO capa gris oscura) */
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0:hover,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0:hover {
+            transform: translateY(-4px) !important;
+            background: #FFFFFF !important;
+            border: 1.5px solid #A3E635 !important;
+            border-image: none !important;
+            border-radius: 18px !important;
+            box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12), 0 0 0 3px rgba(206, 255, 0, 0.38) !important;
+        }
+
+        /* Desactivar por completo el overlay gris oscuro legacy de Elementor (:hover::after / ::before) */
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0::before,
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0::after,
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0:hover::before,
+        html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0:hover::after,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0::before,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0::after,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0:hover::before,
+        html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0:hover::after {
+            display: none !important;
+            opacity: 0 !important;
+            background: transparent !important;
+            content: none !important;
+            pointer-events: none !important;
+        }
+
+        /* 4. Contenedor de imagen uniforme con zoom suave al pasar el cursor */
+        html body .elementor-54320 .elementor-element-8c3bb4b,
+        html body .elementor-54457 .elementor-element-8c3bb4b {
+            width: 100% !important;
+            height: 225px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #FFFFFF !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            margin: 0 0 14px 0 !important;
+            padding: 8px !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        html body .elementor-54320 .elementor-element-8c3bb4b img,
+        html body .elementor-54457 .elementor-element-8c3bb4b img {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain !important;
+            display: block !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            opacity: 1 !important;
+            filter: none !important;
+            transition: transform 0.24s ease !important;
+        }
+        html body .elementor-54320 .elementor-element-d2ab4d0:hover .elementor-element-8c3bb4b img,
+        html body .elementor-54457 .elementor-element-d2ab4d0:hover .elementor-element-8c3bb4b img {
+            transform: scale(1.045) !important;
+            opacity: 1 !important;
+            filter: none !important;
+        }
+
+        /* 5. Bloque interior de texto + título 2 líneas limpio */
+        html body .elementor-54320 .elementor-element-a381188 {
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background: transparent !important;
+        }
+        html body .elementor-54320 .elementor-element-a381188 > .e-con-inner {
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            gap: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+        }
+        html body .elementor-54320 .elementor-element-36cd98d,
+        html body .elementor-54457 .elementor-element-36cd98d {
+            width: 100% !important;
+            margin: 0 0 12px 0 !important;
+            padding: 0 !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            font-size: 14.5px !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            color: #0F172A !important;
+            text-align: left !important;
+            text-transform: none !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            min-height: 40px !important;
+        }
+
+        /* 6. Fila de precio estilo Novedades (pastilla #0F172A + importe #CEFF00 + VER →) */
+        html body .elementor-54320 .elementor-element-6693894,
+        html body .elementor-54457 .elementor-element-6693894 {
+            width: 100% !important;
+            margin: auto 0 0 0 !important;
+            padding: 0 !important;
+        }
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            flex-wrap: nowrap !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            line-height: 1.15 !important;
+        }
+
+        /* Precio tachado (<del>) en gris suave */
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title del,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title del,
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element-6693894 .elementor-heading-title del {
+            color: #94A3B8 !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            font-style: normal !important;
+            text-decoration: line-through !important;
+            background: transparent !important;
+            padding: 0 !important;
+            opacity: 1 !important;
+            white-space: nowrap !important;
+        }
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title del .woocommerce-Price-amount,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title del .woocommerce-Price-amount,
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element-6693894 .elementor-heading-title del .woocommerce-Price-amount {
+            color: #94A3B8 !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+        }
+
+        /* Pastilla oscura con precio en verde lima: tanto precio en oferta (<ins>) como precio único */
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title ins,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins,
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins,
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type,
+        html body .elementor-54320 .elementor-element-6693894 .eco-loop-range-pill,
+        html body .elementor-54457 .elementor-element-6693894 .eco-loop-range-pill {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: #0F172A !important;
+            color: #CEFF00 !important;
+            font-size: 17px !important;
+            font-weight: 900 !important;
+            font-style: italic !important;
+            padding: 4px 12px !important;
+            border-radius: 7px !important;
+            letter-spacing: -0.3px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+            line-height: 1.2 !important;
+        }
+        html body .elementor-54320 .elementor-element-6693894 .eco-loop-range-pill,
+        html body .elementor-54457 .elementor-element-6693894 .eco-loop-range-pill {
+            font-size: 14.5px !important;
+            padding: 5px 10px !important;
+            gap: 4px !important;
+        }
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-amount,
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-currencySymbol,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-amount,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-currencySymbol,
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-amount,
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins .woocommerce-Price-currencySymbol,
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type .woocommerce-Price-currencySymbol,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type .woocommerce-Price-currencySymbol,
+        html body .elementor-54320 .elementor-element-6693894 .eco-loop-range-pill .woocommerce-Price-amount,
+        html body .elementor-54320 .elementor-element-6693894 .eco-loop-range-pill .woocommerce-Price-currencySymbol,
+        html body .elementor-54457 .elementor-element-6693894 .eco-loop-range-pill .woocommerce-Price-amount,
+        html body .elementor-54457 .elementor-element-6693894 .eco-loop-range-pill .woocommerce-Price-currencySymbol {
+            color: #CEFF00 !important;
+            font-size: inherit !important;
+            font-weight: 900 !important;
+        }
+
+        /* Indicador "VER →" alineado a la derecha igual que en Novedades */
+        html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title::after,
+        html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title::after {
+            content: "VER \2192" !important;
+            margin-left: auto !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            font-style: normal !important;
+            color: #475569 !important;
+            letter-spacing: 0.25px !important;
+            white-space: nowrap !important;
+            transition: color 0.16s ease, transform 0.16s ease !important;
+        }
+        html body .elementor-54320 .elementor-element-d2ab4d0:hover .elementor-element-6693894 .elementor-heading-title::after,
+        html body .elementor-54457 .elementor-element-d2ab4d0:hover .elementor-element-6693894 .elementor-heading-title::after {
+            color: #0F172A !important;
+            transform: translateX(2px) !important;
+        }
+
+        /* Sección oscura Modificaciones (4e3f1b9): sombra adaptada a fondo oscuro */
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element.elementor-element-d2ab4d0 {
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38) !important;
+        }
+        html body .elementor-element-4e3f1b9 .elementor-54457 .elementor-element.elementor-element-d2ab4d0:hover {
+            border-color: #CEFF00 !important;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(206, 255, 0, 0.34) !important;
+        }
+
+        /* Ajuste responsive en móvil */
+        @media screen and (max-width: 767px) {
+            html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0,
+            html body .elementor-54457 .elementor-element.elementor-element-d2ab4d0 {
+                padding: 12px 12px 14px 12px !important;
+                border-radius: 15px !important;
+            }
+            html body .elementor-54320 .elementor-element-8c3bb4b,
+            html body .elementor-54457 .elementor-element-8c3bb4b {
+                height: 168px !important;
+                margin-bottom: 10px !important;
+                padding: 4px !important;
+            }
+            html body .elementor-54320 .elementor-element-36cd98d,
+            html body .elementor-54457 .elementor-element-36cd98d {
+                font-size: 13px !important;
+                min-height: 35px !important;
+                margin-bottom: 9px !important;
+            }
+            html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title ins,
+            html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title ins,
+            html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type,
+            html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title > .woocommerce-Price-amount:first-of-type:last-of-type {
+                font-size: 14.5px !important;
+                padding: 3px 9px !important;
+            }
+            html body .elementor-54320 .elementor-element-6693894 .elementor-heading-title::after,
+            html body .elementor-54457 .elementor-element-6693894 .elementor-heading-title::after {
+                font-size: 10px !important;
+            }
+        }
+    </style>
+    <script>
+    (function() {
+        /* Agrupar rangos de precio (ej. "49,90 € - 59,90 €") en una sola pastilla oscura limpia */
+        function wrapPriceRanges() {
+            var titles = document.querySelectorAll('.elementor-54320 .elementor-element-6693894 .elementor-heading-title, .elementor-54457 .elementor-element-6693894 .elementor-heading-title');
+            titles.forEach(function(el) {
+                if (el.dataset.ecoRangeDone === '1') return;
+                if (el.querySelector('ins') || el.querySelector('.eco-loop-range-pill')) {
+                    el.dataset.ecoRangeDone = '1';
+                    return;
+                }
+                var directAmounts = Array.from(el.children).filter(function(ch) {
+                    return ch.classList && ch.classList.contains('woocommerce-Price-amount');
+                });
+                if (directAmounts.length >= 2) {
+                    var pill = document.createElement('span');
+                    pill.className = 'eco-loop-range-pill';
+                    var nodesToMove = [];
+                    Array.from(el.childNodes).forEach(function(n) {
+                        if (n.nodeType === 1 && n.classList.contains('screen-reader-text')) return;
+                        nodesToMove.push(n);
+                    });
+                    nodesToMove.forEach(function(n) { pill.appendChild(n); });
+                    el.insertBefore(pill, el.firstChild);
+                }
+                el.dataset.ecoRangeDone = '1';
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { setTimeout(wrapPriceRanges, 120); });
+        } else {
+            setTimeout(wrapPriceRanges, 120);
+        }
+        window.addEventListener('load', function() { setTimeout(wrapPriceRanges, 350); });
+    })();
+    </script>
+    <?php
+}
+/* ECOLIFE_UNIFIED_PRODUCT_CARDS_END */
