@@ -822,6 +822,23 @@ add_action('wp_head', function() {
         grid-template-columns: 1fr !important;
     }
 
+    /* Ocultar flechas verticales flotantes (.gallery-thumb-arrow) en galerías de producto (todas las vistas) */
+    .single-product .gallery-thumb-arrow,
+    .custom-product-gallery .gallery-thumb-arrow,
+    .gallery-thumb-arrow--up,
+    .gallery-thumb-arrow--down {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+    @media screen and (min-width: 769px) {
+        .single-product .custom-product-gallery__thumbs {
+            overflow-y: auto !important;
+            scrollbar-width: thin !important;
+        }
+    }
+
     /* 7. Visibilidad y Fijación Limpia de Galería de Producto en Móvil (NO STICKY) */
     @media screen and (max-width: 768px) {
         /* Desactivar completamente cualquier comportamiento sticky en móvil para que las fotos NO bajen con el scroll */
