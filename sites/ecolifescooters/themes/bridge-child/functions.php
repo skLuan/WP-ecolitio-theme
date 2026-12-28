@@ -12944,10 +12944,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
     if ( is_admin() || ! function_exists( 'is_front_page' ) || ! is_front_page() || ! function_exists( 'wc_get_product' ) ) {
         return;
     }
-    // Promoción Descuento de Navidad y Reyes válida hasta el 6 de enero inclusive (cierre automático 7 de enero 00:00)
-    if ( current_time( 'timestamp' ) >= strtotime( '2027-01-07 00:00:00' ) ) {
-        return;
-    }
+    // Escaparate fijo Top en ventas EcoLife (sin fecha de expiración)
 
     // Patinetes en promoción Descuento de Navidad y Reyes (orden oficial):
     // 1. Rovoron S7 Carbon Edition (#55806)
@@ -13360,14 +13357,14 @@ function ecolife_render_semana_del_xtreme_home_stage() {
             }
         }
     </style>
-    <section id="ecolife-semana-xtreme-section" aria-label="Descuento de Navidad y Reyes" style="display:none;">
+    <section id="ecolife-semana-xtreme-section" aria-label="Top en ventas EcoLife" style="display:none;">
         <span class="eco-xt-topline" aria-hidden="true"></span>
         <div class="eco-xt-inner">
             <div class="eco-xt-head">
                 <span class="eco-xt-kicker">PATINETES HOMOLOGADOS DGT</span>
-                <h2 class="eco-xt-heading" id="semana-del-xtreme">DESCUENTO DE <span class="eco-xt-heading-accent">NAVIDAD Y REYES</span></h2>
+                <h2 class="eco-xt-heading" id="semana-del-xtreme">TOP EN VENTAS <span class="eco-xt-heading-accent">ECOLIFE</span></h2>
                 <div class="eco-xt-meta-row">
-                    <span class="eco-xt-sub-pill">VÁLIDO HASTA EL 6 DE ENERO · ENVÍO RÁPIDO Y TALLER PROPIO</span>
+                    <span class="eco-xt-sub-pill">ENVÍO RÁPIDO EN ESPAÑA · GARANTÍA Y TALLER PROPIO</span>
                     <a class="eco-xt-cta-pill eco-xt-cta" href="<?php echo esc_url( $all_scooters_url ); ?>">Ver todos los patinetes &rarr;</a>
                 </div>
             </div>
@@ -13402,7 +13399,6 @@ function ecolife_render_semana_del_xtreme_home_stage() {
                     }
                 ?>
                 <a class="eco-xt-card" href="<?php echo esc_url( $xurl ); ?>">
-                    <span class="eco-xt-card-badge"><?php echo esc_html( $xbadge ); ?></span>
                     <div class="eco-xt-img-wrap">
                         <img src="<?php echo esc_url( $ximg ); ?>" alt="<?php echo esc_attr( $xname ); ?>" loading="eager">
                     </div>
@@ -13440,11 +13436,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         function mountSemanaXtreme() {
             var sec = document.getElementById('ecolife-semana-xtreme-section');
             if (!sec || sec.dataset.ecoXtMounted === '1') return;
-            // Salvaguarda anti-caché LiteSpeed: ocultar automáticamente a partir del 7 de enero (00:00 CET)
-            if (new Date() >= new Date('2027-01-07T00:00:00+01:00')) {
-                if (sec.parentNode) sec.parentNode.removeChild(sec);
-                return;
-            }
+            // Sección fija Top en ventas EcoLife
             var hero = document.querySelector('.elementor-element-ed99d94');
             var nov  = document.getElementById('ecolife-novedades-section');
             var mat  = document.querySelector('.elementor-element-35e7646');
