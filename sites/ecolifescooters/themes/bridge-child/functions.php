@@ -2948,7 +2948,7 @@ add_action( 'save_post', function( $post_id, $post, $update ) {
 }, 20, 3 );
 // === ECOLIFE SEO + RAG / GEO ENGINE END ===
 
-// Inyección de Sticky Add to Cart en Ficha de Producto para Móvil
+// Inyección de Sticky Add to Cart en Ficha de Producto (solo Móvil <= 768px, sincronizado con variaciones)
 add_action('wp_footer', function() {
     if ( is_product() ) {
         global $product;
@@ -2961,6 +2961,44 @@ add_action('wp_footer', function() {
         $title = $product->get_name();
         $price = $product->get_price_html();
         ?>
+        <style id="ecolife-sticky-atc-responsive-css">
+            @media screen and (min-width: 769px) {
+                #ecolife-sticky-atc {
+                    display: none !important;
+                    visibility: hidden !important;
+                    pointer-events: none !important;
+                }
+            }
+            @media screen and (max-width: 768px) {
+                #ecolife-sticky-atc {
+                    background: rgba(15, 23, 42, 0.96) !important;
+                    -webkit-backdrop-filter: blur(10px) !important;
+                    backdrop-filter: blur(10px) !important;
+                    border-top: 1px solid rgba(206, 255, 0, 0.28) !important;
+                    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px !important;
+                    gap: 10px !important;
+                }
+                #ecolife-sticky-atc .ecolife-sticky-price .screen-reader-text {
+                    display: none !important;
+                }
+                #ecolife-sticky-atc .ecolife-sticky-price del {
+                    color: #94a3b8 !important;
+                    font-size: 11px !important;
+                    font-weight: 600 !important;
+                    margin-right: 5px !important;
+                }
+                #ecolife-sticky-atc .ecolife-sticky-price ins {
+                    text-decoration: none !important;
+                    color: #ceff00 !important;
+                }
+                #ecolife-sticky-atc .ecolife-sticky-btn {
+                    border-radius: 9px !important;
+                    padding: 11px 14px !important;
+                    font-size: 12px !important;
+                    letter-spacing: 0.3px !important;
+                }
+            }
+        </style>
         <div id="ecolife-sticky-atc" class="ecolife-sticky-bar">
             <div class="ecolife-sticky-info">
                 <?php if ( $thumb ) : ?>
@@ -2976,52 +3014,107 @@ add_action('wp_footer', function() {
         <script>
         document.addEventListener('DOMContentLoaded', function() {
             var stickyBar = document.getElementById('ecolife-sticky-atc');
-            var mainBtn = document.querySelector('.single_add_to_cart_button');
-            if (!stickyBar || !mainBtn) return;
+            if (!stickyBar) return;
 
-            // Trigger click on main button
-            stickyBar.querySelector('.ecolife-sticky-btn').addEventListener('click', function(e) {
-                e.preventDefault();
-                // Si es producto variable y falta seleccionar opción, hacer scroll suave al formulario
-                var varForm = document.querySelector('.variations_form');
-                var selectColor = document.querySelector('select[name="attribute_colores"]');
-                if (selectColor && !selectColor.value) {
-                    varForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    // Destacar suavemente swatches
-                    var swatches = document.querySelector('.ecolife-color-swatches');
-                    if (swatches) {
-                        swatches.style.transform = 'scale(1.05)';
-                        setTimeout(function() { swatches.style.transform = 'scale(1)'; }, 300);
+            function getVisibleMainBtn() {
+                var btns = document.querySelectorAll('form.cart .single_add_to_cart_button, .single_add_to_cart_button');
+                for (var i = 0; i < btns.length; i++) {
+                    if (btns[i].offsetParent !== null) return btns[i];
+                }
+                return btns[0] || null;
+            }
+
+            var mainBtn = getVisibleMainBtn();
+            if (!mainBtn) return;
+
+            var stickyBtn = stickyBar.querySelector('.ecolife-sticky-btn');
+            var stickyPrice = stickyBar.querySelector('.ecolife-sticky-price');
+            var defaultPriceHtml = stickyPrice ? stickyPrice.innerHTML : '';
+
+            function needsOptionsSelection() {
+                var varForm = document.querySelector('form.cart.variations_form');
+                if (varForm) {
+                    var selects = varForm.querySelectorAll('select[name^="attribute_"]');
+                    for (var i = 0; i < selects.length; i++) {
+                        if (!selects[i].value) return true;
                     }
+                }
+                return mainBtn.classList.contains('disabled') || mainBtn.classList.contains('wc-variation-selection-needed');
+            }
+
+            function syncStickyState() {
+                if (stickyBtn) {
+                    stickyBtn.textContent = needsOptionsSelection() ? 'Elegir opciones' : 'Añadir al carrito';
+                }
+                if (stickyPrice) {
+                    var liveTotal = document.querySelector('#ecolife-live-total-price, .el-medida-live-price');
+                    var varPrice = document.querySelector('.woocommerce-variation-price .price');
+                    if (liveTotal && liveTotal.textContent.trim()) {
+                        stickyPrice.textContent = liveTotal.textContent.trim();
+                    } else if (varPrice && varPrice.textContent.trim() && !needsOptionsSelection()) {
+                        stickyPrice.innerHTML = varPrice.innerHTML;
+                    }
+                }
+            }
+
+            syncStickyState();
+
+            if (window.jQuery) {
+                window.jQuery(document.body).on('found_variation woocommerce_variation_has_changed', 'form.variations_form', function(ev, variation) {
+                    if (variation && variation.price_html && stickyPrice) {
+                        stickyPrice.innerHTML = variation.price_html;
+                    }
+                    setTimeout(syncStickyState, 60);
+                });
+                window.jQuery(document.body).on('reset_data', 'form.variations_form', function() {
+                    if (stickyPrice && defaultPriceHtml) stickyPrice.innerHTML = defaultPriceHtml;
+                    setTimeout(syncStickyState, 60);
+                });
+            }
+
+            var liveTotalEl = document.querySelector('#ecolife-live-total-price');
+            if (liveTotalEl && window.MutationObserver) {
+                new MutationObserver(syncStickyState).observe(liveTotalEl, { childList: true, characterData: true, subtree: true });
+            }
+            document.addEventListener('click', function(ev) {
+                if (ev.target && ev.target.closest && ev.target.closest('.el-std-amp-btn, .el-std-opt-btn, .ecolife-swatch-item, .el-medida-chip')) {
+                    setTimeout(syncStickyState, 120);
+                    setTimeout(syncStickyState, 350);
+                }
+            });
+
+            stickyBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                mainBtn = getVisibleMainBtn() || mainBtn;
+                if (needsOptionsSelection()) {
+                    var target = document.querySelector('.el-std-card, .el-medida-wrap, .ecolife-swatches-wrapper, .ecolife-color-swatches, form.cart.variations_form') || mainBtn;
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.style.transition = 'box-shadow 0.25s ease';
+                    target.style.boxShadow = '0 0 0 4px rgba(206, 255, 0, 0.75)';
+                    setTimeout(function() { target.style.boxShadow = ''; }, 900);
                 } else {
                     mainBtn.click();
                 }
             });
 
-            // Mostrar barra cuando el botón principal desaparezca de pantalla
-            var observer = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
-                    if (entry.isIntersecting) {
-                        stickyBar.classList.remove('ecolife-sticky-visible');
-                    } else {
-                        // Solo mostrar si se ha scrolleado hacia abajo pasando el botón
-                        if (window.scrollY > (mainBtn.offsetTop || 300)) {
-                            stickyBar.classList.add('ecolife-sticky-visible');
-                        }
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            observer.observe(mainBtn);
-
-            window.addEventListener('scroll', function() {
+            function updateStickyVisibility() {
+                if (window.innerWidth > 768) {
+                    stickyBar.classList.remove('ecolife-sticky-visible');
+                    return;
+                }
+                mainBtn = getVisibleMainBtn() || mainBtn;
                 var btnRect = mainBtn.getBoundingClientRect();
-                if (btnRect.bottom < 0) {
+                if (btnRect.height > 0 && btnRect.bottom < 0) {
+                    syncStickyState();
                     stickyBar.classList.add('ecolife-sticky-visible');
                 } else {
                     stickyBar.classList.remove('ecolife-sticky-visible');
                 }
-            }, { passive: true });
+            }
+
+            window.addEventListener('scroll', updateStickyVisibility, { passive: true });
+            window.addEventListener('resize', updateStickyVisibility, { passive: true });
+            setTimeout(updateStickyVisibility, 400);
         });
         </script>
         <?php
@@ -17700,6 +17793,9 @@ function ecolife_render_mini_riders_welcome_popup() {
     if ( isset( $_GET['sin_popup'] ) && '1' === $_GET['sin_popup'] ) {
         return;
     }
+    if ( isset( $_GET['cupon'] ) || isset( $_GET['coupon'] ) ) {
+        return;
+    }
     if ( function_exists( 'is_cart' ) && is_cart() ) {
         return;
     }
@@ -17709,7 +17805,10 @@ function ecolife_render_mini_riders_welcome_popup() {
     if ( function_exists( 'is_account_page' ) && is_account_page() ) {
         return;
     }
-    if ( is_tax( 'product_cat', ECOLIFE_MINI_RIDERS_CAT_SLUG ) ) {
+    if ( is_tax( 'product_cat', array( ECOLIFE_MINI_RIDERS_CAT_SLUG, 'infantil' ) ) ) {
+        return;
+    }
+    if ( function_exists( 'is_product' ) && is_product() && function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( get_the_ID() ) ) {
         return;
     }
 
@@ -17886,7 +17985,11 @@ function ecolife_render_mini_riders_welcome_popup() {
     (function() {
         var STORAGE_KEY = 'ecolife_mr_popup_seen_v1';
         var params = new URLSearchParams(window.location.search || '');
-        if (params.get('sin_popup') === '1' || params.has('cupon')) {
+        if (params.get('sin_popup') === '1' || params.has('cupon') || params.has('coupon')) {
+            return;
+        }
+        // Evitar colisión con el aviso del cupón QR (ECOLIFE15) que limpia ?cupon= antes de este script
+        if (document.getElementById('ecolife-qr15-toast') || (document.cookie && document.cookie.indexOf('ecolife_qr_coupon=') !== -1)) {
             return;
         }
         var forceShow = params.get('ver_popup_miniriders') === '1';
@@ -19118,3 +19221,505 @@ function ecolife_elementor_loop_kids_and_patinetes_args( $query_args, $widget ) 
     return $query_args;
 }
 /* ECOLIFE_CATALOG_KIDS_SEPARATION_END */
+
+/* ECOLIFE_PDP_CONVERSION_AND_RELATED_START */
+/**
+ * Mejora integral de fichas de producto (PDP), productos relacionados y conversión:
+ * 1. Productos relacionados ("Te puede interesar" · widgets 6a72b101, 4bc2e2e y woocommerce_related_products):
+ *    - En Mini Riders: exclusivamente vehículos infantiles (#33 / #295), cero bicis o piezas de adultos.
+ *    - En Baterías: exclusivamente baterías de litio/externas/a medida, excluyendo cargadores.
+ *    - En Patinetes Eléctricos adultos: excluye productos infantiles (#33 / #295).
+ * 2. Franja de confianza contextual bajo "Añadir al carrito" (envío 24-48h, garantía, taller propio, pago seguro).
+ * 3. Maquetación limpia en tabla de especificaciones (<dl class="data-sheet">) y tipografía unificada de "Te puede interesar".
+ * 4. Contraste mejorado del descuento de cupón (ECOLIFE15 -15 €) y botón "Aplicar cupón" en /carrito-new/ y /finalizar-new/.
+ */
+function ecolife_is_battery_product( $product_id ) {
+    $product_id = (int) $product_id;
+    if ( $product_id <= 0 ) {
+        return false;
+    }
+    if ( get_post_meta( $product_id, '_ecolife_ecolitio_product_id', true ) ) {
+        return true;
+    }
+    if ( has_term( array( 'cargadores' ), 'product_cat', $product_id ) ) {
+        return false;
+    }
+    if ( has_term( array( 'baterias', 'baterias-a-medida', 'baterias-externas' ), 'product_cat', $product_id ) ) {
+        return true;
+    }
+    return false;
+}
+
+function ecolife_get_curated_related_ids( $product_id, $limit = 8 ) {
+    $product_id = (int) $product_id;
+    if ( $product_id <= 0 ) {
+        return array();
+    }
+
+    // A) Mini Riders: 100 % vehículos infantiles
+    if ( function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $product_id ) ) {
+        $ids = get_posts(
+            array(
+                'post_type'      => 'product',
+                'post_status'    => 'publish',
+                'posts_per_page' => $limit,
+                'post__not_in'   => array( $product_id ),
+                'fields'         => 'ids',
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+                'tax_query'      => array(
+                    'relation' => 'AND',
+                    array(
+                        'taxonomy'         => 'product_cat',
+                        'field'            => 'term_id',
+                        'terms'            => array( 33, 295 ),
+                        'include_children' => true,
+                    ),
+                    array(
+                        'taxonomy' => 'product_visibility',
+                        'field'    => 'name',
+                        'terms'    => array( 'exclude-from-catalog' ),
+                        'operator' => 'NOT IN',
+                    ),
+                ),
+            )
+        );
+        return array_values( array_map( 'intval', $ids ) );
+    }
+
+    // B) Baterías: solo baterías (priorizando gama EcoLitio + a medida + externas, excluyendo cargadores)
+    if ( ecolife_is_battery_product( $product_id ) ) {
+        $priority_ids = array( 57458, 57411, 57421, 57430, 57439, 57402, 52371, 57338, 53158 );
+        $curated      = array();
+        foreach ( $priority_ids as $pid ) {
+            if ( $pid === $product_id ) {
+                continue;
+            }
+            if ( 'publish' === get_post_status( $pid ) ) {
+                $curated[] = $pid;
+            }
+        }
+        if ( count( $curated ) < $limit ) {
+            $extra = get_posts(
+                array(
+                    'post_type'      => 'product',
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 20,
+                    'post__not_in'   => array_merge( array( $product_id ), $curated ),
+                    'fields'         => 'ids',
+                    'tax_query'      => array(
+                        'relation' => 'AND',
+                        array(
+                            'taxonomy'         => 'product_cat',
+                            'field'            => 'slug',
+                            'terms'            => array( 'baterias', 'baterias-a-medida', 'baterias-externas' ),
+                            'include_children' => true,
+                        ),
+                        array(
+                            'taxonomy' => 'product_visibility',
+                            'field'    => 'name',
+                            'terms'    => array( 'exclude-from-catalog' ),
+                            'operator' => 'NOT IN',
+                        ),
+                    ),
+                )
+            );
+            foreach ( $extra as $eid ) {
+                $eid = (int) $eid;
+                $t   = strtolower( (string) get_the_title( $eid ) );
+                if ( strpos( $t, 'cargador' ) !== false ) {
+                    continue;
+                }
+                $curated[] = $eid;
+                if ( count( $curated ) >= $limit ) {
+                    break;
+                }
+            }
+        }
+        return array_slice( array_values( array_unique( $curated ) ), 0, $limit );
+    }
+
+    return array();
+}
+
+// Capa 1: Filtro nativo de productos relacionados de WooCommerce
+add_filter( 'woocommerce_related_products', 'ecolife_filter_wc_related_products', 99, 3 );
+function ecolife_filter_wc_related_products( $related_posts, $product_id, $args ) {
+    $product_id = (int) $product_id;
+    $limit      = ! empty( $args['limit'] ) ? max( 4, (int) $args['limit'] ) : 8;
+
+    $curated = ecolife_get_curated_related_ids( $product_id, $limit );
+    if ( ! empty( $curated ) ) {
+        return $curated;
+    }
+
+    // En patinetes eléctricos de adulto, retirar siempre productos infantiles
+    if ( function_exists( 'ecolife_is_scooter_product' ) && ecolife_is_scooter_product( $product_id ) && ! empty( $related_posts ) ) {
+        $filtered = array();
+        foreach ( $related_posts as $rid ) {
+            if ( function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $rid ) ) {
+                continue;
+            }
+            $filtered[] = (int) $rid;
+        }
+        if ( ! empty( $filtered ) ) {
+            return $filtered;
+        }
+    }
+
+    return $related_posts;
+}
+
+// Capa 2: Filtro de consulta para carruseles Elementor "Te puede interesar" (6a72b101 en #56125 y 4bc2e2e en #54272)
+add_filter( 'elementor/query/query_args', 'ecolife_filter_pdp_related_elementor_query', 45, 2 );
+function ecolife_filter_pdp_related_elementor_query( $query_args, $widget ) {
+    if ( is_admin() || ! function_exists( 'is_product' ) || ! is_product() ) {
+        return $query_args;
+    }
+    $wid   = is_object( $widget ) && method_exists( $widget, 'get_id' ) ? (string) $widget->get_id() : '';
+    $wname = is_object( $widget ) && method_exists( $widget, 'get_name' ) ? (string) $widget->get_name() : '';
+    if ( ! in_array( $wid, array( '6a72b101', '4bc2e2e' ), true ) && 'loop-carousel' !== $wname ) {
+        return $query_args;
+    }
+
+    $current_pid = (int) get_queried_object_id();
+    if ( $current_pid <= 0 ) {
+        return $query_args;
+    }
+
+    $curated = ecolife_get_curated_related_ids( $current_pid, 8 );
+    if ( ! empty( $curated ) ) {
+        $query_args['post_type']      = 'product';
+        $query_args['post_status']    = 'publish';
+        $query_args['post__in']       = $curated;
+        $query_args['post__not_in']   = array( $current_pid );
+        $query_args['orderby']        = 'post__in';
+        $query_args['posts_per_page'] = count( $curated );
+        $query_args['tax_query']      = array(
+            array(
+                'taxonomy' => 'product_visibility',
+                'field'    => 'name',
+                'terms'    => array( 'exclude-from-catalog' ),
+                'operator' => 'NOT IN',
+            ),
+        );
+        return $query_args;
+    }
+
+    // En patinetes eléctricos adultos, bloquear cualquier vehículo infantil
+    if ( function_exists( 'ecolife_is_scooter_product' ) && ecolife_is_scooter_product( $current_pid ) ) {
+        if ( ! empty( $query_args['post__in'] ) && is_array( $query_args['post__in'] ) ) {
+            $clean_in = array();
+            foreach ( $query_args['post__in'] as $rid ) {
+                if ( function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $rid ) ) {
+                    continue;
+                }
+                $clean_in[] = (int) $rid;
+            }
+            if ( ! empty( $clean_in ) ) {
+                $query_args['post__in'] = $clean_in;
+            }
+        }
+        if ( empty( $query_args['tax_query'] ) || ! is_array( $query_args['tax_query'] ) ) {
+            $query_args['tax_query'] = array();
+        }
+        $query_args['tax_query'][] = array(
+            'taxonomy'         => 'product_cat',
+            'field'            => 'term_id',
+            'terms'            => array( 33, 295 ),
+            'operator'         => 'NOT IN',
+            'include_children' => true,
+        );
+    }
+
+    return $query_args;
+}
+
+// 2) Franja compacta de confianza y conversión bajo el botón "Añadir al carrito"
+add_action( 'woocommerce_after_add_to_cart_form', 'ecolife_render_pdp_trust_strip', 25 );
+function ecolife_render_pdp_trust_strip() {
+    static $rendered = false;
+    if ( $rendered || is_admin() || ! function_exists( 'is_product' ) || ! is_product() ) {
+        return;
+    }
+    $rendered = true;
+    $pid      = (int) get_the_ID();
+    $is_kids  = function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $pid );
+    $is_bat   = ecolife_is_battery_product( $pid );
+
+    $ico_truck  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+    $ico_shield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>';
+    $ico_wrench = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    $ico_lock   = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+
+    if ( $is_bat ) {
+        $items = array(
+            array( $ico_wrench, 'Ensamblaje en España', 'Celdas Samsung, LG y Molicel' ),
+            array( $ico_shield, 'Garantía oficial EcoLitio', 'Verificación BMS individual' ),
+            array( $ico_truck, 'Envío asegurado', 'Entrega o recogida en Cornellà' ),
+            array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
+        );
+    } elseif ( $is_kids ) {
+        $items = array(
+            array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
+            array( $ico_shield, 'Garantía oficial 3 años', 'Soporte posventa en España' ),
+            array( $ico_wrench, 'Taller técnico propio', 'Revisión y repuestos disponibles' ),
+            array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
+        );
+    } else {
+        $items = array(
+            array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
+            array( $ico_shield, 'Garantía oficial 3 años', 'Servicio oficial en España' ),
+            array( $ico_wrench, 'Taller y recambios propios', 'Asistencia especializada Ecolife' ),
+            array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
+        );
+    }
+    ?>
+    <div class="ecolife-pdp-trust" aria-label="Garantías de compra en Ecolife Scooters">
+        <?php foreach ( $items as $it ) : ?>
+            <div class="eco-pt-item">
+                <span class="eco-pt-ico"><?php echo $it[0]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                <div class="eco-pt-copy">
+                    <strong><?php echo esc_html( $it[1] ); ?></strong>
+                    <span><?php echo esc_html( $it[2] ); ?></span>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
+// 3) Estilos de franja de confianza PDP, tablas de especificaciones (<dl class="data-sheet">), titular relacionados y contraste de cupón en Carrito/Checkout
+add_action( 'wp_head', 'ecolife_pdp_and_checkout_conversion_css', 1008 );
+function ecolife_pdp_and_checkout_conversion_css() {
+    if ( is_admin() ) {
+        return;
+    }
+    ?>
+    <style id="ecolife-pdp-conversion-css">
+        /* A) Franja de confianza en fichas de producto */
+        .single-product .ecolife-pdp-trust {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            margin: 18px 0 6px 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+        }
+        .single-product .ecolife-pdp-trust .eco-pt-item {
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 10px !important;
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 12px !important;
+            padding: 10px 12px !important;
+            box-sizing: border-box !important;
+        }
+        .single-product .ecolife-pdp-trust .eco-pt-ico {
+            flex: 0 0 30px !important;
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 8px !important;
+            background: #0F172A !important;
+            color: #CEFF00 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-top: 1px !important;
+        }
+        .single-product .ecolife-pdp-trust .eco-pt-copy {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 2px !important;
+            min-width: 0 !important;
+        }
+        .single-product .ecolife-pdp-trust .eco-pt-copy strong {
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            color: #0F172A !important;
+            line-height: 1.25 !important;
+        }
+        .single-product .ecolife-pdp-trust .eco-pt-copy span {
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            color: #64748B !important;
+            line-height: 1.3 !important;
+        }
+        @media screen and (max-width: 480px) {
+            .single-product .ecolife-pdp-trust {
+                gap: 8px !important;
+                margin-top: 14px !important;
+            }
+            .single-product .ecolife-pdp-trust .eco-pt-item {
+                padding: 9px 10px !important;
+                gap: 8px !important;
+            }
+            .single-product .ecolife-pdp-trust .eco-pt-ico {
+                flex: 0 0 26px !important;
+                width: 26px !important;
+                height: 26px !important;
+            }
+            .single-product .ecolife-pdp-trust .eco-pt-copy strong {
+                font-size: 11.2px !important;
+            }
+            .single-product .ecolife-pdp-trust .eco-pt-copy span {
+                font-size: 10.3px !important;
+            }
+        }
+
+        /* B) Ficha técnica limpia para descripciones <dl class="data-sheet"> (Quad, Buggy, Vespa, Minimotos) */
+        .single-product dl.data-sheet {
+            display: grid !important;
+            grid-template-columns: minmax(140px, 38%) 1fr !important;
+            align-items: center !important;
+            margin: 0 !important;
+            padding: 12px 16px !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+            background: #FFFFFF !important;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            box-sizing: border-box !important;
+        }
+        .single-product dl.data-sheet:nth-of-type(odd) {
+            background: #F8FAFC !important;
+        }
+        .single-product dl.data-sheet:first-of-type {
+            border-top: 1px solid #E2E8F0 !important;
+            border-top-left-radius: 12px !important;
+            border-top-right-radius: 12px !important;
+        }
+        .single-product dl.data-sheet:last-of-type {
+            border-bottom-left-radius: 12px !important;
+            border-bottom-right-radius: 12px !important;
+        }
+        .single-product dl.data-sheet dt.name {
+            font-size: 13.5px !important;
+            font-weight: 800 !important;
+            color: #0F172A !important;
+            margin: 0 !important;
+            padding: 0 14px 0 0 !important;
+        }
+        .single-product dl.data-sheet dd.value {
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            color: #334155 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        @media screen and (max-width: 540px) {
+            .single-product dl.data-sheet {
+                grid-template-columns: minmax(118px, 44%) 1fr !important;
+                padding: 10px 12px !important;
+            }
+            .single-product dl.data-sheet dt.name,
+            .single-product dl.data-sheet dd.value {
+                font-size: 12.5px !important;
+            }
+        }
+
+        /* C) Titular "TE PUEDE INTERESAR" unificado a Montserrat 900 Black en fichas de producto */
+        html body.single-product .elementor-element-5c63fd18 .elementor-heading-title,
+        html body.single-product .elementor-element-e200ddc .elementor-heading-title {
+            font-family: "Montserrat", sans-serif !important;
+            font-weight: 900 !important;
+            font-size: clamp(20px, 2.5vw, 32px) !important;
+            line-height: 1.1 !important;
+            letter-spacing: -0.4px !important;
+            text-transform: uppercase !important;
+            color: #0F172A !important;
+        }
+        /* Limpiar borde verde residual en tarjetas de carrusel relacionado en móvil */
+        @media screen and (max-width: 767px) {
+            html body.single-product .elementor-element-6a72b101 .elementor-54320 .elementor-element-d2ab4d0,
+            html body.single-product .elementor-element-4bc2e2e .elementor-54320 .elementor-element-d2ab4d0 {
+                border: 1.5px solid #E2E8F0 !important;
+                box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+            }
+        }
+
+        /* D) Contraste y claridad del cupón de descuento (ECOLIFE15) y botón "Aplicar cupón" en Carrito y Checkout */
+        html body.woocommerce-cart .cart_totals table.shop_table tr.cart-discount th,
+        html body.woocommerce-cart .cart_totals tr.cart-discount th,
+        html body.woocommerce-cart .cart_totals tr.cart-discount td {
+            color: #CEFF00 !important;
+            -webkit-text-fill-color: #CEFF00 !important;
+            opacity: 1 !important;
+            font-weight: 800 !important;
+            background: rgba(206, 255, 0, 0.10) !important;
+            border-top: 1px solid rgba(206, 255, 0, 0.28) !important;
+            border-bottom: 1px solid rgba(206, 255, 0, 0.28) !important;
+        }
+        html body.woocommerce-cart .cart_totals tr.cart-discount td .woocommerce-Price-amount,
+        html body.woocommerce-cart .cart_totals tr.cart-discount td .woocommerce-Price-currencySymbol {
+            color: #CEFF00 !important;
+            -webkit-text-fill-color: #CEFF00 !important;
+            font-weight: 900 !important;
+        }
+        html body.woocommerce-cart .cart_totals tr.cart-discount a.woocommerce-remove-coupon {
+            color: #E2E8F0 !important;
+            -webkit-text-fill-color: #E2E8F0 !important;
+            font-weight: 600 !important;
+            font-size: 12px !important;
+            margin-left: 6px !important;
+            text-decoration: underline !important;
+        }
+        html body.woocommerce-cart .cart_totals tr.cart-discount a.woocommerce-remove-coupon:hover {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }
+        html body.woocommerce-cart .coupon button[name="apply_coupon"],
+        html body.woocommerce-cart .e-apply-coupon,
+        html body.woocommerce-cart button[name="apply_coupon"] {
+            color: #F8FAFC !important;
+            border: 1.5px solid rgba(206, 255, 0, 0.65) !important;
+            background: rgba(206, 255, 0, 0.12) !important;
+            font-weight: 800 !important;
+            border-radius: 8px !important;
+            transition: background 0.2s ease, color 0.2s ease !important;
+        }
+        html body.woocommerce-cart .coupon button[name="apply_coupon"]:hover,
+        html body.woocommerce-cart .e-apply-coupon:hover,
+        html body.woocommerce-cart button[name="apply_coupon"]:hover {
+            background: #CEFF00 !important;
+            color: #0F172A !important;
+        }
+        html body.woocommerce-checkout #order_review tr.cart-discount th,
+        html body.woocommerce-checkout #order_review tr.cart-discount td,
+        html body.woocommerce-checkout .shop_table tr.cart-discount th,
+        html body.woocommerce-checkout .shop_table tr.cart-discount td {
+            color: #15803D !important;
+            font-weight: 800 !important;
+            background: #F0FDF4 !important;
+        }
+        html body.woocommerce-checkout tr.cart-discount a.woocommerce-remove-coupon {
+            color: #64748B !important;
+            font-weight: 600 !important;
+            font-size: 12px !important;
+            margin-left: 4px !important;
+        }
+    </style>
+    <?php
+}
+
+// 4) Corrección de placeholders en inglés / sin tilde en Checkout (/finalizar-new/)
+add_filter( 'woocommerce_checkout_fields', 'ecolife_polish_spanish_checkout_placeholders', 99 );
+function ecolife_polish_spanish_checkout_placeholders( $fields ) {
+    foreach ( array( 'billing', 'shipping' ) as $grp ) {
+        if ( isset( $fields[ $grp ][ $grp . '_city' ] ) ) {
+            $fields[ $grp ][ $grp . '_city' ]['label']       = 'Población / Ciudad';
+            $fields[ $grp ][ $grp . '_city' ]['placeholder'] = 'Población / Ciudad';
+        }
+        if ( isset( $fields[ $grp ][ $grp . '_postcode' ] ) ) {
+            $fields[ $grp ][ $grp . '_postcode' ]['label']       = 'Código postal';
+            $fields[ $grp ][ $grp . '_postcode' ]['placeholder'] = 'Código postal';
+        }
+    }
+    if ( isset( $fields['billing']['billing_phone'] ) ) {
+        $fields['billing']['billing_phone']['label']       = 'Teléfono';
+        $fields['billing']['billing_phone']['placeholder'] = 'Teléfono';
+    }
+    return $fields;
+}
+/* ECOLIFE_PDP_CONVERSION_AND_RELATED_END */
