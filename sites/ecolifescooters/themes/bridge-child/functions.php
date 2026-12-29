@@ -18888,6 +18888,23 @@ function ecolife_unified_product_cards_css() {
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(206, 255, 0, 0.34) !important;
         }
 
+        /* 7. Tipografía de los 6 titulares principales de la Home igualada a MINI RIDERS (Montserrat 900 Black) */
+        html body.home .elementor-element-ac95bec .elementor-heading-title,
+        html body.home .elementor-element-b29c84b .elementor-heading-title,
+        html body.home .elementor-element-f65f362 .elementor-heading-title,
+        html body.home .elementor-element-e07d767 .elementor-heading-title,
+        html body.home .elementor-element-f97f37c .elementor-heading-title,
+        html body.home .elementor-element-2899798 .elementor-heading-title {
+            font-family: "Montserrat", sans-serif !important;
+            font-weight: 900 !important;
+            font-size: clamp(22px, 3.0vw, 38px) !important;
+            line-height: 1.08 !important;
+            letter-spacing: -0.4px !important;
+            font-style: normal !important;
+            text-transform: uppercase !important;
+            overflow-wrap: break-word !important;
+        }
+
         /* Ajuste responsive en móvil */
         @media screen and (max-width: 767px) {
             html body .elementor-54320 .elementor-element.elementor-element-d2ab4d0,
