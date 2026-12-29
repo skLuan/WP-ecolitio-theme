@@ -17586,9 +17586,11 @@ function ecolife_enhance_mini_riders_archive_page() {
         }
         @media screen and (max-width: 640px) {
             #ecolife-mr-archive-hero {
-                margin: 12px 12px 18px !important;
+                margin: 12px 0 18px !important;
                 padding: 22px 16px 20px !important;
                 border-radius: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
             #ecolife-mr-archive-hero .eco-mra-pill {
                 padding: 7px 12px !important;
@@ -18404,13 +18406,34 @@ function ecolife_render_baterias_editorial_showcase() {
             color: #4b5563 !important;
         }
 
-        /* Tablet */
-        @media screen and (max-width: 1120px) {
+        /* Tablet (681px–1120px): fila horizontal deslizante fluida (sin huecos huérfanos en 2.ª fila) */
+        @media screen and (min-width: 681px) and (max-width: 1120px) {
             #ecolife-baterias-showcase .eco-bat-panel.is-active {
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                scroll-snap-type: x mandatory !important;
+                gap: 16px !important;
+                padding-bottom: 10px !important;
+                scrollbar-width: none !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active::-webkit-scrollbar {
+                display: none !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active .eco-bat-card {
+                flex: 0 0 calc((100% - 32px) / 3.18) !important;
+                min-width: 210px !important;
+                scroll-snap-align: start !important;
             }
             #ecolife-baterias-showcase .eco-bat-panel.is-active[data-cols="4"] {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                overflow: visible !important;
+            }
+            #ecolife-baterias-showcase .eco-bat-panel.is-active[data-cols="4"] .eco-bat-card {
+                flex: none !important;
+                min-width: 0 !important;
             }
         }
 
@@ -18894,15 +18917,75 @@ function ecolife_unified_product_cards_css() {
         html body.home .elementor-element-f65f362 .elementor-heading-title,
         html body.home .elementor-element-e07d767 .elementor-heading-title,
         html body.home .elementor-element-f97f37c .elementor-heading-title,
-        html body.home .elementor-element-2899798 .elementor-heading-title {
+        html body.home .elementor-element-2899798 .elementor-heading-title,
+        html body.home .elementor-element-b2467aa .elementor-heading-title {
             font-family: "Montserrat", sans-serif !important;
             font-weight: 900 !important;
-            font-size: clamp(22px, 3.0vw, 38px) !important;
+            font-size: clamp(20px, 3.0vw, 38px) !important;
             line-height: 1.08 !important;
             letter-spacing: -0.4px !important;
             font-style: normal !important;
             text-transform: uppercase !important;
             overflow-wrap: break-word !important;
+        }
+        @media screen and (max-width: 640px) {
+            html body.home .elementor-element-ac95bec .elementor-heading-title {
+                font-size: clamp(16.5px, 4.7vw, 21px) !important;
+                letter-spacing: -0.6px !important;
+            }
+            html body.home .elementor-element-b29c84b .elementor-heading-title,
+            html body.home .elementor-element-f65f362 .elementor-heading-title,
+            html body.home .elementor-element-e07d767 .elementor-heading-title,
+            html body.home .elementor-element-f97f37c .elementor-heading-title,
+            html body.home .elementor-element-2899798 .elementor-heading-title,
+            html body.home .elementor-element-b2467aa .elementor-heading-title {
+                font-size: clamp(19px, 5.4vw, 24px) !important;
+            }
+        }
+        /* FIX Tablet 768px-1024px: eliminar franja negra bajo el Hero y centrar cápsula de paginación dentro del banner */
+        @media screen and (min-width: 768px) and (max-width: 1024px) {
+            html body.home .elementor-element-ed99d94,
+            html body.home .elementor-element-08350e5,
+            html body.home .elementor-element-08350e5 .swiper {
+                padding-bottom: 0 !important;
+                margin-bottom: 0 !important;
+                min-height: 0 !important;
+            }
+            html body.home .elementor-element-08350e5 .swiper-pagination,
+            html body.home .elementor-element-08350e5 .swiper-pagination-bullets.swiper-pagination-horizontal {
+                position: absolute !important;
+                top: auto !important;
+                bottom: 8px !important;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+                margin: 0 !important;
+                width: auto !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                padding: 4px 12px !important;
+                border-radius: 999px !important;
+                background: rgba(10, 12, 16, 0.66) !important;
+                -webkit-backdrop-filter: blur(8px) !important;
+                backdrop-filter: blur(8px) !important;
+                border: 1px solid rgba(255, 255, 255, 0.14) !important;
+                z-index: 20 !important;
+            }
+            html body.home .elementor-element-08350e5 .swiper-pagination-bullet {
+                width: 7px !important;
+                height: 7px !important;
+                margin: 0 !important;
+                background: rgba(255, 255, 255, 0.52) !important;
+                opacity: 1 !important;
+            }
+            html body.home .elementor-element-08350e5 .swiper-pagination-bullet-active {
+                width: 20px !important;
+                height: 7px !important;
+                border-radius: 999px !important;
+                background: #CEFF00 !important;
+            }
         }
 
         /* Ajuste responsive en móvil */
@@ -18976,3 +19059,62 @@ function ecolife_unified_product_cards_css() {
     <?php
 }
 /* ECOLIFE_UNIFIED_PRODUCT_CARDS_END */
+
+/* ECOLIFE_CATALOG_KIDS_SEPARATION_START */
+/**
+ * 1. Excluir productos de Movilidad Infantil (#33) e Infantil (#295) del listado de Patinetes Eléctricos (#25),
+ *    manteniendo intacta la URL jerárquica /categoria-producto/patinetes-electricos/movilidad-infantil/.
+ * 2. Ampliar la parrilla de Mini Riders (/movilidad-infantil/ e /infantil/) a 48 productos por página
+ *    para que se muestren todos los vehículos infantiles juntos (13+) y los filtros interactivos trabajen sobre el 100 %.
+ */
+add_action( 'pre_get_posts', 'ecolife_catalog_separate_kids_and_expand_miniriders', 35 );
+function ecolife_catalog_separate_kids_and_expand_miniriders( $query ) {
+    if ( is_admin() || ! $query->is_main_query() ) {
+        return;
+    }
+
+    // A) Archivo de Movilidad Infantil / Infantil (Mini Riders): mostrar todo el catálogo en 1 página
+    if ( $query->is_tax( 'product_cat', array( 'movilidad-infantil', 'infantil' ) ) ) {
+        $query->set( 'posts_per_page', 48 );
+        return;
+    }
+
+    // B) Archivo de Patinetes Eléctricos: excluir categoría hija Movilidad Infantil (#33) e Infantil (#295)
+    if ( $query->is_tax( 'product_cat', 'patinetes-electricos' ) ) {
+        $tq = $query->get( 'tax_query' );
+        if ( ! is_array( $tq ) ) {
+            $tq = array();
+        }
+        $tq[] = array(
+            'taxonomy'         => 'product_cat',
+            'field'            => 'term_id',
+            'terms'            => array( 33, 295 ),
+            'operator'         => 'NOT IN',
+            'include_children' => true,
+        );
+        $query->set( 'tax_query', $tq );
+    }
+}
+
+add_filter( 'elementor/query/query_args', 'ecolife_elementor_loop_kids_and_patinetes_args', 35, 2 );
+function ecolife_elementor_loop_kids_and_patinetes_args( $query_args, $widget ) {
+    if ( is_admin() ) {
+        return $query_args;
+    }
+    if ( is_tax( 'product_cat', array( 'movilidad-infantil', 'infantil' ) ) ) {
+        $query_args['posts_per_page'] = 48;
+    } elseif ( is_tax( 'product_cat', 'patinetes-electricos' ) ) {
+        if ( empty( $query_args['tax_query'] ) || ! is_array( $query_args['tax_query'] ) ) {
+            $query_args['tax_query'] = array();
+        }
+        $query_args['tax_query'][] = array(
+            'taxonomy'         => 'product_cat',
+            'field'            => 'term_id',
+            'terms'            => array( 33, 295 ),
+            'operator'         => 'NOT IN',
+            'include_children' => true,
+        );
+    }
+    return $query_args;
+}
+/* ECOLIFE_CATALOG_KIDS_SEPARATION_END */
