@@ -16986,27 +16986,28 @@ function ecolife_seo_numeric_slug_301_redirects() {
     if ( ! is_string( $req_path ) ) {
         return;
     }
-    if ( ! preg_match( '#^/producto/(\d+)/?$#', $req_path, $m ) ) {
-        return;
-    }
-    $map = array(
-        '51690' => 'suspension-trasera-monorim-xiaomi',
-        '51711' => 'timbre-patinete-electrico-xiaomi',
-        '52050' => 'vinilo-suspension-monorim-redbull-azul',
-        '52238' => 'pastilla-freno-resina-disco-hidraulico-1048',
-        '52382' => 'una-cierre-reforzada-acero-inox-304-xiaomi-m365-pro',
-        '53002' => 'controladora-deslimitar-smartgyro-crossover-dual-max-lr',
-        '54050' => 'neumatico-tubeless-liso-9-5x2-6-1',
-        '55739' => 'patinete-electrico-zlion-x-max-homologado-dgt',
-        '55755' => 'patinete-electrico-zcougar-homologado-dgt',
-        '55862' => 'patinete-electrico-navee-st3-homologado-dgt',
-        '55876' => 'patinete-electrico-navee-gt3-max-homologado-dgt',
+    $slug_map = array(
+        '51690'                        => 'suspension-trasera-monorim-xiaomi',
+        '51711'                        => 'timbre-patinete-electrico-xiaomi',
+        '52050'                        => 'vinilo-suspension-monorim-redbull-azul',
+        '52238'                        => 'pastilla-freno-resina-disco-hidraulico-1048',
+        '52382'                        => 'una-cierre-reforzada-acero-inox-304-xiaomi-m365-pro',
+        '53002'                        => 'controladora-deslimitar-smartgyro-crossover-dual-max-lr',
+        '54050'                        => 'neumatico-tubeless-liso-9-5x2-6-1',
+        '55739'                        => 'patinete-electrico-zlion-x-max-homologado-dgt',
+        '55755'                        => 'patinete-electrico-zcougar-homologado-dgt',
+        '55862'                        => 'patinete-electrico-navee-st3-homologado-dgt',
+        '55876'                        => 'patinete-electrico-navee-gt3-max-homologado-dgt',
+        'mando-deslimitador-smargyro'  => 'mando-deslimitador-smartgyro',
     );
-    $old = $m[1];
-    if ( ! isset( $map[ $old ] ) ) {
+    if ( ! preg_match( '#^/producto/([^/]+)/?$#', $req_path, $m ) ) {
         return;
     }
-    $dest = home_url( '/producto/' . $map[ $old ] . '/' );
+    $old = strtolower( $m[1] );
+    if ( ! isset( $slug_map[ $old ] ) ) {
+        return;
+    }
+    $dest = home_url( '/producto/' . $slug_map[ $old ] . '/' );
     $qs   = parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_QUERY );
     if ( ! empty( $qs ) ) {
         $dest .= '?' . $qs;
