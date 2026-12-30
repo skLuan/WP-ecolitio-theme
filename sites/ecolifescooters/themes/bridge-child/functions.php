@@ -1721,7 +1721,11 @@ add_action( 'template_redirect', function() {
         if ( stripos( $protected, '<h2' ) !== false ) {
             $protected = ecolife_seo_clean_noise_h2s( $protected );
         }
-        return empty( $placeholders ) ? $protected : strtr( $protected, $placeholders );
+        $final_html = empty( $placeholders ) ? $protected : strtr( $protected, $placeholders );
+        if ( function_exists( 'ecolife_cwv_optimize_html' ) ) {
+            $final_html = ecolife_cwv_optimize_html( $final_html );
+        }
+        return $final_html;
     } );
 }, 0 );
 
@@ -1895,7 +1899,14 @@ function ecolife_seo_trim_desc( $text, $max = 156 ) {
 }
 
 function ecolife_seo_generate_metadesc( $desc ) {
-    $clean = trim( (string) $desc );
+    $raw_in = trim( (string) $desc );
+    $clean  = trim( preg_replace( '/^(?:Me\s+encanta|Quitar\s+de\s+favoritos)\s*/iu', '', $raw_in ) );
+    if ( is_product() && $raw_in !== '' && $clean !== $raw_in ) {
+        $manual_yoast = trim( (string) get_post_meta( get_the_ID(), '_yoast_wpseo_metadesc', true ) );
+        if ( $manual_yoast === '' ) {
+            $clean = '';
+        }
+    }
     $bf    = ecolife_seo_is_black_friday_active();
     if ( is_front_page() || is_home() ) {
         return $bf
@@ -4436,7 +4447,7 @@ add_action( 'wp_footer', function() {
                         <a class="eco-nov-card" href="<?php echo esc_url( $np_url ); ?>" draggable="false">
                             <span class="eco-nov-badge"><?php echo esc_html( $badge_tx ); ?></span>
                             <div class="eco-nov-img-wrap">
-                                <img src="<?php echo esc_url( $np_img ); ?>" alt="<?php echo esc_attr( $np_name ); ?>" draggable="false" loading="eager">
+                                <img src="<?php echo esc_url( $np_img ); ?>" alt="<?php echo esc_attr( $np_name ); ?>" draggable="false" loading="lazy" decoding="async">
                             </div>
                             <h3 class="eco-nov-card-title"><?php echo esc_html( $np_name ); ?></h3>
                             <div class="eco-nov-price-row">
@@ -4639,17 +4650,19 @@ add_action( 'wp_footer', function() {
                 sec.style.setProperty('display', 'none', 'important');
             }
 
-            // Montar panel "NOVEDADES" justo debajo del Hero Slider principal
+            // Montar panel "NOVEDADES" justo debajo del Hero Slider principal (si no fue pre-montado SSR)
             var novSec = document.getElementById('ecolife-novedades-section');
             if (novSec && novSec.dataset.ecoNovMounted !== '1') {
-                var heroSec = document.querySelector('.elementor-element-ed99d94');
-                var matSec  = document.querySelector('.elementor-element-35e7646');
-                if (heroSec) {
-                    heroSec.insertAdjacentElement('afterend', novSec);
-                } else if (sec) {
-                    sec.insertAdjacentElement('afterend', novSec);
-                } else if (matSec && matSec.parentNode) {
-                    matSec.parentNode.insertBefore(novSec, matSec);
+                if (novSec.dataset.ssrMounted !== '1') {
+                    var heroSec = document.querySelector('.elementor-element-ed99d94');
+                    var matSec  = document.querySelector('.elementor-element-35e7646');
+                    if (heroSec) {
+                        heroSec.insertAdjacentElement('afterend', novSec);
+                    } else if (sec) {
+                        sec.insertAdjacentElement('afterend', novSec);
+                    } else if (matSec && matSec.parentNode) {
+                        matSec.parentNode.insertBefore(novSec, matSec);
+                    }
                 }
                 if (novSec.parentNode) {
                     novSec.dataset.ecoNovMounted = '1';
@@ -5722,21 +5735,33 @@ function ecolife_cleanup_frontend_assets() {
     wp_dequeue_script( 'smoothPageScroll' );
     wp_deregister_script( 'smoothPageScroll' );
 
-    // B) Fuera de Carrito y Checkout, no cargar los ~25 scripts de React/Gutenberg + Stripe UPE ni PayPal
+    // B) Fuera de Carrito y Checkout, no cargar los scripts de React/Gutenberg + Stripe UPE ni PayPal
+    // Nota: solo desregistrar pasarelas externas y únicamente hacer dequeue de handles core WP/WC Blocks
+    // para que WooCommerce Blocks no emita errores de consola sobre dependencias no registradas.
     if ( ! is_cart() && ! is_checkout() && ! is_account_page() ) {
-        $unneeded_scripts = [
+        $deregister_gateway_scripts = [
             'stripe',
             'wc-stripe',
             'woocommerce_stripe',
             'wc-stripe-upe-classic',
-            'wc-stripe-blocks-integration',
             'wc-stripe-express-checkout',
             'wc-stripe-payment-request',
             'ppcp-smart-button',
             'ppcp-oxxo',
             'ppcp-pay-upon-invoice',
             'wc-ppcp-applepay',
-            'wc-ppcp-googlepay',
+            'wc-ppcp-googlepay'
+        ];
+        foreach ( $deregister_gateway_scripts as $handle ) {
+            wp_dequeue_script( $handle );
+            wp_deregister_script( $handle );
+        }
+        $dequeue_only_scripts = [
+            'wc-stripe-blocks-integration',
+            'wc-payment-method-bacs',
+            'wc-payment-method-cod',
+            'wc-payment-method-cheque',
+            'wc-viabill-blocks-integration',
             'wc-blocks-registry',
             'wc-blocks-middleware',
             'wc-blocks-data-store',
@@ -5757,9 +5782,8 @@ function ecolife_cleanup_frontend_assets() {
             'lodash',
             'moment'
         ];
-        foreach ( $unneeded_scripts as $handle ) {
+        foreach ( $dequeue_only_scripts as $handle ) {
             wp_dequeue_script( $handle );
-            wp_deregister_script( $handle );
         }
         wp_dequeue_style( 'stripe_styles' );
         wp_dequeue_style( 'wc-stripe-blocks-checkout-style' );
@@ -13631,7 +13655,7 @@ function ecolife_render_semana_del_xtreme_home_stage() {
                 ?>
                 <a class="eco-xt-card" href="<?php echo esc_url( $xurl ); ?>">
                     <div class="eco-xt-img-wrap">
-                        <img src="<?php echo esc_url( $ximg ); ?>" alt="<?php echo esc_attr( $xname ); ?>" loading="eager">
+                        <img src="<?php echo esc_url( $ximg ); ?>" alt="<?php echo esc_attr( $xname ); ?>" loading="lazy" decoding="async">
                     </div>
                     <div class="eco-xt-card-body">
                         <h3 class="eco-xt-card-title"><?php echo esc_html( $xname ); ?></h3>
@@ -13667,16 +13691,18 @@ function ecolife_render_semana_del_xtreme_home_stage() {
         function mountSemanaXtreme() {
             var sec = document.getElementById('ecolife-semana-xtreme-section');
             if (!sec || sec.dataset.ecoXtMounted === '1') return;
-            // Sección fija Top en ventas EcoLife
-            var hero = document.querySelector('.elementor-element-ed99d94');
-            var nov  = document.getElementById('ecolife-novedades-section');
-            var mat  = document.querySelector('.elementor-element-35e7646');
-            if (hero) {
-                hero.insertAdjacentElement('afterend', sec);
-            } else if (nov && nov.parentNode) {
-                nov.parentNode.insertBefore(sec, nov);
-            } else if (mat && mat.parentNode) {
-                mat.parentNode.insertBefore(sec, mat);
+            if (sec.dataset.ssrMounted !== '1') {
+                // Sección fija Top en ventas EcoLife
+                var hero = document.querySelector('.elementor-element-ed99d94');
+                var nov  = document.getElementById('ecolife-novedades-section');
+                var mat  = document.querySelector('.elementor-element-35e7646');
+                if (hero) {
+                    hero.insertAdjacentElement('afterend', sec);
+                } else if (nov && nov.parentNode) {
+                    nov.parentNode.insertBefore(sec, nov);
+                } else if (mat && mat.parentNode) {
+                    mat.parentNode.insertBefore(sec, mat);
+                }
             }
             sec.dataset.ecoXtMounted = '1';
             sec.style.display = 'block';
@@ -17545,15 +17571,17 @@ function ecolife_render_mini_riders_home_stage() {
         function mountMiniRidersHome() {
             var sec = document.getElementById('ecolife-mini-riders-section');
             if (sec && sec.dataset.ecoMrMounted !== '1') {
-                var nov = document.getElementById('ecolife-novedades-section');
-                var xt  = document.getElementById('ecolife-semana-xtreme-section');
-                var mat = document.querySelector('.elementor-element-35e7646');
-                if (nov && nov.parentNode) {
-                    nov.insertAdjacentElement('afterend', sec);
-                } else if (xt && xt.parentNode) {
-                    xt.insertAdjacentElement('afterend', sec);
-                } else if (mat && mat.parentNode) {
-                    mat.parentNode.insertBefore(sec, mat);
+                if (sec.dataset.ssrMounted !== '1') {
+                    var nov = document.getElementById('ecolife-novedades-section');
+                    var xt  = document.getElementById('ecolife-semana-xtreme-section');
+                    var mat = document.querySelector('.elementor-element-35e7646');
+                    if (nov && nov.parentNode) {
+                        nov.insertAdjacentElement('afterend', sec);
+                    } else if (xt && xt.parentNode) {
+                        xt.insertAdjacentElement('afterend', sec);
+                    } else if (mat && mat.parentNode) {
+                        mat.parentNode.insertBefore(sec, mat);
+                    }
                 }
                 sec.dataset.ecoMrMounted = '1';
                 sec.style.display = 'block';
@@ -18696,20 +18724,24 @@ function ecolife_render_baterias_editorial_showcase() {
             if (!sec || sec.dataset.mounted === '1') return;
 
             var oldBanner = document.querySelector('.elementor-element-623b395');
-            if (oldBanner && oldBanner.parentNode) {
-                // Pausar vídeo antiguo para no consumir CPU/ancho de banda
+            if (oldBanner) {
                 var oldVid = oldBanner.querySelector('video');
                 if (oldVid) {
                     try { oldVid.pause(); oldVid.removeAttribute('autoplay'); } catch (e) {}
                 }
                 oldBanner.style.display = 'none';
-                oldBanner.insertAdjacentElement('afterend', sec);
-            } else {
-                var mat = document.querySelector('.elementor-element-35e7646');
-                if (mat && mat.parentNode) {
-                    mat.insertAdjacentElement('afterend', sec);
+            }
+
+            if (sec.dataset.ssrMounted !== '1') {
+                if (oldBanner && oldBanner.parentNode) {
+                    oldBanner.insertAdjacentElement('afterend', sec);
                 } else {
-                    return;
+                    var mat = document.querySelector('.elementor-element-35e7646');
+                    if (mat && mat.parentNode) {
+                        mat.insertAdjacentElement('afterend', sec);
+                    } else {
+                        return;
+                    }
                 }
             }
 
@@ -19833,3 +19865,249 @@ function ecolife_polish_spanish_checkout_placeholders( $fields ) {
     return $fields;
 }
 /* ECOLIFE_PDP_CONVERSION_AND_RELATED_END */
+
+/* ECOLIFE_CWV_PERFORMANCE_V2_START */
+/**
+ * Optimización integral de Core Web Vitals (LCP, CLS, peso de transferencia y carga diferida):
+ * 1. Preload responsive del Hero LCP en Home y de la imagen principal en PDP.
+ * 2. Reserva CSS inmediata en <head> del desplazamiento bajo el header fijo (elimina CLS +0.57 PC / +0.68 Móvil / +0.08 PDP).
+ * 3. Montaje SSR en el buffer HTML de los 4 escaparates propios de Home + subida de sus <style> a <head> (elimina CLS +0.23 PC / +0.42 Móvil).
+ * 4. Eliminación servidor-side del <video> oculto ECOLIFE-2.mp4 (-2,96 MB en cada carga de Home).
+ * 5. Priorización fetchpriority="high" en imagen LCP real (Hero PC, PDP y 1.ª ficha de categoría) + lazy/async en imágenes secundarias y bajo el pliegue.
+ */
+add_action( 'wp_head', 'ecolife_cwv_head_preloads_and_zero_cls', 3 );
+function ecolife_cwv_head_preloads_and_zero_cls() {
+    if ( is_admin() || isset( $_GET['elementor-preview'] ) ) {
+        return;
+    }
+
+    // A) Preloads de imagen LCP principal
+    if ( is_front_page() || is_home() ) {
+        echo '<link rel="preload" as="image" href="https://ecolifescooters.com/wp-content/uploads/2026/07/banner-armored-one-pro-1536x600.png" media="(min-width: 768px)" fetchpriority="high">' . "\n";
+        echo '<link rel="preload" as="image" href="https://ecolifescooters.com/wp-content/uploads/2026/06/ChatGPT-Image-29-jul-2026-19_49_20-500x500.png" media="(max-width: 767px)" fetchpriority="high">' . "\n";
+    } elseif ( function_exists( 'is_product' ) && is_product() ) {
+        $thumb_id = get_post_thumbnail_id( get_the_ID() );
+        if ( $thumb_id ) {
+            $lcp_url = wp_get_attachment_image_url( $thumb_id, 'woocommerce_single' );
+            if ( ! $lcp_url ) {
+                $lcp_url = wp_get_attachment_image_url( $thumb_id, 'full' );
+            }
+            if ( $lcp_url ) {
+                echo '<link rel="preload" as="image" href="' . esc_url( $lcp_url ) . '" fetchpriority="high">' . "\n";
+            }
+        }
+    }
+
+    // B) Reserva inmediata de altura del header fijo y ocultación temprana de bloques sustituidos en Home (0 CLS)
+    $topbar_active = defined( 'ECOLIFE_PROMO_TOPBAR_ACTIVE' ) && ECOLIFE_PROMO_TOPBAR_ACTIVE;
+    ?>
+    <style id="ecolife-cwv-zero-cls">
+        <?php if ( ! $topbar_active ) : ?>
+        html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-53866,
+        html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + [data-elementor-type="wp-page"],
+        html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-single,
+        html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-archive {
+            margin-top: 110px;
+        }
+        html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-single.elementor-54272 {
+            margin-top: 110px !important;
+        }
+        @media (max-width: 767px) {
+            html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-53866,
+            html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + [data-elementor-type="wp-page"],
+            html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-single,
+            html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-archive,
+            html.ecolife-tb-dismissed-early header[data-elementor-type="header"] + .elementor-location-single.elementor-54272 {
+                margin-top: 83px !important;
+            }
+        }
+        <?php endif; ?>
+        <?php if ( is_front_page() || is_home() ) : ?>
+        body.home .elementor-element-b98a227,
+        body.home .elementor-element-623b395,
+        body.page-id-14 .elementor-element-b98a227,
+        body.page-id-14 .elementor-element-623b395 {
+            display: none !important;
+        }
+        <?php endif; ?>
+    </style>
+    <?php
+}
+
+function ecolife_cwv_set_img_attr( $tag, $name, $value ) {
+    if ( preg_match( '/\b' . preg_quote( $name, '/' ) . '\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', $tag ) ) {
+        if ( $value === null ) {
+            return preg_replace( '/\s*\b' . preg_quote( $name, '/' ) . '\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', '', $tag );
+        }
+        return preg_replace( '/\b' . preg_quote( $name, '/' ) . '\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', $name . '="' . $value . '"', $tag, 1 );
+    }
+    if ( $value === null ) {
+        return $tag;
+    }
+    return preg_replace( '/\s*\/?>$/', ' ' . $name . '="' . $value . '"$0', $tag, 1 );
+}
+
+function ecolife_cwv_optimize_html( $html ) {
+    if ( ! is_string( $html ) || stripos( $html, '<html' ) === false || isset( $_GET['elementor-preview'] ) ) {
+        return $html;
+    }
+
+    $is_home_ctx = ( is_front_page() || is_home() );
+    $is_pdp_ctx  = function_exists( 'is_product' ) && is_product();
+    $is_cat_ctx  = ( function_exists( 'is_product_category' ) && is_product_category() )
+        || ( function_exists( 'is_shop' ) && is_shop() )
+        || ( function_exists( 'is_product_tag' ) && is_product_tag() );
+
+    // 1) Home: eliminar <video> oculto ECOLIFE-2.mp4 (-2,96 MB), subir CSS de escaparates a <head> y montar SSR las 4 secciones
+    if ( $is_home_ctx ) {
+        // 1A. Eliminar completamente el <video> sustituido ECOLIFE-2.mp4 para evitar 2,96 MB de descarga fantasma
+        if ( stripos( $html, 'ECOLIFE-2.mp4' ) !== false ) {
+            $html = preg_replace( '/<video\b[^>]*ECOLIFE-2\.mp4[^>]*>.*?<\/video>/is', '', $html );
+        }
+
+        // 1B. Subir los 4 <style id="..."> de escaparates de Home a </head> para evitar FOUC y reflow
+        $hoisted_styles = '';
+        $style_ids = array(
+            'ecolife-bw-peek-and-novedades-css',
+            'ecolife-semana-xtreme-css',
+            'ecolife-mini-riders-home-css',
+            'ecolife-baterias-showcase-css',
+        );
+        foreach ( $style_ids as $st_id ) {
+            $pat = '/<style\s+id="' . preg_quote( $st_id, '/' ) . '"[^>]*>.*?<\/style>/is';
+            if ( preg_match( $pat, $html, $sm ) ) {
+                $hoisted_styles .= "\n" . $sm[0];
+                $html = preg_replace( $pat, '', $html, 1 );
+            }
+        }
+        if ( $hoisted_styles !== '' && stripos( $html, '</head>' ) !== false ) {
+            $html = preg_replace_callback( '/<\/head>/i', function() use ( $hoisted_styles ) {
+                return $hoisted_styles . "\n</head>";
+            }, $html, 1 );
+        }
+
+        // 1C. Extraer y reubicar SSR las 3 secciones superiores justo antes de .elementor-element-35e7646
+        $anchor_35e = '/(<div\b[^>]*class="[^"]*\belementor-element-35e7646\b[^"]*"[^>]*>)/i';
+        if ( preg_match( $anchor_35e, $html ) ) {
+            $top_ssr_block = '';
+            foreach ( array( 'ecolife-semana-xtreme-section', 'ecolife-novedades-section', 'ecolife-mini-riders-section' ) as $sec_id ) {
+                $spat = '/<section\s+id="' . preg_quote( $sec_id, '/' ) . '"[^>]*>.*?<\/section>/is';
+                if ( preg_match( $spat, $html, $sec_m ) ) {
+                    $sec_html = $sec_m[0];
+                    $sec_html = preg_replace( '/\s+style="display:\s*none;?"/i', '', $sec_html, 1 );
+                    $sec_html = preg_replace( '/^<section\b/i', '<section data-ssr-mounted="1"', $sec_html, 1 );
+                    $top_ssr_block .= "\n" . $sec_html . "\n";
+                    $html = preg_replace( $spat, '', $html, 1 );
+                }
+            }
+            if ( $top_ssr_block !== '' ) {
+                $html = preg_replace_callback( $anchor_35e, function( $m ) use ( $top_ssr_block ) {
+                    return $top_ssr_block . $m[1];
+                }, $html, 1 );
+            }
+        }
+
+        // 1D. Extraer y reubicar SSR el escaparate de Baterías justo antes de .elementor-element-623b395
+        $anchor_623 = '/(<div\b[^>]*class="[^"]*\belementor-element-623b395\b[^"]*"[^>]*>)/i';
+        if ( preg_match( $anchor_623, $html ) ) {
+            $bpat = '/<section\s+id="ecolife-baterias-showcase"[^>]*>.*?<\/section>/is';
+            if ( preg_match( $bpat, $html, $bm ) ) {
+                $bat_html = $bm[0];
+                $bat_html = preg_replace( '/\s+style="display:\s*none;?"/i', '', $bat_html, 1 );
+                $bat_html = preg_replace( '/^<section\b/i', '<section data-ssr-mounted="1"', $bat_html, 1 );
+                $html = preg_replace( $bpat, '', $html, 1 );
+                $html = preg_replace_callback( $anchor_623, function( $m ) use ( $bat_html ) {
+                    return "\n" . $bat_html . "\n" . $m[1];
+                }, $html, 1 );
+            }
+        }
+    }
+
+    // 2) Optimizar atributos <img> protegiendo <script>, <style> y <textarea>
+    $placeholders = array();
+    $protected    = preg_replace_callback( '/<(script|style|textarea)\b[^>]*>.*?<\/\1>/is', function( $m ) use ( &$placeholders ) {
+        $key                  = '<!--ECO_CWV_P_' . count( $placeholders ) . '-->';
+        $placeholders[ $key ] = $m[0];
+        return $key;
+    }, $html );
+
+    if ( ! is_string( $protected ) ) {
+        return $html;
+    }
+
+    $pdp_lcp_done = false;
+    $cat_lcp_done = false;
+    $secondary_hero_classes = array( 'wp-image-57394', 'wp-image-56900', 'wp-image-56901', 'wp-image-56279', 'wp-image-57396', 'wp-image-56280' );
+
+    $protected = preg_replace_callback( '/<img\b[^>]*>/i', function( $m ) use ( $is_home_ctx, $is_pdp_ctx, $is_cat_ctx, $secondary_hero_classes, &$pdp_lcp_done, &$cat_lcp_done ) {
+        $tag = $m[0];
+
+        // Footer logo (siempre bajo el pliegue)
+        if ( stripos( $tag, 'wp-image-53929' ) !== false ) {
+            $tag = ecolife_cwv_set_img_attr( $tag, 'loading', 'lazy' );
+            $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'async' );
+            return $tag;
+        }
+
+        // Home Hero: priorizar slide 1 PC (wp-image-56476) y diferir slides secundarios ocultos
+        if ( $is_home_ctx ) {
+            if ( stripos( $tag, 'wp-image-56476' ) !== false ) {
+                $tag = ecolife_cwv_set_img_attr( $tag, 'loading', null );
+                $tag = ecolife_cwv_set_img_attr( $tag, 'fetchpriority', 'high' );
+                $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'sync' );
+                return $tag;
+            }
+            if ( stripos( $tag, 'wp-image-56475' ) !== false ) {
+                $tag = ecolife_cwv_set_img_attr( $tag, 'fetchpriority', 'high' );
+                $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'sync' );
+                return $tag;
+            }
+            foreach ( $secondary_hero_classes as $scls ) {
+                if ( stripos( $tag, $scls ) !== false ) {
+                    $tag = ecolife_cwv_set_img_attr( $tag, 'loading', 'lazy' );
+                    $tag = ecolife_cwv_set_img_attr( $tag, 'fetchpriority', null );
+                    $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'async' );
+                    return $tag;
+                }
+            }
+        }
+
+        // PDP: imagen principal de galería como LCP real + lazy/async en resto (relacionados, miniaturas, add-ons)
+        if ( $is_pdp_ctx ) {
+            if ( ! $pdp_lcp_done && stripos( $tag, 'custom-product-gallery__main-image' ) !== false ) {
+                $pdp_lcp_done = true;
+                $tag = ecolife_cwv_set_img_attr( $tag, 'loading', null );
+                $tag = ecolife_cwv_set_img_attr( $tag, 'fetchpriority', 'high' );
+                $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'sync' );
+                return $tag;
+            }
+            if ( stripos( $tag, 'attachment-large' ) !== false || stripos( $tag, 'woocommerce_thumbnail' ) !== false || stripos( $tag, 'eco-mod' ) !== false || stripos( $tag, 'eco-addon' ) !== false ) {
+                if ( stripos( $tag, 'loading=' ) === false ) {
+                    $tag = ecolife_cwv_set_img_attr( $tag, 'loading', 'lazy' );
+                }
+                if ( stripos( $tag, 'decoding=' ) === false ) {
+                    $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'async' );
+                }
+                return $tag;
+            }
+        }
+
+        // Categorías / Tienda: priorizar la primera imagen de producto visible como LCP
+        if ( $is_cat_ctx && ! $cat_lcp_done && ( stripos( $tag, 'attachment-large' ) !== false || stripos( $tag, 'attachment-woocommerce_thumbnail' ) !== false ) ) {
+            $cat_lcp_done = true;
+            $tag = ecolife_cwv_set_img_attr( $tag, 'loading', null );
+            $tag = ecolife_cwv_set_img_attr( $tag, 'fetchpriority', 'high' );
+            $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'sync' );
+            return $tag;
+        }
+
+        // Resto de imágenes no críticas: asegurar decoding="async"
+        if ( stripos( $tag, 'fetchpriority="high"' ) === false && stripos( $tag, 'decoding=' ) === false ) {
+            $tag = ecolife_cwv_set_img_attr( $tag, 'decoding', 'async' );
+        }
+        return $tag;
+    }, $protected );
+
+    return empty( $placeholders ) ? $protected : strtr( $protected, $placeholders );
+}
+/* ECOLIFE_CWV_PERFORMANCE_V2_END */
