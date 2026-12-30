@@ -6144,6 +6144,9 @@ function ecolife_is_rovoron_blackweek_scooter( $product_id ) {
 // Detecta cualquier patinete Dualtron (no llevan mochila/bolsa 3L de regalo ni manillar MTB)
 function ecolife_is_dualtron_scooter( $product_id ) {
     $pid = (int) $product_id;
+    if ( function_exists( 'ecolife_is_non_scooter_accessory_or_part' ) && ecolife_is_non_scooter_accessory_or_part( $pid ) ) {
+        return false;
+    }
     if ( $pid === 55699 ) {
         return true;
     }
@@ -6236,23 +6239,55 @@ add_action( 'wp_head', function() {
     }
 }, 99 );
 
+// Detecta recambios, kits, deslimitadores, vinilos, baterías, accesorios y bicis que NUNCA deben tratarse como patinete completo
+function ecolife_is_non_scooter_accessory_or_part( $product_id ) {
+    $pid = (int) $product_id;
+    if ( $pid <= 0 ) {
+        return false;
+    }
+    $known_real_scooters = array( 55551, 55466, 55452, 55542, 55538, 55613, 55558, 55527, 55488, 56253, 53168, 55699 );
+    if ( in_array( $pid, $known_real_scooters, true ) ) {
+        return false;
+    }
+    $non_scooter_cats = array(
+        'recambios', 'accesorios', 'vinilos', 'deslimitadores', 'baterias',
+        'espacio-de-modificacion', 'bicicletas-electricas', 'ruedas', 'neumaticos',
+        'pastillas-de-freno', 'cascos-accesorios', 'pegs-anticaidas', 'cubre-cables',
+        'porta-matriculas', 'cables', 'potencia', 'manillares', 'ecoxtrem-vinilos',
+        78, 32, 61, 137, 236, 104, 154, 96, 43, 66, 164, 146, 147, 151, 148, 152, 153,
+    );
+    $in_non_scooter = has_term( $non_scooter_cats, 'product_cat', $pid );
+    $in_patinetes   = has_term( array( 25, 'patinetes-electricos' ), 'product_cat', $pid );
+    if ( $in_non_scooter && ! $in_patinetes ) {
+        return true;
+    }
+    $prod = wc_get_product( $pid );
+    if ( $prod && ! $in_patinetes ) {
+        $name = mb_strtolower( (string) $prod->get_name(), 'UTF-8' );
+        if ( preg_match( '/\b(vinilo|kit\s+conversi[oó]n|mando|deslimitador|deslimitar|recambio|bater[ií]a|neum[aá]tico|rueda|cargador|controladora|centralita|display|cable|pu[ñn]os|casco|suspensi[oó]n|pastilla|bolsa|pegs|portamatr[ií]culas|matr[ií]cula)\b/u', $name ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Solo patinetes EcoXtrem y Xtrem incluyen el apartado de regalos gratis
 function ecolife_is_ecoxtrem_or_xtrem_scooter( $product_id ) {
-    if ( ecolife_is_kids_product( $product_id ) ) {
+    if ( ecolife_is_kids_product( $product_id ) || ecolife_is_non_scooter_accessory_or_part( $product_id ) ) {
         return false;
     }
     $known_eco_xtrem = array( 55551, 55466, 55452, 55542, 55538, 55613, 55558, 55527, 55488, 56253, 53168 );
     if ( in_array( (int) $product_id, $known_eco_xtrem, true ) ) {
         return true;
     }
-    if ( has_term( array( 'ecoxtrem', 'ecoxtrem-vinilos', 'xtreme', 'xtreme-patinetes-electricos', 125, 198, 199 ), 'product_cat', $product_id ) ) {
+    if ( has_term( array( 'ecoxtrem', 'xtreme', 'xtreme-patinetes-electricos', 125, 198, 199 ), 'product_cat', $product_id ) ) {
         return true;
     }
     if ( has_term( array( 'ecoxtrem', 'patineteselectricos-ecoxtrem', 'xtrem', 'xtreme' ), 'product_tag', $product_id ) ) {
         return true;
     }
     $prod = wc_get_product( $product_id );
-    if ( $prod ) {
+    if ( $prod && has_term( array( 25, 'patinetes-electricos' ), 'product_cat', $product_id ) ) {
         $name = strtolower( $prod->get_name() );
         if ( strpos( $name, 'ecoxtrem' ) !== false || strpos( $name, 'xtrem' ) !== false ) {
             return true;
@@ -6263,7 +6298,7 @@ function ecolife_is_ecoxtrem_or_xtrem_scooter( $product_id ) {
 
 // Todos los patinetes eléctricos del catálogo (para accesorios genéricos como Puños, Chaleco y DGT)
 function ecolife_is_scooter_product( $product_id ) {
-    if ( ecolife_is_kids_product( $product_id ) ) {
+    if ( ecolife_is_kids_product( $product_id ) || ecolife_is_non_scooter_accessory_or_part( $product_id ) ) {
         return false;
     }
     $punos_id  = ecolife_get_punos_product_id();
