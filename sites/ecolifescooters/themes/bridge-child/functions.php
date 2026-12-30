@@ -20111,3 +20111,710 @@ function ecolife_cwv_optimize_html( $html ) {
     return empty( $placeholders ) ? $protected : strtr( $protected, $placeholders );
 }
 /* ECOLIFE_CWV_PERFORMANCE_V2_END */
+
+/* ECOLIFE_CUSTOM_INVOICE_FRANJA_START */
+/**
+ * Plantilla minimalista y moderna de Factura PDF (wpo_wcpdf / dompdf) — Estilo «Franja Superior Sobria»:
+ * - Cabecera fina full-bleed en negro mate (#111317) con logo ES oficial desde disco y número/fecha de factura en español.
+ * - Cuerpo 100 % blanco limpio con 3 columnas (Emisor | Cliente deduplicado + NIF/CIF | Detalles).
+ * - Tabla de 4 columnas (Descripción + SKU + metadatos taller | Cant. | Precio ud. | Importe).
+ * - Desglose fiscal exacto en España (Descuento si aplica, Base imponible, Envío, IVA % y Total) + nota de entrega/garantía inteligente.
+ * - Interruptor inmediato ECOLIFE_CUSTOM_INVOICE_ENABLED para activar/desactivar sin alterar ajustes ni numeración ECOM- en BD.
+ */
+if ( ! defined( 'ECOLIFE_CUSTOM_INVOICE_ENABLED' ) ) {
+    define( 'ECOLIFE_CUSTOM_INVOICE_ENABLED', true );
+}
+if ( ! defined( 'ECOLIFE_CUSTOM_INVOICE_LOGO_ID' ) ) {
+    define( 'ECOLIFE_CUSTOM_INVOICE_LOGO_ID', 57706 );
+}
+
+function ecolife_wcpdf_get_es_logo_data_uri() {
+    static $cached_uri = null;
+    if ( $cached_uri !== null ) {
+        return $cached_uri;
+    }
+    $candidates = array();
+    if ( ECOLIFE_CUSTOM_INVOICE_LOGO_ID && function_exists( 'get_attached_file' ) ) {
+        $p1 = get_attached_file( ECOLIFE_CUSTOM_INVOICE_LOGO_ID );
+        if ( $p1 ) {
+            $candidates[] = $p1;
+        }
+    }
+    $up = function_exists( 'wp_upload_dir' ) ? wp_upload_dir() : array();
+    if ( ! empty( $up['basedir'] ) ) {
+        $candidates[] = trailingslashit( $up['basedir'] ) . '2026/12/ecolife-invoice-logo-es.png';
+        $candidates[] = trailingslashit( $up['basedir'] ) . '2026/05/Logo_ES.png';
+    }
+    foreach ( $candidates as $file ) {
+        if ( is_string( $file ) && $file !== '' && @is_readable( $file ) ) {
+            $raw = @file_get_contents( $file );
+            if ( $raw !== false && strlen( $raw ) > 200 ) {
+                $cached_uri = 'data:image/png;base64,' . base64_encode( $raw );
+                return $cached_uri;
+            }
+        }
+    }
+    $cached_uri = '';
+    return $cached_uri;
+}
+
+function ecolife_wcpdf_format_spanish_long_date( $timestamp ) {
+    $months = array(
+        1  => 'enero',
+        2  => 'febrero',
+        3  => 'marzo',
+        4  => 'abril',
+        5  => 'mayo',
+        6  => 'junio',
+        7  => 'julio',
+        8  => 'agosto',
+        9  => 'septiembre',
+        10 => 'octubre',
+        11 => 'noviembre',
+        12 => 'diciembre',
+    );
+    $ts = (int) $timestamp;
+    if ( $ts <= 0 ) {
+        $ts = current_time( 'timestamp' );
+    }
+    $d = (int) wp_date( 'j', $ts );
+    $m = (int) wp_date( 'n', $ts );
+    $y = wp_date( 'Y', $ts );
+    return $d . ' de ' . ( isset( $months[ $m ] ) ? $months[ $m ] : '' ) . ' de ' . $y;
+}
+
+function ecolife_wcpdf_format_eur( $amount ) {
+    return number_format( (float) $amount, 2, ',', '.' ) . ' €';
+}
+
+function ecolife_wcpdf_extract_customer_tax_id( $order ) {
+    if ( ! is_a( $order, 'WC_Order' ) ) {
+        return '';
+    }
+    $keys = array(
+        '_billing_nif',
+        '_billing_cif',
+        '_billing_dni',
+        '_billing_vat',
+        '_billing_vat_number',
+        '_vat_number',
+        'billing_nif',
+        'billing_cif',
+        'billing_dni',
+        'nif',
+        'cif',
+        'dni',
+        'vat_number',
+    );
+    foreach ( $keys as $k ) {
+        $v = trim( (string) $order->get_meta( $k, true ) );
+        if ( $v !== '' ) {
+            return $v;
+        }
+    }
+    return '';
+}
+
+function ecolife_wcpdf_clean_customer_billing( $order ) {
+    $name    = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+    $company = trim( (string) $order->get_billing_company() );
+    $a1      = trim( (string) $order->get_billing_address_1() );
+    $a2      = trim( (string) $order->get_billing_address_2() );
+    $cp      = trim( (string) $order->get_billing_postcode() );
+    $city    = trim( (string) $order->get_billing_city() );
+    $state_c = trim( (string) $order->get_billing_state() );
+    $country = trim( (string) $order->get_billing_country() );
+
+    // Detectar si el cliente escribió por error su calle en el campo "Empresa" (frecuente en checkout)
+    $company_is_street = ( $company !== '' && preg_match( '/^(?:c\/|calle|carrer|av\.?|avenida|avinguda|passatge|pasaje|paseo|passeig|plaza|plaça|camino|camí|ronda|traves|urb|pol[ií]gono)\b/iu', $company ) );
+    if ( $company_is_street && ( $a1 === '' || $a1 === $cp || preg_match( '/^\d+$/', $a1 ) ) ) {
+        $a1      = $company;
+        $company = '';
+    }
+
+    $title = $name !== '' ? $name : ( $company !== '' ? $company : 'Cliente' );
+    $lines = array();
+    if ( $company !== '' && $title !== $company && mb_strtolower( $company, 'UTF-8' ) !== mb_strtolower( $name, 'UTF-8' ) ) {
+        $lines[] = $company;
+    }
+
+    $tax_id = ecolife_wcpdf_extract_customer_tax_id( $order );
+    if ( $tax_id !== '' ) {
+        $lines[] = 'NIF/CIF: ' . $tax_id;
+    }
+
+    // Resolver nombre legible de provincia y país
+    $state_name   = $state_c;
+    $country_name = $country;
+    if ( function_exists( 'WC' ) && WC()->countries ) {
+        $countries = WC()->countries->get_countries();
+        if ( $country !== '' && isset( $countries[ $country ] ) ) {
+            $country_name = html_entity_decode( wp_strip_all_tags( $countries[ $country ] ), ENT_QUOTES, 'UTF-8' );
+        }
+        $states = WC()->countries->get_states( $country ?: 'ES' );
+        if ( is_array( $states ) && $state_c !== '' && isset( $states[ $state_c ] ) ) {
+            $state_name = html_entity_decode( wp_strip_all_tags( $states[ $state_c ] ), ENT_QUOTES, 'UTF-8' );
+        }
+    }
+
+    // Limpiar duplicados frecuentes introducidos por clientes (p. ej. CP dentro de city o número repetido en address_2)
+    if ( $cp !== '' && $city !== '' && strpos( $city, $cp ) !== false ) {
+        $city = trim( str_replace( $cp, '', $city ), " ,-·" );
+    }
+    if ( $cp !== '' && $a1 === $cp ) {
+        $a1 = '';
+    }
+    if ( $a2 !== '' && $a2 === $cp ) {
+        $a2 = '';
+    }
+    if ( $a2 !== '' && $a1 !== '' && preg_match( '/\b' . preg_quote( $a2, '/' ) . '\b/iu', $a1 ) ) {
+        $a2 = '';
+    }
+    $street_line = trim( $a1 . ( ( $a1 !== '' && $a2 !== '' ) ? ', ' . $a2 : $a2 ) );
+
+    if ( $street_line !== '' ) {
+        $lines[] = $street_line;
+    }
+
+    $loc_parts = array();
+    if ( $cp !== '' || $city !== '' ) {
+        $loc_parts[] = trim( $cp . ' ' . $city );
+    }
+    if ( $state_name !== '' && mb_strtolower( $state_name, 'UTF-8' ) !== mb_strtolower( $city, 'UTF-8' ) ) {
+        $loc_parts[] = $state_name;
+    }
+    if ( ! empty( $loc_parts ) ) {
+        $lines[] = implode( ', ', $loc_parts );
+    }
+
+    if ( $country_name !== '' ) {
+        $lines[] = $country_name;
+    }
+
+    $phone = trim( (string) $order->get_billing_phone() );
+    $email = trim( (string) $order->get_billing_email() );
+    if ( $phone !== '' ) {
+        $lines[] = $phone;
+    }
+    if ( $email !== '' ) {
+        $lines[] = $email;
+    }
+
+    return array(
+        'title' => $title,
+        'lines' => $lines,
+    );
+}
+
+add_action( 'wpo_wcpdf_custom_styles', 'ecolife_wcpdf_franja_custom_styles', 20, 2 );
+function ecolife_wcpdf_franja_custom_styles( $document_type, $document ) {
+    if ( ! ECOLIFE_CUSTOM_INVOICE_ENABLED || $document_type !== 'invoice' ) {
+        return;
+    }
+    ?>
+    @page {
+        size: A4 portrait;
+        margin: 10mm 15mm 18mm 15mm !important;
+    }
+    body.invoice {
+        font-family: 'Open Sans', 'DejaVu Sans', sans-serif !important;
+        font-size: 9pt !important;
+        line-height: 1.52 !important;
+        color: #111111 !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .eco-inv-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+    .eco-inv-topbar {
+        background-color: #111317;
+        color: #ffffff;
+        margin: -10mm -15mm 9.5mm -15mm;
+        padding: 6.5mm 15mm;
+    }
+    .eco-inv-topbar td {
+        vertical-align: middle;
+        padding: 0;
+    }
+    .eco-inv-logo {
+        height: 8.2mm;
+        width: auto;
+        display: block;
+    }
+    .eco-tb-title {
+        color: #ffffff;
+        font-size: 14pt;
+        font-weight: normal;
+        text-align: right;
+        line-height: 1.2;
+    }
+    .eco-tb-num {
+        color: #d4d4d8;
+        font-weight: normal;
+    }
+    .eco-tb-date {
+        color: #9ca3af;
+        font-size: 8.5pt;
+        text-align: right;
+        margin-top: 0.8mm;
+        line-height: 1.2;
+    }
+    .eco-parties td {
+        vertical-align: top;
+    }
+    .eco-lbl {
+        font-size: 8.2pt;
+        color: #888888;
+        margin-bottom: 1.4mm;
+        font-weight: normal;
+    }
+    .eco-party-name {
+        font-size: 9.8pt;
+        font-weight: bold;
+        color: #111111;
+        margin-bottom: 0.8mm;
+        line-height: 1.3;
+    }
+    .eco-party-lines {
+        font-size: 8.5pt;
+        color: #444444;
+        line-height: 1.55;
+    }
+    .eco-meta-tbl td {
+        padding: 0.6mm 0;
+        font-size: 8.5pt;
+        line-height: 1.4;
+    }
+    .eco-meta-tbl td.k {
+        color: #888888;
+        width: 42%;
+        white-space: nowrap;
+    }
+    .eco-meta-tbl td.v {
+        color: #111111;
+        text-align: right;
+        width: 58%;
+        white-space: nowrap;
+    }
+    table.eco-items {
+        margin-top: 9.5mm;
+        width: 100%;
+    }
+    table.eco-items thead th {
+        font-size: 8.2pt;
+        font-weight: normal;
+        color: #777777;
+        text-align: left;
+        padding: 0 0 2.5mm 0;
+        border-bottom: 1pt solid #111317;
+        background: transparent;
+    }
+    table.eco-items thead th.c,
+    table.eco-items tbody td.c {
+        text-align: center;
+    }
+    table.eco-items thead th.r,
+    table.eco-items tbody td.r {
+        text-align: right;
+        white-space: nowrap;
+    }
+    table.eco-items tbody td {
+        padding: 4.2mm 0;
+        border-bottom: 0.6pt solid #ececec;
+        vertical-align: top;
+        font-size: 9.3pt;
+        color: #111111;
+        line-height: 1.42;
+    }
+    table.eco-items tbody td.c {
+        color: #555555;
+    }
+    .eco-it-name {
+        color: #111111;
+        font-weight: normal;
+        padding-right: 4mm;
+    }
+    .eco-it-meta {
+        font-size: 7.9pt;
+        color: #555555;
+        margin-top: 0.8mm;
+        padding-right: 4mm;
+    }
+    .eco-it-sku {
+        font-size: 7.9pt;
+        color: #8a8a8a;
+        margin-top: 0.8mm;
+    }
+    table.eco-lower {
+        margin-top: 7mm;
+        width: 100%;
+        page-break-inside: avoid;
+    }
+    table.eco-lower td {
+        vertical-align: top;
+    }
+    .eco-note {
+        font-size: 8.2pt;
+        color: #666666;
+        line-height: 1.62;
+        padding-right: 11mm;
+    }
+    table.eco-totals {
+        width: 100%;
+    }
+    table.eco-totals td {
+        padding: 1.5mm 0;
+        font-size: 8.8pt;
+        color: #555555;
+    }
+    table.eco-totals td.v {
+        text-align: right;
+        color: #111111;
+        white-space: nowrap;
+    }
+    table.eco-totals tr.eco-final td {
+        padding-top: 3.4mm;
+        border-top: 1.1pt solid #111317;
+        font-size: 11pt;
+        font-weight: bold;
+        color: #111111;
+    }
+    table.eco-totals tr.eco-final td.v {
+        font-size: 12.6pt;
+        font-weight: bold;
+    }
+    .eco-inv-foot {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: -11mm;
+        border-top: 0.6pt solid #ececec;
+        padding-top: 2.8mm;
+        font-size: 7.5pt;
+        color: #888888;
+    }
+    .eco-inv-foot td {
+        vertical-align: middle;
+        padding: 0;
+    }
+    .eco-inv-foot td.r {
+        text-align: right;
+    }
+    .eco-inv-foot .pagenum:before {
+        content: counter(page);
+    }
+    <?php
+}
+
+global $ecolife_wcpdf_buffering_active;
+$ecolife_wcpdf_buffering_active = false;
+
+add_action( 'wpo_wcpdf_before_document', 'ecolife_wcpdf_franja_capture_start', 1, 3 );
+function ecolife_wcpdf_franja_capture_start( $document_type, $order, $document = null ) {
+    global $ecolife_wcpdf_buffering_active;
+    if ( ! ECOLIFE_CUSTOM_INVOICE_ENABLED || $document_type !== 'invoice' || ! is_a( $order, 'WC_Order' ) ) {
+        return;
+    }
+    $ecolife_wcpdf_buffering_active = true;
+    ob_start();
+}
+
+add_action( 'wpo_wcpdf_after_document', 'ecolife_wcpdf_franja_capture_render', 999, 3 );
+function ecolife_wcpdf_franja_capture_render( $document_type, $order, $document = null ) {
+    global $ecolife_wcpdf_buffering_active;
+    if ( ! $ecolife_wcpdf_buffering_active || ! ECOLIFE_CUSTOM_INVOICE_ENABLED || $document_type !== 'invoice' || ! is_a( $order, 'WC_Order' ) ) {
+        return;
+    }
+    $ecolife_wcpdf_buffering_active = false;
+    ob_end_clean();
+
+    // 1. Número y fechas de factura / pedido
+    $inv_num = '';
+    if ( is_object( $document ) && method_exists( $document, 'get_number' ) ) {
+        $num_obj = $document->get_number();
+        if ( is_object( $num_obj ) && method_exists( $num_obj, 'get_formatted' ) ) {
+            $inv_num = trim( (string) $num_obj->get_formatted() );
+        } elseif ( is_scalar( $num_obj ) ) {
+            $inv_num = trim( (string) $num_obj );
+        }
+    }
+    if ( $inv_num === '' ) {
+        $inv_num = 'ECOM-' . $order->get_order_number();
+    }
+
+    $inv_ts = 0;
+    if ( is_object( $document ) && method_exists( $document, 'get_date' ) ) {
+        $d_obj = $document->get_date();
+        if ( is_object( $d_obj ) && method_exists( $d_obj, 'getTimestamp' ) ) {
+            $inv_ts = (int) $d_obj->getTimestamp();
+        }
+    }
+    $ord_dt = $order->get_date_created();
+    $ord_ts = ( is_object( $ord_dt ) && method_exists( $ord_dt, 'getTimestamp' ) ) ? (int) $ord_dt->getTimestamp() : current_time( 'timestamp' );
+    if ( $inv_ts <= 0 ) {
+        $inv_ts = $ord_ts;
+    }
+
+    $inv_date_long  = ecolife_wcpdf_format_spanish_long_date( $inv_ts );
+    $ord_date_short = wp_date( 'd/m/Y', $ord_ts );
+
+    // 2. Datos del emisor (leyendo CIF automáticamente si está configurado en wpo_wcpdf)
+    $gen_settings = get_option( 'wpo_wcpdf_settings_general', array() );
+    $company_vat  = '';
+    if ( is_array( $gen_settings ) && ! empty( $gen_settings['vat_number'] ) ) {
+        $company_vat = is_array( $gen_settings['vat_number'] )
+            ? trim( (string) reset( $gen_settings['vat_number'] ) )
+            : trim( (string) $gen_settings['vat_number'] );
+    }
+
+    // 3. Datos del cliente y modalidad de entrega / pago
+    $billing      = ecolife_wcpdf_clean_customer_billing( $order );
+    $pay_title    = trim( wp_strip_all_tags( (string) $order->get_payment_method_title() ) );
+    if ( $pay_title === '' || preg_match( '/tarjeta\s+de\s+cr[eé]dito\s*\/\s*d[eé]bito/iu', $pay_title ) ) {
+        $pay_title = 'Tarjeta';
+    }
+    $ship_raw = trim( wp_strip_all_tags( (string) $order->get_shipping_method() ) );
+    $is_pickup = ( $ship_raw !== '' && preg_match( '/recog|tienda|cornell|local/iu', $ship_raw ) );
+    if ( $is_pickup ) {
+        $entrega_short = 'Recogida en tienda';
+        $entrega_note  = 'Recogida en tienda oficial de Cornellà de Llobregat.';
+    } elseif ( $ship_raw !== '' ) {
+        $entrega_short = mb_strlen( $ship_raw, 'UTF-8' ) > 26 ? 'Envío a domicilio' : $ship_raw;
+        $entrega_note  = 'Modalidad de envío: ' . $ship_raw . '.';
+    } else {
+        $entrega_short = 'Estándar';
+        $entrega_note  = '';
+    }
+
+    // 4. Artículos y detección de patinete adulto (para garantía oficial 3 años coherente con catálogo)
+    $line_items  = $order->get_items( 'line_item' );
+    $fee_items   = $order->get_items( 'fee' );
+    $has_scooter = false;
+    foreach ( $line_items as $it ) {
+        $pid = (int) $it->get_product_id();
+        if ( $pid > 0 && function_exists( 'ecolife_is_scooter_product' ) && ecolife_is_scooter_product( $pid ) ) {
+            $has_scooter = true;
+            break;
+        }
+    }
+
+    $warranty_note = $has_scooter
+        ? 'Patinetes eléctricos nuevos con 3 años de garantía oficial en España. Conserva esta factura como justificante de compra y garantía.'
+        : 'Garantía oficial conforme a la normativa vigente en España. Conserva esta factura como justificante de compra y garantía.';
+
+    $customer_note = trim( wp_strip_all_tags( (string) $order->get_customer_note() ) );
+
+    // 5. Cálculo fiscal exacto al céntimo: Base imponible + Envío (neto) + IVA = Total
+    $total_gross    = (float) $order->get_total();
+    $total_tax      = (float) $order->get_total_tax();
+    $ship_net       = (float) $order->get_shipping_total();
+    $discount_gross = (float) $order->get_discount_total() + (float) $order->get_discount_tax();
+    $base_imponible = round( $total_gross - $total_tax - $ship_net, 2 );
+
+    $iva_label = 'IVA (21 %)';
+    $tax_tots  = $order->get_tax_totals();
+    if ( ! empty( $tax_tots ) && is_array( $tax_tots ) ) {
+        $first_tax = reset( $tax_tots );
+        if ( is_object( $first_tax ) && ! empty( $first_tax->rate_id ) && class_exists( 'WC_Tax' ) ) {
+            $pct = WC_Tax::get_rate_percent( $first_tax->rate_id );
+            if ( $pct ) {
+                $pct_clean = str_replace( '.00', '', str_replace( ',', '.', $pct ) );
+                $pct_clean = rtrim( rtrim( $pct_clean, '%' ) );
+                if ( $pct_clean !== '' ) {
+                    $iva_label = 'IVA (' . str_replace( '.', ',', $pct_clean ) . ' %)';
+                }
+            }
+        }
+    } elseif ( $total_tax <= 0.001 ) {
+        $iva_label = 'IVA (0 %)';
+    }
+
+    $coupons_used = $order->get_coupon_codes();
+    $disc_label   = ! empty( $coupons_used )
+        ? 'Descuento (' . strtoupper( implode( ', ', $coupons_used ) ) . ')'
+        : 'Descuento';
+
+    $logo_uri    = ecolife_wcpdf_get_es_logo_data_uri();
+    $items_count = count( $line_items ) + count( $fee_items );
+    $single_page = ( $items_count <= 7 );
+    ?>
+    <div class="eco-inv-wrap">
+        <div class="eco-inv-topbar">
+            <table>
+                <tr>
+                    <td style="width: 48%;">
+                        <?php if ( $logo_uri !== '' ) : ?>
+                            <img src="<?php echo esc_attr( $logo_uri ); ?>" class="eco-inv-logo" alt="EcoLife Scooters">
+                        <?php else : ?>
+                            <span style="color:#ffffff;font-size:14pt;font-weight:bold;">ECOLIFE SCOOTERS</span>
+                        <?php endif; ?>
+                    </td>
+                    <td style="width: 52%;">
+                        <div class="eco-tb-title">Factura <span class="eco-tb-num"><?php echo esc_html( $inv_num ); ?></span></div>
+                        <div class="eco-tb-date"><?php echo esc_html( $inv_date_long ); ?></div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <table class="eco-parties">
+            <tr>
+                <td style="width: 36%; padding-right: 5mm;">
+                    <div class="eco-lbl">Emisor</div>
+                    <div class="eco-party-name">Ecovolt Solutions SL</div>
+                    <div class="eco-party-lines">
+                        <?php if ( $company_vat !== '' ) : ?>
+                            CIF: <?php echo esc_html( $company_vat ); ?><br>
+                        <?php endif; ?>
+                        EcoLife Scooters<br>
+                        Av. del Parc, 51<br>
+                        08940 Cornellà de Llobregat, Barcelona<br>
+                        +34 631 52 47 92<br>
+                        info@ecolifescooters.com
+                    </div>
+                </td>
+                <td style="width: 36%; padding-right: 5mm;">
+                    <div class="eco-lbl">Cliente</div>
+                    <div class="eco-party-name"><?php echo esc_html( $billing['title'] ); ?></div>
+                    <div class="eco-party-lines">
+                        <?php foreach ( $billing['lines'] as $idx => $bline ) : ?>
+                            <?php if ( $idx > 0 ) echo '<br>'; ?>
+                            <?php echo esc_html( $bline ); ?>
+                        <?php endforeach; ?>
+                    </div>
+                </td>
+                <td style="width: 28%;">
+                    <div class="eco-lbl">Detalles</div>
+                    <table class="eco-meta-tbl">
+                        <tr><td class="k">Pedido</td><td class="v">#<?php echo esc_html( $order->get_order_number() ); ?></td></tr>
+                        <tr><td class="k">Fecha pedido</td><td class="v"><?php echo esc_html( $ord_date_short ); ?></td></tr>
+                        <tr><td class="k">Pago</td><td class="v"><?php echo esc_html( $pay_title ); ?></td></tr>
+                        <tr><td class="k">Entrega</td><td class="v"><?php echo esc_html( $entrega_short ); ?></td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <table class="eco-items">
+            <thead>
+                <tr>
+                    <th style="width: 56%;">Descripción</th>
+                    <th class="c" style="width: 10%;">Cant.</th>
+                    <th class="r" style="width: 17%;">Precio ud.</th>
+                    <th class="r" style="width: 17%;">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ( $line_items as $item_id => $item ) :
+                    $product   = $item->get_product();
+                    $sku       = ( $product && method_exists( $product, 'get_sku' ) ) ? trim( (string) $product->get_sku() ) : '';
+                    $qty       = max( 1, (int) $item->get_quantity() );
+                    $unit_inc  = (float) $order->get_item_subtotal( $item, true, true );
+                    $line_inc  = (float) $order->get_line_subtotal( $item, true, true );
+                    $meta_rows = array();
+                    foreach ( $item->get_formatted_meta_data( '_' ) as $m ) {
+                        $mk = trim( wp_strip_all_tags( (string) $m->display_key ) );
+                        $mv = trim( wp_strip_all_tags( (string) $m->display_value ) );
+                        if ( $mk !== '' && $mv !== '' ) {
+                            $meta_rows[] = $mk . ': ' . $mv;
+                        }
+                    }
+                ?>
+                <tr>
+                    <td>
+                        <div class="eco-it-name"><?php echo esc_html( $item->get_name() ); ?></div>
+                        <?php if ( ! empty( $meta_rows ) ) : ?>
+                            <div class="eco-it-meta"><?php echo esc_html( implode( ' · ', $meta_rows ) ); ?></div>
+                        <?php endif; ?>
+                        <?php if ( $sku !== '' ) : ?>
+                            <div class="eco-it-sku">SKU: <?php echo esc_html( $sku ); ?></div>
+                        <?php endif; ?>
+                    </td>
+                    <td class="c"><?php echo intval( $qty ); ?></td>
+                    <td class="r"><?php echo esc_html( ecolife_wcpdf_format_eur( $unit_inc ) ); ?></td>
+                    <td class="r"><?php echo esc_html( ecolife_wcpdf_format_eur( $line_inc ) ); ?></td>
+                </tr>
+                <?php endforeach; ?>
+
+                <?php foreach ( $fee_items as $fee ) :
+                    $fee_gross = (float) $fee->get_total() + (float) $fee->get_total_tax();
+                    if ( abs( $fee_gross ) < 0.005 ) {
+                        continue;
+                    }
+                ?>
+                <tr>
+                    <td><div class="eco-it-name"><?php echo esc_html( $fee->get_name() ); ?></div></td>
+                    <td class="c">1</td>
+                    <td class="r"><?php echo esc_html( ecolife_wcpdf_format_eur( $fee_gross ) ); ?></td>
+                    <td class="r"><?php echo esc_html( ecolife_wcpdf_format_eur( $fee_gross ) ); ?></td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+
+        <table class="eco-lower">
+            <tr>
+                <td style="width: 56%;">
+                    <div class="eco-note">
+                        <?php if ( $entrega_note !== '' ) : ?>
+                            <?php echo esc_html( $entrega_note ); ?><br>
+                        <?php endif; ?>
+                        <?php echo esc_html( $warranty_note ); ?>
+                        <?php if ( $customer_note !== '' ) : ?>
+                            <br>Nota del pedido: <?php echo esc_html( $customer_note ); ?>
+                        <?php endif; ?>
+                    </div>
+                </td>
+                <td style="width: 44%;">
+                    <table class="eco-totals">
+                        <?php if ( $discount_gross > 0.005 ) : ?>
+                            <tr>
+                                <td><?php echo esc_html( $disc_label ); ?></td>
+                                <td class="v">-<?php echo esc_html( ecolife_wcpdf_format_eur( $discount_gross ) ); ?></td>
+                            </tr>
+                        <?php endif; ?>
+                        <tr>
+                            <td>Base imponible</td>
+                            <td class="v"><?php echo esc_html( ecolife_wcpdf_format_eur( $base_imponible ) ); ?></td>
+                        </tr>
+                        <tr>
+                            <td>Envío</td>
+                            <td class="v"><?php echo esc_html( ecolife_wcpdf_format_eur( $ship_net ) ); ?></td>
+                        </tr>
+                        <tr>
+                            <td><?php echo esc_html( $iva_label ); ?></td>
+                            <td class="v"><?php echo esc_html( ecolife_wcpdf_format_eur( $total_tax ) ); ?></td>
+                        </tr>
+                        <tr class="eco-final">
+                            <td>Total</td>
+                            <td class="v"><?php echo esc_html( ecolife_wcpdf_format_eur( $total_gross ) ); ?></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <div class="eco-inv-foot">
+            <table>
+                <tr>
+                    <td style="width: 82%;">
+                        Ecovolt Solutions SL<?php echo $company_vat !== '' ? ' · CIF ' . esc_html( $company_vat ) : ''; ?> · Av. del Parc, 51, 08940 Cornellà de Llobregat (Barcelona) · ecolifescooters.com
+                    </td>
+                    <td class="r" style="width: 18%;">
+                        <?php if ( $single_page ) : ?>
+                            Página 1 de 1
+                        <?php else : ?>
+                            Página <span class="pagenum"></span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <?php
+}
+/* ECOLIFE_CUSTOM_INVOICE_FRANJA_END */
