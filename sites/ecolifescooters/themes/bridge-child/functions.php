@@ -19339,6 +19339,37 @@ function ecolife_get_curated_related_ids( $product_id, $limit = 8 ) {
         return array_slice( array_values( array_unique( $curated ) ), 0, $limit );
     }
 
+    // C) Deslimitadores (#137): mostrar exclusivamente otros deslimitadores/mandos (nunca cascos, luces o accesorios genéricos)
+    if ( has_term( array( 'deslimitadores', 137 ), 'product_cat', $product_id ) ) {
+        $ids = get_posts(
+            array(
+                'post_type'      => 'product',
+                'post_status'    => 'publish',
+                'posts_per_page' => $limit,
+                'post__not_in'   => array( $product_id ),
+                'fields'         => 'ids',
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+                'tax_query'      => array(
+                    'relation' => 'AND',
+                    array(
+                        'taxonomy'         => 'product_cat',
+                        'field'            => 'term_id',
+                        'terms'            => array( 137 ),
+                        'include_children' => true,
+                    ),
+                    array(
+                        'taxonomy' => 'product_visibility',
+                        'field'    => 'name',
+                        'terms'    => array( 'exclude-from-catalog' ),
+                        'operator' => 'NOT IN',
+                    ),
+                ),
+            )
+        );
+        return array_values( array_map( 'intval', $ids ) );
+    }
+
     return array();
 }
 
@@ -19436,21 +19467,25 @@ function ecolife_filter_pdp_related_elementor_query( $query_args, $widget ) {
 }
 
 // 2) Franja compacta de confianza y conversión bajo el botón "Añadir al carrito"
+//    REGLA: "Garantía oficial 3 años" SOLO se muestra en Patinetes Eléctricos adultos (nunca en deslimitadores, recambios, accesorios, vinilos ni vehículos infantiles).
 add_action( 'woocommerce_after_add_to_cart_form', 'ecolife_render_pdp_trust_strip', 25 );
 function ecolife_render_pdp_trust_strip() {
     static $rendered = false;
     if ( $rendered || is_admin() || ! function_exists( 'is_product' ) || ! is_product() ) {
         return;
     }
-    $rendered = true;
-    $pid      = (int) get_the_ID();
-    $is_kids  = function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $pid );
-    $is_bat   = ecolife_is_battery_product( $pid );
+    $rendered   = true;
+    $pid        = (int) get_the_ID();
+    $is_kids    = function_exists( 'ecolife_is_kids_product' ) && ecolife_is_kids_product( $pid );
+    $is_bat     = ecolife_is_battery_product( $pid );
+    $is_scooter = function_exists( 'ecolife_is_scooter_product' ) && ecolife_is_scooter_product( $pid );
+    $is_deslim  = has_term( array( 'deslimitadores', 137 ), 'product_cat', $pid );
 
     $ico_truck  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
     $ico_shield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>';
     $ico_wrench = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
     $ico_lock   = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    $ico_check  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
 
     if ( $is_bat ) {
         $items = array(
@@ -19459,18 +19494,32 @@ function ecolife_render_pdp_trust_strip() {
             array( $ico_truck, 'Envío asegurado', 'Entrega o recogida en Cornellà' ),
             array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
         );
+    } elseif ( $is_scooter ) {
+        $items = array(
+            array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
+            array( $ico_shield, 'Garantía oficial 3 años', 'Servicio oficial en España' ),
+            array( $ico_wrench, 'Taller y recambios propios', 'Asistencia especializada Ecolife' ),
+            array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
+        );
     } elseif ( $is_kids ) {
         $items = array(
             array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
-            array( $ico_shield, 'Garantía oficial 3 años', 'Soporte posventa en España' ),
-            array( $ico_wrench, 'Taller técnico propio', 'Revisión y repuestos disponibles' ),
+            array( $ico_check, 'Soporte posventa en España', 'Atención directa y repuestos' ),
+            array( $ico_wrench, 'Taller técnico propio', 'Revisión y puesta a punto' ),
+            array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
+        );
+    } elseif ( $is_deslim ) {
+        $items = array(
+            array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
+            array( $ico_check, 'Asesoramiento técnico', 'Comprobamos compatibilidad' ),
+            array( $ico_wrench, 'Instalación en taller', 'Montaje especializado en Cornellà' ),
             array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
         );
     } else {
         $items = array(
             array( $ico_truck, 'Envío rápido 24–48 h', 'O recogida en tienda Cornellà' ),
-            array( $ico_shield, 'Garantía oficial 3 años', 'Servicio oficial en España' ),
-            array( $ico_wrench, 'Taller y recambios propios', 'Asistencia especializada Ecolife' ),
+            array( $ico_check, 'Asesoramiento técnico', 'Dudas de compatibilidad y montaje' ),
+            array( $ico_wrench, 'Taller y recambios propios', 'Especialistas en movilidad eléctrica' ),
             array( $ico_lock, 'Pago seguro y a plazos', 'Tarjeta, PayPal, Klarna y ViaBill' ),
         );
     }
@@ -19617,6 +19666,31 @@ function ecolife_pdp_and_checkout_conversion_css() {
             .single-product dl.data-sheet dd.value {
                 font-size: 12.5px !important;
             }
+        }
+
+        /* B2) Tipografía y espaciado limpio en descripciones con encabezados <h3> y listas (Deslimitadores, Infantil, Recambios) */
+        .single-product .elementor-element-617d4b7f h3 {
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            font-size: 16px !important;
+            font-weight: 800 !important;
+            color: #0F172A !important;
+            margin: 22px 0 8px 0 !important;
+            line-height: 1.3 !important;
+            letter-spacing: -0.2px !important;
+        }
+        .single-product .elementor-element-617d4b7f ul {
+            margin: 0 0 12px 0 !important;
+            padding-left: 20px !important;
+        }
+        .single-product .elementor-element-617d4b7f ul li {
+            margin-bottom: 6px !important;
+            line-height: 1.55 !important;
+            color: #1E293B !important;
+        }
+        .single-product .elementor-element-617d4b7f p {
+            margin: 0 0 10px 0 !important;
+            line-height: 1.6 !important;
+            color: #1E293B !important;
         }
 
         /* C) Titular "TE PUEDE INTERESAR" unificado a Montserrat 900 Black en fichas de producto */
