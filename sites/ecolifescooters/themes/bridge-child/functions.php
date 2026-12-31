@@ -20818,3 +20818,1948 @@ function ecolife_wcpdf_franja_capture_render( $document_type, $order, $document 
     <?php
 }
 /* ECOLIFE_CUSTOM_INVOICE_FRANJA_END */
+
+/* ECOLIFE_POSTVENTA_CX_30_12_START */
+/**
+ * EcoLife Scooters — Mejoras integrales de Postventa y Experiencia de Cliente (30/12/2026)
+ * 1) Correos transaccionales WooCommerce con identidad oscura + lima (#111317 / #CEFF00) y logo ES
+ * 2) Panel Mi Cuenta (/mi-cuenta/) moderno, limpio y responsive (login + escritorio + pedidos + badges)
+ * 3) Búsqueda de productos (?post_type=product) unificada + recuperación sin resultados + 404 comercial (HTTP 404 intacto)
+ */
+if ( ! defined( 'ECOLIFE_CUSTOM_EMAILS_ENABLED' ) ) {
+    define( 'ECOLIFE_CUSTOM_EMAILS_ENABLED', true );
+}
+if ( ! defined( 'ECOLIFE_CUSTOM_MYACCOUNT_ENABLED' ) ) {
+    define( 'ECOLIFE_CUSTOM_MYACCOUNT_ENABLED', true );
+}
+if ( ! defined( 'ECOLIFE_CUSTOM_SEARCH_404_ENABLED' ) ) {
+    define( 'ECOLIFE_CUSTOM_SEARCH_404_ENABLED', true );
+}
+if ( ! defined( 'ECOLIFE_BRAND_LOGO_ES_URL' ) ) {
+    define( 'ECOLIFE_BRAND_LOGO_ES_URL', 'https://ecolifescooters.com/wp-content/uploads/2026/12/ecolife-invoice-logo-es.png' );
+}
+
+// =============================================================================
+// 1. CORREOS TRANSACCIONALES WOOCOMMERCE (IDENTIDAD ECOLIFE SCOOTERS)
+// =============================================================================
+
+add_action( 'woocommerce_email_header', 'ecolife_wc_email_header_buffer_start', 1, 2 );
+function ecolife_wc_email_header_buffer_start( $email_heading, $email = null ) {
+    if ( ! ECOLIFE_CUSTOM_EMAILS_ENABLED ) {
+        return;
+    }
+    if ( ! isset( $GLOBALS['ecolife_wc_email_hdr_depth'] ) ) {
+        $GLOBALS['ecolife_wc_email_hdr_depth'] = 0;
+    }
+    $GLOBALS['ecolife_wc_email_hdr_depth']++;
+    ob_start();
+}
+
+add_action( 'woocommerce_email_header', 'ecolife_wc_email_header_buffer_end', 99, 2 );
+function ecolife_wc_email_header_buffer_end( $email_heading, $email = null ) {
+    if ( ! ECOLIFE_CUSTOM_EMAILS_ENABLED || empty( $GLOBALS['ecolife_wc_email_hdr_depth'] ) ) {
+        return;
+    }
+    $GLOBALS['ecolife_wc_email_hdr_depth']--;
+    $html = ob_get_clean();
+    if ( ! is_string( $html ) || $html === '' ) {
+        return;
+    }
+
+    // Inyectar logo ES limpio dentro del encabezado oscuro #header_wrapper antes del <h1>
+    if ( strpos( $html, 'eco-em-brand' ) === false && stripos( $html, 'id="header_wrapper"' ) !== false ) {
+        $logo_block = '<div class="eco-em-brand" style="margin:0 0 18px 0;padding:0 0 14px 0;border-bottom:1px solid #262A33;">'
+            . '<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">'
+            . '<tr>'
+            . '<td align="left" valign="middle" style="padding:0;border:0;">'
+            . '<img src="' . esc_url( ECOLIFE_BRAND_LOGO_ES_URL ) . '" alt="EcoLife Scooters" height="30" style="display:block;border:0;height:30px;width:auto;max-width:110px;" />'
+            . '</td>'
+            . '<td align="right" valign="middle" style="padding:0;border:0;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#9CA3AF;">'
+            . 'ECOLIFE SCOOTERS'
+            . '</td>'
+            . '</tr>'
+            . '</table>'
+            . '</div>';
+
+        $replaced = preg_replace(
+            '/(<td[^>]*id=["\']header_wrapper["\'][^>]*>\s*)(<h1\b)/i',
+            '$1' . $logo_block . '$2',
+            $html,
+            1
+        );
+        if ( is_string( $replaced ) && $replaced !== '' ) {
+            $html = $replaced;
+        }
+    }
+
+    echo $html;
+}
+
+add_filter( 'woocommerce_email_styles', 'ecolife_wc_email_custom_styles', 99, 2 );
+function ecolife_wc_email_custom_styles( $css, $email = null ) {
+    if ( ! ECOLIFE_CUSTOM_EMAILS_ENABLED ) {
+        return $css;
+    }
+    $extra = '
+        body, #outer_wrapper {
+            background-color: #F4F5F7 !important;
+        }
+        #wrapper {
+            background-color: #F4F5F7 !important;
+            padding: 36px 12px 28px 12px !important;
+        }
+        #template_container {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 20px rgba(17, 19, 23, 0.06) !important;
+            overflow: hidden !important;
+        }
+        #template_header_image {
+            display: none !important;
+        }
+        #template_header {
+            background-color: #111317 !important;
+            color: #FFFFFF !important;
+            border-bottom: 3px solid #CEFF00 !important;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        #header_wrapper {
+            padding: 26px 36px 24px 36px !important;
+        }
+        #template_header h1 {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-size: 23px !important;
+            font-weight: 700 !important;
+            line-height: 1.28 !important;
+            color: #FFFFFF !important;
+            text-shadow: none !important;
+            letter-spacing: -0.2px !important;
+            margin: 0 !important;
+        }
+        #body_content_inner_cell {
+            padding: 30px 36px 24px 36px !important;
+        }
+        #body_content_inner {
+            color: #374151 !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-size: 14.5px !important;
+            line-height: 1.62 !important;
+        }
+        #body_content p {
+            margin: 0 0 14px 0 !important;
+            color: #374151 !important;
+        }
+        #body_content h2 {
+            color: #111317 !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.1px !important;
+            line-height: 1.35 !important;
+            margin: 24px 0 12px 0 !important;
+            padding-bottom: 7px !important;
+            border-bottom: 1px solid #E5E7EB !important;
+        }
+        #body_content a,
+        .link {
+            color: #111317 !important;
+            font-weight: 600 !important;
+            text-decoration: underline !important;
+        }
+        table.td {
+            border: 1px solid #E5E7EB !important;
+            border-collapse: collapse !important;
+            color: #1F2937 !important;
+        }
+        table.td thead th.td {
+            background-color: #F9FAFB !important;
+            color: #6B7280 !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.45px !important;
+            border: 1px solid #E5E7EB !important;
+            padding: 10px 12px !important;
+        }
+        table.td tbody td.td,
+        table.td tbody th.td,
+        table.td tfoot th.td,
+        table.td tfoot td.td {
+            border: 1px solid #E5E7EB !important;
+            color: #1F2937 !important;
+            font-size: 13.5px !important;
+            padding: 11px 12px !important;
+        }
+        tr.order-totals-total th.td,
+        tr.order-totals-total td.td {
+            background-color: #F9FAFB !important;
+            color: #111317 !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            border-top: 2px solid #111317 !important;
+        }
+        address.address {
+            background-color: #F9FAFB !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 8px !important;
+            padding: 14px 16px !important;
+            color: #374151 !important;
+            font-style: normal !important;
+            font-size: 13px !important;
+            line-height: 1.58 !important;
+        }
+        address.address a {
+            color: #111317 !important;
+            text-decoration: none !important;
+        }
+        #addresses td {
+            padding-right: 10px !important;
+        }
+        #addresses td:last-child {
+            padding-right: 0 !important;
+            padding-left: 10px !important;
+        }
+        #template_footer #credit {
+            color: #6B7280 !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-size: 12px !important;
+            line-height: 1.6 !important;
+            padding: 20px 16px 10px 16px !important;
+        }
+        @media screen and (max-width: 600px) {
+            #wrapper {
+                padding: 16px 8px !important;
+            }
+            #header_wrapper {
+                padding: 22px 20px 20px 20px !important;
+            }
+            #template_header h1 {
+                font-size: 20px !important;
+            }
+            #body_content_inner_cell {
+                padding: 22px 20px 18px 20px !important;
+            }
+            #body_content_inner {
+                font-size: 14px !important;
+            }
+            #addresses td {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 0 14px 0 !important;
+            }
+        }
+    ';
+    return $css . "\n" . $extra;
+}
+
+add_action( 'woocommerce_email_after_order_table', 'ecolife_wc_email_customer_support_card', 25, 4 );
+function ecolife_wc_email_customer_support_card( $order, $sent_to_admin, $plain_text, $email = null ) {
+    if ( ! ECOLIFE_CUSTOM_EMAILS_ENABLED || $sent_to_admin || $plain_text || ! is_a( $order, 'WC_Order' ) ) {
+        return;
+    }
+    $email_id = ( is_object( $email ) && isset( $email->id ) ) ? (string) $email->id : '';
+    if ( in_array( $email_id, array( 'cancelled_order', 'customer_cancelled_order', 'failed_order', 'customer_failed_order' ), true ) ) {
+        return;
+    }
+
+    $has_scooter = false;
+    foreach ( $order->get_items( 'line_item' ) as $item ) {
+        $pid = method_exists( $item, 'get_product_id' ) ? (int) $item->get_product_id() : 0;
+        if ( $pid > 0 && function_exists( 'ecolife_is_scooter_product' ) && ecolife_is_scooter_product( $pid ) ) {
+            $has_scooter = true;
+            break;
+        }
+    }
+
+    $warranty_txt = $has_scooter
+        ? 'Patinetes eléctricos nuevos con 3 años de garantía oficial en España.'
+        : 'Garantía oficial conforme a la normativa vigente en España.';
+
+    $order_id  = (int) $order->get_id();
+    $order_url = ( $order_id > 0 && method_exists( $order, 'get_view_order_url' ) )
+        ? $order->get_view_order_url()
+        : home_url( '/mi-cuenta/orders/' );
+
+    echo '<div style="margin:24px 0 22px 0;padding:18px 20px;background-color:#F9FAFB;border:1px solid #E5E7EB;border-left:3px solid #111317;border-radius:8px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">';
+    echo '<div style="font-size:13px;font-weight:700;color:#111317;margin:0 0 6px 0;">Atención al cliente y taller oficial</div>';
+    echo '<p style="margin:0 0 8px 0;font-size:13px;line-height:1.55;color:#4B5563;">' . esc_html( $warranty_txt ) . '</p>';
+    echo '<p style="margin:0 0 14px 0;font-size:12.5px;line-height:1.55;color:#6B7280;">Tienda y taller en Cornellà: Av. del Parc, 51 · Tel. / WhatsApp: <a href="tel:+34631524792" style="color:#111317;font-weight:600;text-decoration:none;">+34 631 52 47 92</a> · <a href="mailto:info@ecolifescooters.com" style="color:#111317;font-weight:600;text-decoration:none;">info@ecolifescooters.com</a></p>';
+    echo '<a href="' . esc_url( $order_url ) . '" style="display:inline-block;background-color:#111317;color:#FFFFFF !important;font-size:13px;font-weight:700;text-decoration:none !important;padding:10px 18px;border-radius:7px;">Consultar mi pedido en Mi cuenta &rarr;</a>';
+    echo '</div>';
+}
+
+// =============================================================================
+// 2. PANEL MI CUENTA (/mi-cuenta/) — LOGIN, ESCRITORIO Y PEDIDOS MODERNOS
+// =============================================================================
+
+add_filter( 'woocommerce_account_menu_items', 'ecolife_cx_clean_account_menu_items', 20 );
+function ecolife_cx_clean_account_menu_items( $items ) {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED || ! is_array( $items ) ) {
+        return $items;
+    }
+    // Tienda de productos físicos: retirar pestaña vacía "Descargas"
+    unset( $items['downloads'] );
+    return $items;
+}
+
+// Corregir enlace roto heredado de recuperación (/mi-cuenta-2/Perdida de contraseña/) -> /mi-cuenta/lost-password/
+add_filter( 'lostpassword_url', 'ecolife_cx_fix_broken_lostpassword_url', 999, 2 );
+function ecolife_cx_fix_broken_lostpassword_url( $url, $redirect = '' ) {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED || ! function_exists( 'wc_get_page_permalink' ) || ! function_exists( 'wc_get_endpoint_url' ) ) {
+        return $url;
+    }
+    if ( stripos( (string) $url, 'mi-cuenta-2' ) !== false || stripos( (string) $url, 'perdida' ) !== false ) {
+        $myacc = wc_get_page_permalink( 'myaccount' );
+        if ( $myacc ) {
+            return wc_get_endpoint_url( 'lost-password', '', $myacc );
+        }
+    }
+    return $url;
+}
+
+// Traducir aviso de recuperación de contraseña al español natural
+add_filter( 'woocommerce_lost_password_message', 'ecolife_cx_spanish_lost_password_message', 20 );
+function ecolife_cx_spanish_lost_password_message( $msg ) {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED ) {
+        return $msg;
+    }
+    return '¿Has olvidado tu contraseña? Introduce tu nombre de usuario o correo electrónico y te enviaremos un enlace para crear una nueva.';
+}
+
+add_action( 'woocommerce_before_lost_password_form', 'ecolife_cx_lost_password_heading', 5 );
+function ecolife_cx_lost_password_heading() {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED ) {
+        return;
+    }
+    echo '<h2 class="eco-acc-reset-title">Recuperar contraseña</h2>';
+}
+
+add_action( 'woocommerce_before_account_navigation', 'ecolife_cx_render_account_top_header', 5 );
+function ecolife_cx_render_account_top_header() {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED || ! is_user_logged_in() ) {
+        return;
+    }
+    $user  = wp_get_current_user();
+    $fname = trim( (string) $user->first_name );
+    if ( $fname === '' ) {
+        $fname = trim( (string) $user->display_name );
+    }
+    $email = trim( (string) $user->user_email );
+    ?>
+    <div class="eco-acc-header">
+        <div class="eco-acc-header-main">
+            <span class="eco-acc-kicker">Área de cliente</span>
+            <h1 class="eco-acc-title">Hola, <?php echo esc_html( $fname ?: 'cliente' ); ?></h1>
+            <?php if ( $email !== '' ) : ?>
+                <p class="eco-acc-sub"><?php echo esc_html( $email ); ?> · Gestiona tus pedidos, seguimiento GLS y datos de envío.</p>
+            <?php endif; ?>
+        </div>
+        <div class="eco-acc-header-actions">
+            <a href="<?php echo esc_url( home_url( '/categoria-producto/patinetes-electricos/' ) ); ?>" class="eco-acc-top-btn">Seguir comprando &rarr;</a>
+        </div>
+    </div>
+    <?php
+}
+
+add_action( 'woocommerce_account_dashboard', 'ecolife_cx_render_account_dashboard_cards', 15 );
+function ecolife_cx_render_account_dashboard_cards() {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED ) {
+        return;
+    }
+    $cards = array(
+        array(
+            'title' => 'Mis pedidos y seguimiento',
+            'desc'  => 'Revisa el estado de tus compras, seguimiento GLS y facturas PDF.',
+            'url'   => wc_get_account_endpoint_url( 'orders' ),
+            'ext'   => false,
+            'icon'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+        ),
+        array(
+            'title' => 'Direcciones de entrega',
+            'desc'  => 'Actualiza tu dirección de envío y datos de facturación.',
+            'url'   => wc_get_account_endpoint_url( 'edit-address' ),
+            'ext'   => false,
+            'icon'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+        ),
+        array(
+            'title' => 'Datos y contraseña',
+            'desc'  => 'Edita tu nombre, correo electrónico y contraseña de acceso.',
+            'url'   => wc_get_account_endpoint_url( 'edit-account' ),
+            'ext'   => false,
+            'icon'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        ),
+        array(
+            'title' => 'Soporte y taller Cornellà',
+            'desc'  => '¿Dudas con un pedido o recambio? Escríbenos directo por WhatsApp.',
+            'url'   => 'https://wa.me/34631524792?text=' . rawurlencode( 'Hola EcoLife Scooters, necesito ayuda con mi cuenta o pedido.' ),
+            'ext'   => true,
+            'icon'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>',
+        ),
+    );
+    ?>
+    <div class="eco-acc-dash-grid">
+        <?php foreach ( $cards as $c ) : ?>
+            <a href="<?php echo esc_url( $c['url'] ); ?>" class="eco-acc-dash-card"<?php echo $c['ext'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
+                <span class="eco-acc-dash-ico"><?php echo $c['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                <span class="eco-acc-dash-body">
+                    <strong><?php echo esc_html( $c['title'] ); ?></strong>
+                    <span><?php echo esc_html( $c['desc'] ); ?></span>
+                </span>
+                <span class="eco-acc-dash-arr" aria-hidden="true">&rarr;</span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
+// Badge semántico limpio para el estado del pedido en Mi Cuenta -> Pedidos
+add_action( 'woocommerce_my_account_my_orders_column_order-status', 'ecolife_cx_render_order_status_pill', 20, 1 );
+function ecolife_cx_render_order_status_pill( $order ) {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED || ! is_a( $order, 'WC_Order' ) ) {
+        echo esc_html( wc_get_order_status_name( $order->get_status() ) );
+        return;
+    }
+    $slug  = sanitize_html_class( $order->get_status() );
+    $label = wc_get_order_status_name( $order->get_status() );
+    echo '<span class="eco-ord-badge eco-ord-badge--' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</span>';
+}
+
+add_action( 'wp_head', 'ecolife_cx_myaccount_styles', 1020 );
+function ecolife_cx_myaccount_styles() {
+    if ( ! ECOLIFE_CUSTOM_MYACCOUNT_ENABLED || is_admin() || ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+        return;
+    }
+    ?>
+    <style id="ecolife-cx-myaccount-css">
+        /* Ocultar cabecera legacy Bridge que colisionaba con guirnaldas navideñas */
+        body.woocommerce-account .title_outer,
+        body.page-id-50980 .title_outer {
+            display: none !important;
+        }
+        /* Retirar adornos navideños flotantes dentro de formularios/tarjetas de Mi Cuenta */
+        body.woocommerce-account .container .eco-xmas-divider,
+        body.woocommerce-account .container .eco-xmas-heading-crest,
+        body.woocommerce-account .container .eco-xmas-card-sprig,
+        body.woocommerce-account .container .eco-xmas-card-snowcap,
+        body.woocommerce-account .container .eco-xmas-btn-snowcap,
+        body.woocommerce-account .container .eco-xmas-box-corners,
+        body.page-id-50980 .container .eco-xmas-divider,
+        body.page-id-50980 .container .eco-xmas-heading-crest,
+        body.page-id-50980 .container .eco-xmas-card-sprig,
+        body.page-id-50980 .container .eco-xmas-card-snowcap,
+        body.page-id-50980 .container .eco-xmas-btn-snowcap,
+        body.page-id-50980 .container .eco-xmas-box-corners {
+            display: none !important;
+        }
+        body.woocommerce-account .container,
+        body.page-id-50980 .container {
+            background: #F6F7F9 !important;
+            overflow-x: clip !important;
+        }
+        html body.woocommerce-account .container > .container_inner,
+        html body.woocommerce-account .container > .container_inner.page_container_inner,
+        html body.page-id-50980 .container > .container_inner,
+        html body.page-id-50980 .container > .container_inner.page_container_inner {
+            width: 100% !important;
+            max-width: 1200px !important;
+            margin: 0 auto !important;
+            padding: 152px 24px 136px 24px !important;
+            min-height: 76vh !important;
+            box-sizing: border-box !important;
+        }
+        html body.admin-bar.woocommerce-account .container > .container_inner,
+        html body.admin-bar.page-id-50980 .container > .container_inner {
+            padding-top: 192px !important;
+        }
+        body.woocommerce-account .woocommerce,
+        body.page-id-50980 .woocommerce {
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            color: #111317 !important;
+        }
+
+        /* ---- Avisos WooCommerce (sin MAYÚSCULAS gigantes legacy) ---- */
+        body.woocommerce-account .woocommerce-message,
+        body.woocommerce-account .woocommerce-info,
+        body.woocommerce-account .woocommerce-error,
+        body.page-id-50980 .woocommerce-message,
+        body.page-id-50980 .woocommerce-info,
+        body.page-id-50980 .woocommerce-error {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px 18px !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-left: 3.5px solid #111317 !important;
+            border-radius: 12px !important;
+            padding: 16px 20px !important;
+            margin: 0 0 18px 0 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            line-height: 1.5 !important;
+            color: #374151 !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        }
+        body.woocommerce-account .woocommerce-error {
+            border-left-color: #DC2626 !important;
+            background: #FEF2F2 !important;
+            color: #991B1B !important;
+        }
+        body.woocommerce-account .woocommerce-message .button,
+        body.woocommerce-account .woocommerce-info .button,
+        body.page-id-50980 .woocommerce-message .button,
+        body.page-id-50980 .woocommerce-info .button {
+            order: 2 !important;
+            float: none !important;
+            margin: 0 !important;
+            background: #111317 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 9px !important;
+            padding: 10px 18px !important;
+            height: auto !important;
+            line-height: 1.2 !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            text-transform: none !important;
+            letter-spacing: 0.2px !important;
+            transition: background 0.18s ease, color 0.18s ease !important;
+            white-space: nowrap !important;
+        }
+        body.woocommerce-account .woocommerce-message .button:hover,
+        body.woocommerce-account .woocommerce-info .button:hover,
+        body.page-id-50980 .woocommerce-message .button:hover,
+        body.page-id-50980 .woocommerce-info .button:hover {
+            background: #1E242D !important;
+            color: #CEFF00 !important;
+        }
+
+        /* ---- LOGIN / REGISTRO INVITADO (tarjeta centrada minimalista) ---- */
+        body.woocommerce-account:not(.logged-in) .woocommerce,
+        body.page-id-50980:not(.logged-in) .woocommerce {
+            max-width: 470px !important;
+            margin: 0 auto !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 18px !important;
+            padding: 36px 34px 32px 34px !important;
+            box-shadow: 0 14px 38px rgba(15, 23, 42, 0.06) !important;
+            box-sizing: border-box !important;
+        }
+        body.woocommerce-account:not(.logged-in) .woocommerce > h2,
+        body.page-id-50980:not(.logged-in) .woocommerce > h2 {
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 24px !important;
+            font-weight: 800 !important;
+            text-transform: none !important;
+            letter-spacing: -0.4px !important;
+            color: #111317 !important;
+            margin: 0 0 6px 0 !important;
+            padding: 0 !important;
+            line-height: 1.2 !important;
+        }
+        body.woocommerce-account:not(.logged-in) .woocommerce > h2::after,
+        body.page-id-50980:not(.logged-in) .woocommerce > h2::after {
+            content: "Accede para ver tus pedidos, seguimiento GLS y facturas." !important;
+            display: block !important;
+            font-size: 13.5px !important;
+            font-weight: 400 !important;
+            color: #6B7280 !important;
+            letter-spacing: 0 !important;
+            margin-top: 8px !important;
+            margin-bottom: 22px !important;
+            line-height: 1.5 !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login,
+        body.woocommerce-account form.woocommerce-form-register,
+        body.woocommerce-account form.woocommerce-ResetPassword {
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login .form-row,
+        body.woocommerce-account form.woocommerce-ResetPassword .form-row {
+            margin: 0 0 14px 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            float: none !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login input.input-text,
+        body.woocommerce-account form.woocommerce-ResetPassword input.input-text,
+        body.woocommerce-account .woocommerce-MyAccount-content input.input-text,
+        body.woocommerce-account .woocommerce-MyAccount-content select,
+        body.woocommerce-account .woocommerce-MyAccount-content textarea {
+            width: 100% !important;
+            min-height: 48px !important;
+            padding: 12px 15px !important;
+            background: #F9FAFB !important;
+            border: 1.5px solid #E2E8F0 !important;
+            border-radius: 10px !important;
+            font-family: "Montserrat", -apple-system, sans-serif !important;
+            font-size: 14px !important;
+            color: #111317 !important;
+            box-sizing: border-box !important;
+            transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login input.input-text:focus,
+        body.woocommerce-account .woocommerce-MyAccount-content input.input-text:focus,
+        body.woocommerce-account .woocommerce-MyAccount-content select:focus {
+            background: #FFFFFF !important;
+            border-color: #111317 !important;
+            box-shadow: 0 0 0 3px rgba(17, 19, 23, 0.08) !important;
+            outline: none !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login .password-input {
+            position: relative !important;
+            display: block !important;
+            width: 100% !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login .show-password-input {
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            right: 12px !important;
+            color: #6B7280 !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login .woo-my-account-rememberme {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin: 4px 0 18px 0 !important;
+            font-size: 13.5px !important;
+            color: #4B5563 !important;
+            cursor: pointer !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login .woo-my-account-rememberme input[type="checkbox"] {
+            width: 16px !important;
+            height: 16px !important;
+            accent-color: #111317 !important;
+            margin: 0 !important;
+        }
+        body.woocommerce-account:not(.logged-in) .woocommerce > h2.eco-acc-reset-title::after,
+        body.page-id-50980:not(.logged-in) .woocommerce > h2.eco-acc-reset-title::after {
+            display: none !important;
+            content: none !important;
+        }
+        body.woocommerce-account:not(.logged-in) .woocommerce > h2.eco-acc-reset-title {
+            margin-bottom: 12px !important;
+        }
+        body.woocommerce-account form.woocommerce-ResetPassword > p:first-of-type {
+            font-size: 13.5px !important;
+            line-height: 1.55 !important;
+            color: #6B7280 !important;
+            margin: 0 0 18px 0 !important;
+        }
+        html body.woocommerce-account form.woocommerce-form-login input[type="submit"].button,
+        html body.woocommerce-account form.woocommerce-form-login button[type="submit"].button,
+        html body.woocommerce-account form.woocommerce-ResetPassword .button,
+        html body.woocommerce-account form.woocommerce-ResetPassword input[type="submit"],
+        html body.woocommerce-account form.woocommerce-ResetPassword button[type="submit"],
+        html body.woocommerce-account .woocommerce-MyAccount-content button[type="submit"].button,
+        html body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Button.button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #111317 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            min-height: 48px !important;
+            padding: 12px 24px !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.3px !important;
+            text-transform: none !important;
+            cursor: pointer !important;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
+            box-sizing: border-box !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login input[type="submit"].button,
+        body.woocommerce-account form.woocommerce-form-login button[type="submit"].button,
+        body.woocommerce-account form.woocommerce-ResetPassword input[type="submit"].button,
+        body.woocommerce-account form.woocommerce-ResetPassword button[type="submit"].button {
+            display: block !important;
+            width: 100% !important;
+            text-align: center !important;
+            margin: 0 0 14px 0 !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login input[type="submit"].button:hover,
+        body.woocommerce-account form.woocommerce-form-login button[type="submit"].button:hover,
+        body.woocommerce-account form.woocommerce-ResetPassword input[type="submit"].button:hover,
+        body.woocommerce-account form.woocommerce-ResetPassword button[type="submit"].button:hover,
+        body.woocommerce-account .woocommerce-MyAccount-content button[type="submit"].button:hover {
+            background: #1F242D !important;
+            color: #CEFF00 !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login a.lost_password,
+        body.woocommerce-account form.woocommerce-form-login a.woo-lost_password2 {
+            display: block !important;
+            text-align: center !important;
+            margin: 4px 0 0 0 !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #4B5563 !important;
+            text-decoration: underline !important;
+            float: none !important;
+        }
+        body.woocommerce-account form.woocommerce-form-login a.lost_password:hover {
+            color: #111317 !important;
+        }
+
+        /* ---- CABECERA Y LAYOUT CON SESIÓN INICIADA ---- */
+        .eco-acc-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 0 0 26px 0;
+            padding: 0 0 20px 0;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .eco-acc-kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #6B7280;
+            margin-bottom: 6px;
+        }
+        .eco-acc-title {
+            margin: 0 0 6px 0 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 28px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.5px !important;
+            color: #111317 !important;
+            line-height: 1.15 !important;
+            text-transform: none !important;
+        }
+        .eco-acc-sub {
+            margin: 0 !important;
+            font-size: 13.5px !important;
+            color: #6B7280 !important;
+            line-height: 1.45 !important;
+        }
+        .eco-acc-top-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: #111317;
+            color: #FFFFFF !important;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .eco-acc-top-btn:hover {
+            background: #1F242D;
+            color: #CEFF00 !important;
+        }
+
+        body.woocommerce-account.logged-in .woocommerce {
+            display: grid !important;
+            grid-template-columns: 256px minmax(0, 1fr) !important;
+            gap: 26px !important;
+            align-items: start !important;
+        }
+        body.woocommerce-account.logged-in .woocommerce > .eco-acc-header,
+        body.woocommerce-account.logged-in .woocommerce > .woocommerce-notices-wrapper {
+            grid-column: 1 / -1 !important;
+        }
+        body.woocommerce-account.logged-in .woocommerce > .woocommerce-notices-wrapper:empty {
+            display: none !important;
+        }
+
+        /* Sidebar de navegación moderna */
+        body.woocommerce-account .woocommerce-MyAccount-navigation {
+            float: none !important;
+            width: 100% !important;
+            margin: 0 !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 16px !important;
+            padding: 10px !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+            box-sizing: border-box !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul {
+            list-style: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li {
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li a {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 11px 14px !important;
+            border-radius: 10px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            text-transform: none !important;
+            letter-spacing: 0 !important;
+            color: #4B5563 !important;
+            text-decoration: none !important;
+            transition: background 0.16s ease, color 0.16s ease !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li a:hover {
+            background: #F3F4F6 !important;
+            color: #111317 !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li.is-active a {
+            background: #111317 !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            box-shadow: inset 3px 0 0 #CEFF00 !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--customer-logout {
+            margin-top: 8px !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #F1F5F9 !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--customer-logout a {
+            color: #B91C1C !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--customer-logout a:hover {
+            background: #FEF2F2 !important;
+            color: #991B1B !important;
+        }
+
+        /* Tarjeta principal de contenido */
+        body.woocommerce-account .woocommerce-MyAccount-content {
+            float: none !important;
+            width: 100% !important;
+            margin: 0 !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 16px !important;
+            padding: 28px 30px !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+            box-sizing: border-box !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-content > p {
+            font-size: 14.5px !important;
+            line-height: 1.6 !important;
+            color: #4B5563 !important;
+            margin: 0 0 14px 0 !important;
+        }
+        body.woocommerce-account .woocommerce-MyAccount-content > p a {
+            color: #111317 !important;
+            font-weight: 700 !important;
+            text-decoration: underline !important;
+        }
+
+        /* Tarjetas de acceso rápido en Escritorio */
+        .eco-acc-dash-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+        .eco-acc-dash-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 18px;
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            border-radius: 13px;
+            text-decoration: none !important;
+            color: #111317 !important;
+            transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .eco-acc-dash-card:hover {
+            background: #FFFFFF;
+            border-color: #111317;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+        }
+        .eco-acc-dash-ico {
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #111317;
+            color: #CEFF00;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .eco-acc-dash-ico svg {
+            width: 20px;
+            height: 20px;
+        }
+        .eco-acc-dash-body {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .eco-acc-dash-body strong {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #111317;
+            line-height: 1.25;
+        }
+        .eco-acc-dash-body span {
+            font-size: 12.5px;
+            color: #6B7280;
+            line-height: 1.45;
+        }
+        .eco-acc-dash-arr {
+            flex: 0 0 auto;
+            font-size: 15px;
+            font-weight: 700;
+            color: #9CA3AF;
+            margin-top: 2px;
+            transition: color 0.16s ease, transform 0.16s ease;
+        }
+        .eco-acc-dash-card:hover .eco-acc-dash-arr {
+            color: #111317;
+            transform: translateX(3px);
+        }
+
+        /* Tabla de pedidos + badges semánticos */
+        body.woocommerce-account table.woocommerce-orders-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            margin: 0 !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+        }
+        body.woocommerce-account table.woocommerce-orders-table thead th {
+            background: #F9FAFB !important;
+            color: #6B7280 !important;
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            padding: 13px 14px !important;
+            border-bottom: 1px solid #E5E7EB !important;
+            text-align: left !important;
+        }
+        body.woocommerce-account table.woocommerce-orders-table tbody td {
+            padding: 14px 14px !important;
+            border-bottom: 1px solid #F1F5F9 !important;
+            font-size: 13.5px !important;
+            color: #1F2937 !important;
+            vertical-align: middle !important;
+        }
+        body.woocommerce-account table.woocommerce-orders-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+        .eco-ord-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            background: #F3F4F6;
+            color: #374151;
+        }
+        .eco-ord-badge--received { background: #CCFBF1; color: #0F766E; }
+        .eco-ord-badge--processing { background: #E0F2FE; color: #0369A1; }
+        .eco-ord-badge--preparing { background: #E0E7FF; color: #3730A3; }
+        .eco-ord-badge--awaiting-ship { background: #FEF3C7; color: #92400E; }
+        .eco-ord-badge--shipped { background: #DBEAFE; color: #1D4ED8; }
+        .eco-ord-badge--completed { background: #DCFCE7; color: #166534; }
+        .eco-ord-badge--cancelled,
+        .eco-ord-badge--failed { background: #FEE2E2; color: #B91C1C; }
+        .eco-ord-badge--refunded { background: #F3E8FF; color: #6B21A8; }
+
+        body.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 7px 13px !important;
+            margin: 2px 4px 2px 0 !important;
+            height: auto !important;
+            line-height: 1.2 !important;
+            border-radius: 8px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            text-transform: none !important;
+            letter-spacing: 0.1px !important;
+            background: #F3F4F6 !important;
+            color: #111317 !important;
+            border: 1px solid #E5E7EB !important;
+            text-decoration: none !important;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+        }
+        body.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button:hover {
+            background: #111317 !important;
+            color: #FFFFFF !important;
+            border-color: #111317 !important;
+        }
+        body.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button.ecolife_track {
+            background: #111317 !important;
+            color: #CEFF00 !important;
+            border-color: #111317 !important;
+        }
+
+        /* Responsive tablet y móvil (<= 900px) */
+        @media (max-width: 900px) {
+            html body.woocommerce-account .container > .container_inner,
+            html body.woocommerce-account .container > .container_inner.page_container_inner,
+            html body.page-id-50980 .container > .container_inner,
+            html body.page-id-50980 .container > .container_inner.page_container_inner {
+                padding: 118px 16px 116px 16px !important;
+            }
+            html body.admin-bar.woocommerce-account .container > .container_inner,
+            html body.admin-bar.page-id-50980 .container > .container_inner {
+                padding-top: 158px !important;
+            }
+            body.woocommerce-account:not(.logged-in) .woocommerce,
+            body.page-id-50980:not(.logged-in) .woocommerce {
+                padding: 26px 20px 24px 20px !important;
+                border-radius: 14px !important;
+            }
+            body.woocommerce-account.logged-in .woocommerce {
+                grid-template-columns: 1fr !important;
+                gap: 16px !important;
+            }
+            .eco-acc-title {
+                font-size: 22px !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-navigation {
+                padding: 8px !important;
+                border-radius: 12px !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-navigation ul {
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                gap: 6px !important;
+                width: max-content !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-navigation ul li.woocommerce-MyAccount-navigation-link--customer-logout {
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+                border-top: none !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-navigation ul li a {
+                white-space: nowrap !important;
+                padding: 9px 14px !important;
+                font-size: 13px !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-navigation ul li.is-active a {
+                box-shadow: inset 0 -2.5px 0 #CEFF00 !important;
+            }
+            body.woocommerce-account .woocommerce-MyAccount-content {
+                padding: 20px 16px !important;
+                border-radius: 14px !important;
+            }
+            .eco-acc-dash-grid {
+                grid-template-columns: 1fr !important;
+            }
+            body.woocommerce-account .woocommerce-message .button,
+            body.woocommerce-account .woocommerce-info .button {
+                width: 100% !important;
+                text-align: center !important;
+            }
+        }
+    </style>
+    <?php
+}
+
+// =============================================================================
+// 3. BÚSQUEDA DE PRODUCTOS UNIFICADA + RECUPERACIÓN SIN RESULTADOS + 404 COMERCIAL
+// =============================================================================
+
+function ecolife_cx_get_quick_categories() {
+    return array(
+        array(
+            'name' => 'Patinetes Eléctricos',
+            'sub'  => 'Homologados DGT y urbanos',
+            'url'  => home_url( '/categoria-producto/patinetes-electricos/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17H14l3-9h2.5"/><path d="M13 8h3"/></svg>',
+        ),
+        array(
+            'name' => 'Mini Riders',
+            'sub'  => 'Movilidad eléctrica infantil',
+            'url'  => home_url( '/categoria-producto/patinetes-electricos/movilidad-infantil/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1Z"/></svg>',
+        ),
+        array(
+            'name' => 'Baterías de Litio',
+            'sub'  => 'Packs a medida EcoLitio y recambios',
+            'url'  => home_url( '/categoria-producto/recambios/baterias/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><path d="M11 9.5 8.5 12h3l-1 2.5"/></svg>',
+        ),
+        array(
+            'name' => 'Vinilos',
+            'sub'  => 'Personalización para tu patinete',
+            'url'  => home_url( '/categoria-producto/vinilos/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>',
+        ),
+        array(
+            'name' => 'Recambios',
+            'sub'  => 'Ruedas, frenos, cámaras y piezas',
+            'url'  => home_url( '/categoria-producto/recambios/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>',
+        ),
+        array(
+            'name' => 'Deslimitadores',
+            'sub'  => 'Módulos SmartGyro, EcoXtrem y más',
+            'url'  => home_url( '/categoria-producto/accesorios/deslimitadores/' ),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M13.4 10.6 17 7"/><path d="M4.9 19a10 10 0 1 1 14.2 0"/></svg>',
+        ),
+    );
+}
+
+function ecolife_cx_render_quick_categories_html() {
+    $cats = ecolife_cx_get_quick_categories();
+    $out  = '<div class="eco-cx-cat-grid">';
+    foreach ( $cats as $c ) {
+        $out .= '<a href="' . esc_url( $c['url'] ) . '" class="eco-cx-cat-card">'
+            . '<span class="eco-cx-cat-ico">' . $c['icon'] . '</span>'
+            . '<span class="eco-cx-cat-txt">'
+            . '<strong>' . esc_html( $c['name'] ) . '</strong>'
+            . '<span>' . esc_html( $c['sub'] ) . '</span>'
+            . '</span>'
+            . '<span class="eco-cx-cat-arr" aria-hidden="true">&rarr;</span>'
+            . '</a>';
+    }
+    $out .= '</div>';
+    return $out;
+}
+
+function ecolife_cx_render_search_bar_html( $current_query = '', $placeholder = 'Buscar patinetes, baterías, recambios, vinilos...' ) {
+    return '<form role="search" method="get" class="eco-cx-search-form" action="' . esc_url( home_url( '/' ) ) . '">'
+        . '<div class="eco-cx-search-box">'
+        . '<span class="eco-cx-search-ico" aria-hidden="true">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+        . '</span>'
+        . '<input type="search" name="s" value="' . esc_attr( $current_query ) . '" placeholder="' . esc_attr( $placeholder ) . '" aria-label="Buscar productos" />'
+        . '<input type="hidden" name="post_type" value="product" />'
+        . '<button type="submit">Buscar</button>'
+        . '</div>'
+        . '</form>';
+}
+
+// 3A. Cabecera moderna y buscador en resultados WooCommerce (?s=...&post_type=product)
+// Bridge woocommerce.php usa woocommerce_before_shop_loop (y woocommerce_no_products_found si vacío)
+add_action( 'woocommerce_before_shop_loop', 'ecolife_cx_render_product_search_header', 5 );
+function ecolife_cx_render_product_search_header() {
+    static $rendered = false;
+    if ( $rendered || ! ECOLIFE_CUSTOM_SEARCH_404_ENABLED || ! is_search() || ! is_post_type_archive( 'product' ) ) {
+        return;
+    }
+    $rendered = true;
+    $q        = trim( (string) get_search_query() );
+    ?>
+    <div class="eco-cx-search-hero">
+        <h1 class="eco-cx-search-title">
+            <?php echo $q !== '' ? 'Resultados para: <span>' . esc_html( $q ) . '</span>' : 'Buscar en la tienda'; ?>
+        </h1>
+        <?php echo ecolife_cx_render_search_bar_html( $q ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+    </div>
+    <?php
+}
+
+// 3B. Recuperación comercial cuando la búsqueda de productos devuelve 0 resultados
+add_action( 'wp', 'ecolife_cx_swap_no_products_found_on_search', 20 );
+function ecolife_cx_swap_no_products_found_on_search() {
+    if ( ! ECOLIFE_CUSTOM_SEARCH_404_ENABLED || ! is_search() || ! is_post_type_archive( 'product' ) ) {
+        return;
+    }
+    remove_action( 'woocommerce_no_products_found', 'wc_no_products_found', 10 );
+    add_action( 'woocommerce_no_products_found', 'ecolife_cx_render_empty_search_recovery', 10 );
+}
+
+function ecolife_cx_render_empty_search_recovery() {
+    ecolife_cx_render_product_search_header();
+    $q     = trim( (string) get_search_query() );
+    $chips = array( 'SmartGyro', 'Dualtron', 'EcoXtrem', 'Batería', 'Deslimitador', 'Vinilo' );
+    ?>
+    <div class="eco-cx-empty-wrap">
+        <div class="eco-cx-empty-head">
+            <h2>No hemos encontrado productos<?php echo $q !== '' ? ' para «' . esc_html( $q ) . '»' : ''; ?></h2>
+            <p>Prueba con una palabra más corta, otra marca o entra directamente en nuestras categorías principales.</p>
+            <div class="eco-cx-chips">
+                <span class="eco-cx-chips-lbl">Búsquedas frecuentes:</span>
+                <?php foreach ( $chips as $chip ) : ?>
+                    <a href="<?php echo esc_url( add_query_arg( array( 's' => $chip, 'post_type' => 'product' ), home_url( '/' ) ) ); ?>" class="eco-cx-chip"><?php echo esc_html( $chip ); ?></a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="eco-cx-empty-cats">
+            <div class="eco-cx-sec-label">Explorar categorías</div>
+            <?php echo ecolife_cx_render_quick_categories_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        </div>
+    </div>
+    <?php
+}
+
+// 3C. Página 404 comercial SSR (mantiene código HTTP 404 real para SEO)
+add_action( 'template_redirect', 'ecolife_cx_404_buffer_start', 20 );
+function ecolife_cx_404_buffer_start() {
+    if ( ! ECOLIFE_CUSTOM_SEARCH_404_ENABLED || is_admin() || ! is_404() ) {
+        return;
+    }
+    ob_start( 'ecolife_cx_404_buffer_callback' );
+}
+
+function ecolife_cx_404_buffer_callback( $html ) {
+    if ( ! is_string( $html ) || strpos( $html, 'page_not_found' ) === false ) {
+        return $html;
+    }
+    $wa_url = 'https://wa.me/34631524792?text=' . rawurlencode( 'Hola EcoLife Scooters, estaba buscando un producto en la web y no lo encuentro.' );
+    $custom = '<div class="eco-cx-404-wrap">'
+        . '<div class="eco-cx-404-top">'
+        . '<div class="eco-cx-404-code">404</div>'
+        . '<div class="eco-cx-404-bar" aria-hidden="true"></div>'
+        . '<h1 class="eco-cx-404-title">Esta página ya no está en ruta</h1>'
+        . '<p class="eco-cx-404-sub">El enlace puede haber cambiado o el artículo se ha renovado. Busca directamente en el catálogo o entra por categoría.</p>'
+        . ecolife_cx_render_search_bar_html( '' )
+        . '</div>'
+        . '<div class="eco-cx-404-cats">'
+        . '<div class="eco-cx-sec-label">Accesos directos del catálogo</div>'
+        . ecolife_cx_render_quick_categories_html()
+        . '</div>'
+        . '<div class="eco-cx-404-actions">'
+        . '<a href="' . esc_url( home_url( '/' ) ) . '" class="eco-cx-btn-primary">Volver al inicio</a>'
+        . '<a href="' . esc_url( $wa_url ) . '" target="_blank" rel="noopener noreferrer" class="eco-cx-btn-secondary">Ayuda por WhatsApp</a>'
+        . '</div>'
+        . '</div>';
+
+    $p_start = strpos( $html, '<div class="page_not_found">' );
+    $p_foot  = ( $p_start !== false ) ? strpos( $html, '<footer', $p_start ) : false;
+    if ( $p_start !== false && $p_foot !== false ) {
+        return substr( $html, 0, $p_start ) . $custom . '</div></div>' . substr( $html, $p_foot );
+    }
+    return $html;
+}
+
+// 3D. Estilos compartidos de Búsqueda de productos (?post_type=product) y 404
+add_action( 'wp_head', 'ecolife_cx_search_and_404_styles', 1025 );
+function ecolife_cx_search_and_404_styles() {
+    if ( ! ECOLIFE_CUSTOM_SEARCH_404_ENABLED || is_admin() ) {
+        return;
+    }
+    $is_prod_search = ( is_search() && is_post_type_archive( 'product' ) );
+    $is_err_404     = is_404();
+    if ( ! $is_prod_search && ! $is_err_404 ) {
+        return;
+    }
+    ?>
+    <style id="ecolife-cx-search-404-css">
+        /* Ocultar cabecera legacy Bridge y retirar adornos navideños internos sobre textos/tarjetas */
+        body.error404 .title_outer,
+        body.search.post-type-archive-product .title_outer {
+            display: none !important;
+        }
+        body.error404 .container .eco-xmas-divider,
+        body.error404 .container .eco-xmas-heading-crest,
+        body.error404 .container .eco-xmas-card-sprig,
+        body.error404 .container .eco-xmas-card-snowcap,
+        body.error404 .container .eco-xmas-btn-snowcap,
+        body.search.post-type-archive-product .container .eco-xmas-divider,
+        body.search.post-type-archive-product .container .eco-xmas-heading-crest,
+        body.search.post-type-archive-product .container .eco-xmas-card-sprig,
+        body.search.post-type-archive-product .container .eco-xmas-card-snowcap,
+        body.search.post-type-archive-product .container .eco-xmas-btn-snowcap {
+            display: none !important;
+        }
+        body.error404,
+        body.search.post-type-archive-product {
+            overflow-x: clip !important;
+        }
+        body.error404 .container,
+        body.search.post-type-archive-product .container {
+            background: #F6F7F9 !important;
+            overflow-x: clip !important;
+        }
+        html body.error404 .container > .container_inner.default_template_holder,
+        html body.search.post-type-archive-product .container > .container_inner.default_template_holder {
+            width: 100% !important;
+            max-width: 1240px !important;
+            margin: 0 auto !important;
+            padding: 150px 24px 136px 24px !important;
+            min-height: 76vh !important;
+            box-sizing: border-box !important;
+        }
+        html body.admin-bar.error404 .container > .container_inner.default_template_holder,
+        html body.admin-bar.search.post-type-archive-product .container > .container_inner.default_template_holder {
+            padding-top: 190px !important;
+        }
+
+        /* ---- Buscador unificado estilo resultados Elementor ---- */
+        .eco-cx-search-hero {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 30px auto;
+        }
+        .eco-cx-search-title {
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 32px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.6px !important;
+            color: #111317 !important;
+            text-transform: none !important;
+            margin: 0 0 20px 0 !important;
+            line-height: 1.2 !important;
+        }
+        .eco-cx-search-title span {
+            color: #111317;
+            border-bottom: 3px solid #CEFF00;
+            padding-bottom: 2px;
+        }
+        .eco-cx-search-form {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        .eco-cx-search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid #D1D5DB;
+            border-radius: 14px;
+            padding: 6px 6px 6px 16px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .eco-cx-search-box:focus-within {
+            border-color: #111317;
+            box-shadow: 0 0 0 3px rgba(17, 19, 23, 0.08);
+        }
+        .eco-cx-search-ico {
+            flex: 0 0 20px;
+            width: 20px;
+            height: 20px;
+            color: #6B7280;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .eco-cx-search-ico svg {
+            width: 19px;
+            height: 19px;
+        }
+        .eco-cx-search-box input[type="search"] {
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            outline: none !important;
+            padding: 10px 6px !important;
+            margin: 0 !important;
+            font-family: "Montserrat", -apple-system, sans-serif !important;
+            font-size: 14.5px !important;
+            color: #111317 !important;
+            box-shadow: none !important;
+        }
+        .eco-cx-search-box button[type="submit"] {
+            flex: 0 0 auto !important;
+            background: #111317 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            padding: 11px 22px !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            transition: background 0.18s ease, color 0.18s ease !important;
+        }
+        .eco-cx-search-box button[type="submit"]:hover {
+            background: #1F242D !important;
+            color: #CEFF00 !important;
+        }
+
+        /* ---- Barra de conteo y ordenación limpia ---- */
+        body.search.post-type-archive-product .woocommerce-result-count {
+            float: left !important;
+            margin: 10px 0 22px 0 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #6B7280 !important;
+            line-height: 1.4 !important;
+        }
+        body.search.post-type-archive-product form.woocommerce-ordering {
+            float: right !important;
+            margin: 0 0 22px 0 !important;
+        }
+        body.search.post-type-archive-product form.woocommerce-ordering select.orderby,
+        body.search.post-type-archive-product form.woocommerce-ordering .select2-container--default .select2-selection--single {
+            background: #FFFFFF !important;
+            border: 1.5px solid #E2E8F0 !important;
+            border-radius: 10px !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #111317 !important;
+            cursor: pointer !important;
+            min-height: 40px !important;
+        }
+        body.search.post-type-archive-product form.woocommerce-ordering select.orderby {
+            padding: 9px 34px 9px 14px !important;
+            height: auto !important;
+        }
+
+        /* ---- Parrilla CSS Grid sin overflow + tarjetas unificadas EcoLife ---- */
+        body.search.post-type-archive-product ul.products {
+            clear: both !important;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 20px !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            list-style: none !important;
+        }
+        body.search.post-type-archive-product ul.products::before,
+        body.search.post-type-archive-product ul.products::after {
+            display: none !important;
+            content: none !important;
+        }
+        body.search.post-type-archive-product ul.products li.product {
+            float: none !important;
+            width: auto !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            padding: 16px 16px 18px 16px !important;
+            background: #FFFFFF !important;
+            border: 1.5px solid #E2E8F0 !important;
+            border-radius: 18px !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            position: relative !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        body.search.post-type-archive-product ul.products li.product:hover {
+            transform: translateY(-4px) !important;
+            border-color: #A3E635 !important;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.11), 0 0 0 3px rgba(206, 255, 0, 0.34) !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .top-product-section {
+            position: relative !important;
+            margin: 0 0 12px 0 !important;
+            padding: 0 !important;
+            background: #FFFFFF !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .image-wrapper {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            aspect-ratio: 1 / 1 !important;
+            height: auto !important;
+            max-height: 220px !important;
+            background: #FFFFFF !important;
+            overflow: hidden !important;
+            padding: 8px !important;
+            box-sizing: border-box !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .image-wrapper img {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            width: auto !important;
+            height: auto !important;
+            object-fit: contain !important;
+            transition: transform 0.24s ease !important;
+        }
+        body.search.post-type-archive-product ul.products li.product:hover .image-wrapper img {
+            transform: scale(1.045) !important;
+        }
+        /* Reemplazar círculo negro gigante OFERTA por pastilla limpia */
+        body.search.post-type-archive-product ul.products li.product span.onsale,
+        body.search.post-type-archive-product ul.products li.product span.onsale-outter {
+            position: absolute !important;
+            top: 4px !important;
+            left: 4px !important;
+            right: auto !important;
+            width: auto !important;
+            height: auto !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            padding: 4px 10px !important;
+            border-radius: 999px !important;
+            background: #111317 !important;
+            color: #CEFF00 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 10.5px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.5px !important;
+            text-transform: uppercase !important;
+            line-height: 1.2 !important;
+            z-index: 3 !important;
+        }
+        body.search.post-type-archive-product ul.products li.product span.onsale-inner,
+        body.search.post-type-archive-product ul.products li.product span.onsale-inner::after {
+            display: inline !important;
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            color: #CEFF00 !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            content: none !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .product-info,
+        body.search.post-type-archive-product ul.products li.product a.product-category + a {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            text-align: left !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            text-decoration: none !important;
+        }
+        body.search.post-type-archive-product ul.products li.product h6,
+        body.search.post-type-archive-product ul.products li.product .woocommerce-loop-product__title {
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            color: #0F172A !important;
+            text-align: left !important;
+            text-transform: none !important;
+            letter-spacing: -0.1px !important;
+            margin: 0 0 12px 0 !important;
+            padding: 0 !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            min-height: 38px !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price {
+            display: flex !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+            gap: 6px 8px !important;
+            margin: auto 0 0 0 !important;
+            padding: 0 !important;
+            text-align: left !important;
+            width: 100% !important;
+            font-family: "Montserrat", sans-serif !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price del {
+            color: #94A3B8 !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            opacity: 1 !important;
+            text-decoration: line-through !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price del .woocommerce-Price-amount {
+            color: #94A3B8 !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price ins,
+        body.search.post-type-archive-product ul.products li.product .price > .woocommerce-Price-amount {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: #0F172A !important;
+            color: #CEFF00 !important;
+            font-size: 15.5px !important;
+            font-weight: 900 !important;
+            font-style: italic !important;
+            padding: 4px 11px !important;
+            border-radius: 7px !important;
+            text-decoration: none !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price ins .woocommerce-Price-amount,
+        body.search.post-type-archive-product ul.products li.product .price ins .woocommerce-Price-currencySymbol,
+        body.search.post-type-archive-product ul.products li.product .price > .woocommerce-Price-amount .woocommerce-Price-currencySymbol {
+            color: #CEFF00 !important;
+            font-weight: 900 !important;
+        }
+        body.search.post-type-archive-product ul.products li.product .price::after {
+            content: "VER \2192";
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #111317;
+            white-space: nowrap;
+        }
+        /* Ocultar botón añadir al carrito flotante legacy sobre la imagen */
+        body.search.post-type-archive-product ul.products li.product .add-to-cart-button-outer {
+            display: none !important;
+        }
+
+        /* Paginación limpia */
+        body.search.post-type-archive-product nav.woocommerce-pagination {
+            margin: 34px 0 0 0 !important;
+            text-align: center !important;
+        }
+        body.search.post-type-archive-product nav.woocommerce-pagination ul.page-numbers {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            border: none !important;
+            list-style: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        body.search.post-type-archive-product nav.woocommerce-pagination ul.page-numbers li {
+            border: none !important;
+            margin: 0 !important;
+        }
+        body.search.post-type-archive-product nav.woocommerce-pagination ul.page-numbers li a,
+        body.search.post-type-archive-product nav.woocommerce-pagination ul.page-numbers li span {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-width: 38px !important;
+            height: 38px !important;
+            padding: 0 10px !important;
+            border-radius: 9px !important;
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #111317 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            text-decoration: none !important;
+        }
+        body.search.post-type-archive-product nav.woocommerce-pagination ul.page-numbers li span.current {
+            background: #111317 !important;
+            border-color: #111317 !important;
+            color: #CEFF00 !important;
+        }
+
+        /* ---- Bloques compartidos: Búsqueda sin resultados + 404 comercial ---- */
+        .eco-cx-empty-wrap,
+        .eco-cx-404-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #111317;
+        }
+        .eco-cx-empty-head {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 28px 30px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+            margin-bottom: 28px;
+        }
+        .eco-cx-empty-head h2 {
+            margin: 0 0 8px 0 !important;
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 21px !important;
+            font-weight: 800 !important;
+            color: #111317 !important;
+            text-transform: none !important;
+            letter-spacing: -0.3px !important;
+        }
+        .eco-cx-empty-head p {
+            margin: 0 auto 18px auto !important;
+            max-width: 580px;
+            font-size: 14px !important;
+            color: #6B7280 !important;
+            line-height: 1.55 !important;
+        }
+        .eco-cx-chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .eco-cx-chips-lbl {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6B7280;
+            margin-right: 4px;
+        }
+        .eco-cx-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: #F3F4F6;
+            border: 1px solid #E5E7EB;
+            color: #111317 !important;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+        .eco-cx-chip:hover {
+            background: #111317;
+            border-color: #111317;
+            color: #CEFF00 !important;
+        }
+        .eco-cx-sec-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: #6B7280;
+            margin: 0 0 14px 2px;
+        }
+        .eco-cx-cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .eco-cx-cat-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 16px 18px;
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            text-decoration: none !important;
+            color: #111317 !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .eco-cx-cat-card:hover {
+            border-color: #111317;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        }
+        .eco-cx-cat-ico {
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #111317;
+            color: #CEFF00;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .eco-cx-cat-ico svg {
+            width: 20px;
+            height: 20px;
+        }
+        .eco-cx-cat-txt {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .eco-cx-cat-txt strong {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111317;
+            line-height: 1.25;
+        }
+        .eco-cx-cat-txt span {
+            font-size: 12px;
+            color: #6B7280;
+            line-height: 1.35;
+        }
+        .eco-cx-cat-arr {
+            flex: 0 0 auto;
+            font-size: 15px;
+            font-weight: 700;
+            color: #9CA3AF;
+            transition: color 0.16s ease, transform 0.16s ease;
+        }
+        .eco-cx-cat-card:hover .eco-cx-cat-arr {
+            color: #111317;
+            transform: translateX(3px);
+        }
+
+        /* ---- Específico 404 ---- */
+        .eco-cx-404-top {
+            text-align: center;
+            margin-bottom: 34px;
+        }
+        .eco-cx-404-code {
+            font-family: "Montserrat", sans-serif;
+            font-size: 72px;
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: -3px;
+            color: #111317;
+            margin: 0 0 12px 0;
+        }
+        .eco-cx-404-bar {
+            width: 52px;
+            height: 4px;
+            background: #CEFF00;
+            border-radius: 999px;
+            margin: 0 auto 18px auto;
+        }
+        .eco-cx-404-title {
+            font-family: "Montserrat", sans-serif !important;
+            font-size: 28px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.5px !important;
+            color: #111317 !important;
+            text-transform: none !important;
+            margin: 0 0 10px 0 !important;
+            line-height: 1.2 !important;
+        }
+        .eco-cx-404-sub {
+            max-width: 560px;
+            margin: 0 auto 24px auto !important;
+            font-size: 14.5px !important;
+            color: #6B7280 !important;
+            line-height: 1.6 !important;
+        }
+        .eco-cx-404-cats {
+            margin-bottom: 30px;
+        }
+        .eco-cx-404-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .eco-cx-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 10px;
+            background: #111317;
+            color: #FFFFFF !important;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .eco-cx-btn-primary:hover {
+            background: #1F242D;
+            color: #CEFF00 !important;
+        }
+        .eco-cx-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1.5px solid #D1D5DB;
+            color: #111317 !important;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: border-color 0.18s ease, background 0.18s ease;
+        }
+        .eco-cx-btn-secondary:hover {
+            border-color: #111317;
+            background: #F9FAFB;
+        }
+
+        /* ---- Responsive Tablet y Móvil ---- */
+        @media (max-width: 1024px) {
+            body.search.post-type-archive-product ul.products {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+            .eco-cx-cat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 680px) {
+            html body.error404 .container > .container_inner.default_template_holder,
+            html body.search.post-type-archive-product .container > .container_inner.default_template_holder {
+                padding: 118px 14px 116px 14px !important;
+            }
+            html body.admin-bar.error404 .container > .container_inner.default_template_holder,
+            html body.admin-bar.search.post-type-archive-product .container > .container_inner.default_template_holder {
+                padding-top: 158px !important;
+            }
+            .eco-cx-search-title {
+                font-size: 22px !important;
+                margin-bottom: 14px !important;
+            }
+            .eco-cx-search-box {
+                padding: 4px 4px 4px 12px;
+                border-radius: 12px;
+            }
+            .eco-cx-search-box input[type="search"] {
+                font-size: 13.5px !important;
+                padding: 8px 4px !important;
+            }
+            .eco-cx-search-box button[type="submit"] {
+                padding: 9px 14px !important;
+                font-size: 12.5px !important;
+            }
+            body.search.post-type-archive-product .woocommerce-result-count,
+            body.search.post-type-archive-product form.woocommerce-ordering {
+                float: none !important;
+                width: 100% !important;
+                text-align: left !important;
+                margin: 0 0 12px 0 !important;
+            }
+            body.search.post-type-archive-product form.woocommerce-ordering select.orderby {
+                width: 100% !important;
+            }
+            body.search.post-type-archive-product ul.products {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 11px !important;
+            }
+            body.search.post-type-archive-product ul.products li.product {
+                padding: 11px 11px 13px 11px !important;
+                border-radius: 14px !important;
+            }
+            body.search.post-type-archive-product ul.products li.product .image-wrapper {
+                max-height: 148px !important;
+                padding: 4px !important;
+            }
+            body.search.post-type-archive-product ul.products li.product h6,
+            body.search.post-type-archive-product ul.products li.product .woocommerce-loop-product__title {
+                font-size: 12.5px !important;
+                min-height: 34px !important;
+                margin-bottom: 8px !important;
+            }
+            body.search.post-type-archive-product ul.products li.product .price ins,
+            body.search.post-type-archive-product ul.products li.product .price > .woocommerce-Price-amount {
+                font-size: 13.5px !important;
+                padding: 3px 8px !important;
+            }
+            body.search.post-type-archive-product ul.products li.product .price::after {
+                display: none !important;
+            }
+            .eco-cx-cat-grid {
+                grid-template-columns: 1fr !important;
+                gap: 10px;
+            }
+            .eco-cx-404-code {
+                font-size: 56px;
+            }
+            .eco-cx-404-title {
+                font-size: 22px !important;
+            }
+            .eco-cx-404-actions a {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+    <?php
+}
+/* ECOLIFE_POSTVENTA_CX_30_12_END */
